@@ -185,3 +185,33 @@ test('saving one issue option keeps the others', async () => {
   await svc.saveIssueOptions('HW-1', { buildQuantity: 30 });
   assert.deepEqual(await svc.getIssueOptions('HW-1'), { buildQuantity: 30, buildDate: '2027-03-01' });
 });
+
+test('bundled samples analyze without Jira or storage writes and can explicitly create subtasks', async () => {
+  const { svc, fj, kvs } = setup({ issues: { 'HW-3': issue('HW-3') } });
+  for (const sample of ['esp32', 'lora']) {
+    const r = await svc.analyzeIssue('HW-3', { sample, buildQuantity: 25 });
+    assert.equal(r.source.sample, sample);
+    assert.equal(r.analysis.buildQuantity, 25);
+    assert.ok(r.analysis.lines.length);
+  }
+  assert.equal(kvs.data.size, 0);
+  assert.ok(fj.calls.every((c) => !c.method || c.method === 'GET'));
+  const made = await svc.createPartSubtasks('HW-3', { sample: 'esp32', scope: 'risky' });
+  assert.ok(made.created.length > 0);
+  const attached = setup(withAttachment());
+  await assert.rejects(() => attached.svc.analyzeIssue('HW-1', { sample: 'esp32' }), /Remove the BOM attachment/);
+});
+
+test('attachment content handles direct and redirected responses', async () => {
+  for (const redirect of [false, true]) {
+    const calls = [];
+    const client = createJiraClient({ route, request: async (path) => {
+      calls.push(path);
+      if (redirect && calls.length === 1) return { ok: false, status: 303, headers: { get: () => '/secure/attachment/10/bom.csv' } };
+      return { ok: true, status: 200, headers: { get: () => null }, text: async () => 'MPN,Qty\nP1,1' };
+    } });
+    assert.equal(await client.getAttachmentText('10'), 'MPN,Qty\nP1,1');
+    assert.equal(calls[0], '/rest/api/3/attachment/content/10?redirect=false');
+    if (redirect) assert.equal(calls[1], '/secure/attachment/10/bom.csv');
+  }
+});

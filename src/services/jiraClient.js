@@ -17,7 +17,7 @@ const ISSUE_FIELDS = 'summary,attachment,description,duedate,project,issuetype,s
 const TEXT_EXTENSIONS = /\.(csv|tsv|txt)$/i;
 const MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024;
 
-export function createJiraClient({ request, route }) {
+export function createJiraClient({ request, route, trustedRoute = (path) => path }) {
   async function call(path, options = {}) {
     const res = await request(path, {
       ...options,
@@ -43,9 +43,22 @@ export function createJiraClient({ request, route }) {
 
     /** Returns the attachment's text. Jira serves the bytes (via redirect) from this endpoint. */
     async getAttachmentText(attachmentId) {
-      const res = await request(route`/rest/api/3/attachment/content/${attachmentId}`, { headers: { Accept: '*/*' } });
+      let res = await request(route`/rest/api/3/attachment/content/${attachmentId}?redirect=false`, { headers: { Accept: '*/*' }, redirect: 'manual' });
+      const follow = async (location) => {
+        const url = new URL(location, 'https://jira.invalid');
+        if (url.origin !== 'https://jira.invalid' && !url.hostname.endsWith('.atlassian.net') && url.hostname !== 'api.atlassian.com') throw new JiraError('Unsupported attachment redirect', res.status, '');
+        return request(trustedRoute(`${url.pathname}${url.search}`), { headers: { Accept: '*/*' } });
+      };
+      const location = res.headers?.get('location');
+      if (location && res.status >= 300 && res.status < 400) res = await follow(location);
       if (!res.ok) throw new JiraError(`Could not download attachment ${attachmentId}`, res.status, '');
-      return res.text();
+      let body = await res.text();
+      if (/^https:\/\/[^\s]+$/i.test(body.trim())) {
+        res = await follow(body.trim());
+        if (!res.ok) throw new JiraError(`Could not download attachment ${attachmentId}`, res.status, '');
+        body = await res.text();
+      }
+      return body;
     },
 
     async getSubtaskTypeId(projectKey) {

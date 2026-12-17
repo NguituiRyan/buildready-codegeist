@@ -3,7 +3,7 @@
  * resolver/action entry points) import Forge runtime packages, so all other
  * modules stay testable in plain Node.
  */
-import api, { route } from '@forge/api';
+import api, { route, assumeTrustedRoute } from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
 import { createJiraClient, JiraError } from './jiraClient.js';
 import { createStore } from './store.js';
@@ -11,7 +11,7 @@ import { createBuildReadyService, UserFacingError } from './buildReadyService.js
 
 export function getService() {
   // asUser(): every Jira read and write runs with the permissions of the person using the app.
-  const jira = createJiraClient({ request: (path, opts) => api.asUser().requestJira(path, opts), route });
+  const jira = createJiraClient({ request: (path, opts) => api.asUser().requestJira(path, opts), route, trustedRoute: assumeTrustedRoute });
   const store = createStore({ kvs, beginsWith: WhereConditions.beginsWith });
   return createBuildReadyService({ jira, store });
 }

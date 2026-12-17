@@ -23,7 +23,7 @@ import ForgeReconciler, {
   Textfield,
   useProductContext,
 } from '@forge/react';
-import { invoke } from '@forge/bridge';
+import { invoke, view } from '@forge/bridge';
 import { formatMoney } from '../core/format.js';
 
 const VERDICT = {
@@ -145,7 +145,7 @@ const App = () => {
     setBusy(name);
     setMessage(null);
     const res = await invoke(fnKey, { issueKey, ...payload });
-    if (res.ok) onData(res.data);
+    if (res.ok) await onData(res.data);
     else setMessage({ appearance: 'error', title: 'BuildReady could not finish', body: res.error });
     setBusy(null);
   };
@@ -157,7 +157,9 @@ const App = () => {
     });
 
   const createSubtasks = (scope) =>
-    run(`subtasks-${scope}`, 'createSubtasks', { scope }, (data) => {
+    run(`subtasks-${scope}`, 'createSubtasks', { scope, sample: result?.source?.sample, buildQuantity: result?.analysis?.buildQuantity, buildDate: result?.analysis?.buildDate }, async (data) => {
+      let refreshFailed = false;
+      if (data.created.length) { try { await view.refresh(); } catch { refreshFailed = true; } }
       const made = data.created.map((c) => c.key).join(', ');
       setMessage({
         appearance: data.failed.length ? 'warning' : 'success',
@@ -166,8 +168,14 @@ const App = () => {
           (made ? `Created ${made}. ` : 'Nothing new to create. ') +
           (data.skippedExisting.length ? `${data.skippedExisting.length} part(s) already tracked. ` : '') +
           (data.failed.length ? `${data.failed.length} failed: ${data.failed[0].reason}` : '') +
-          ' Refresh the page to see them under Subtasks.',
+          (refreshFailed ? ' Refresh the page to see them under Subtasks.' : ''),
       });
+    });
+
+  const loadSample = (sample) =>
+    run('sample', 'analyzeSample', { sample, buildQuantity: buildQuantity ? Number(buildQuantity) : undefined, buildDate: buildDate || undefined }, (data) => {
+      setResult(data);
+      if (data.warnings.length) setMessage({ appearance: 'warning', title: 'Read with warnings', body: data.warnings.slice(0, 3).join(' ') });
     });
 
   const postComment = () =>
@@ -216,6 +224,8 @@ const App = () => {
 
       {result && (
         <Stack space="space.200">
+          {result.source.type === "sample" && <SectionMessage appearance="information" title="Sample data"><Text>This is bundled demonstration data, not an attachment on this issue.</Text></SectionMessage>}
+          {result.analysis.warnings?.length > 0 && <SectionMessage appearance="warning" title="Missing sourcing data"><Text>{result.analysis.warnings.join(' ')}</Text></SectionMessage>}
           <Summary result={result} />
           <ButtonGroup label="BuildReady actions">
             <Button onClick={() => createSubtasks('risky')} isDisabled={!!busy}>
@@ -224,7 +234,7 @@ const App = () => {
             <Button onClick={() => createSubtasks('all')} isDisabled={!!busy}>
               {busy === 'subtasks-all' ? 'Creating...' : 'Track every part'}
             </Button>
-            <Button onClick={postComment} isDisabled={!!busy}>
+            <Button onClick={postComment} isDisabled={!!busy || result.source.type === 'sample'}>
               {busy === 'comment' ? 'Posting...' : 'Post readiness check'}
             </Button>
           </ButtonGroup>
@@ -252,6 +262,11 @@ const App = () => {
       )}
 
       <Stack space="space.100">
+        <Text>Try with a sample BOM</Text>
+        <ButtonGroup label="Choose a sample BOM">
+          <Button onClick={() => loadSample('esp32')} isDisabled={!!busy}>ESP32 sensor node</Button>
+          <Button onClick={() => loadSample('lora')} isDisabled={!!busy}>LoRa gateway</Button>
+        </ButtonGroup>
         <Button appearance="subtle" onClick={() => setShowPaste(!showPaste)}>
           {showPaste ? 'Hide paste box' : 'Paste a BOM instead'}
         </Button>
@@ -271,6 +286,7 @@ const App = () => {
         )}
       </Stack>
       <Heading size="xxsmall">Ask the BuildReady agent in Rovo Chat for a sprint-wide build check.</Heading>
+      <Text size="small" color="color.text.subtlest">Built by Rytrix · rytrix.co.ke</Text>
     </Stack>
   );
 };

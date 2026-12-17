@@ -18,12 +18,10 @@ Devpost entry until then. Upload the video early.
    save. Copy the **installation link** and the **App ID**.
 7. Test the installation link yourself (ideally as a different admin or on a second site) from a clean state.
 8. Record the video with `docs/DEMO_VIDEO_SCRIPT.md` (under 5 minutes), upload to YouTube as **Public**.
-9. Optional: publish the source in a public repository so judges can download the sample BOMs; otherwise tell
-   judges how to get `samples/esp32-sensor-node-bom.csv` (for example paste its contents into the panel).
+9. Test both bundled sample buttons on an issue with no BOM attachment; judges need no private-repository links.
 10. Fill the Devpost form from `docs/SUBMISSION.md`: replace every [bracket] (installation link, App ID, video
     link, team, repository link, the personal sections). Choose the category **Apps for Specialized
     Industries** and the bonus **Best Agents**. Submit before the deadline.
-11. Put your name in `LICENSE` (it says [copyright holder]).
 
 ## Confirmed from the official pages (read December 17, 2026)
 
@@ -56,7 +54,7 @@ for testing" on developer.atlassian.com.
 
 ## Checks that passed here
 
-- 48 unit tests pass (`npm test`, Node 22.23).
+- Unit tests pass (`npm test`, Node 22.23).
 - The manifest passes the full schema validation of `@forge/manifest` from Forge CLI 16.2.0, run offline.
 - 15 of the Forge CLI's 16 client-side lint rules passed offline with no issues (handler exports, storage
   module, deprecated APIs, permissions in manifest, etc.).
@@ -72,16 +70,12 @@ for testing" on developer.atlassian.com.
   API calls against the scopes) could not run offline: it downloads API specs from developer.atlassian.com,
   which the network here blocks. Run `forge lint` after logging in; if it asks for extra scopes, add them to
   `manifest.yml` under `permissions.scopes`.
-- **Attachment download**: the app reads CSV attachments through `GET /rest/api/3/attachment/content/{id}` with
-  `api.asUser().requestJira`. That endpoint answers with a redirect; I expect Forge to follow it, but did not
-  verify. If attachments fail, the panel's paste box and a BOM table in the description still work; tell me and
-  I will switch to another download approach.
+- **Attachment download**: direct content and redirects are unit tested; verify on a real Jira site.
 - **Rovo context**: the actions read the current issue from `payload.context.jira.issueKey` when the user gives
   no key. The exact shape of that context was not verified; giving the issue key in the chat always works.
 - Whether Rovo asks the user to confirm CREATE actions on its own. The agent's prompt tells it to ask first in
   any case.
-- `rovo:skill` is a Preview module; if `forge deploy` rejects it on your site, remove the `rovo:skill` block and
-  the `skills` folder (the agent and actions do not depend on it).
+- `rovo:skill` is a Preview module; verify deployment on your site, including the agent skill link.
 - `GET /rest/api/3/issue/createmeta/{project}/issuetypes` is used to find the sub-task type; on projects where it
   returns no sub-task type, the app shows "no sub-task issue type enabled".
 - Function time limits: a project re-scan checks up to 10 issues in one call. On a slow site with big BOMs this

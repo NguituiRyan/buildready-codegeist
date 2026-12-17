@@ -54,6 +54,8 @@ modules:
         - Track the risky parts on this issue as sub-tasks
         - Is our next hardware sprint ready to build?
       followUpPrompt: Suggest up to three short follow-up questions the user could ask BuildReady next, based on the verdict and risks just discussed.
+      skills:
+        - bom-readiness-skill
       actions:
         - analyze-bom
         - create-part-subtasks
@@ -151,6 +153,10 @@ permissions:
     - write:jira-work
     - storage:app
 app:
+  rovo:
+    tag: bomready
+    description: Analyze hardware BOM readiness and track sourcing risks in Jira
+    keywords: [bom, hardware, sourcing, readiness]
   runtime:
     name: nodejs22.x
   id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000

@@ -68,7 +68,7 @@ export function fakeJira({ issues = {}, attachments = {}, subtaskTypeId = '10003
       const issue = issues[decodeURIComponent(m[1])];
       return issue ? json(200, structuredClone(issue)) : json(404, { errorMessages: ['Issue does not exist'] });
     }
-    if ((m = url.match(/^\/rest\/api\/3\/attachment\/content\/(.+)$/))) {
+    if ((m = url.match(/^\/rest\/api\/3\/attachment\/content\/([^?]+)(?:\?.*)?$/))) {
       const text = attachments[decodeURIComponent(m[1])];
       return text === undefined ? json(404, {}) : { ok: true, status: 200, text: async () => text };
     }

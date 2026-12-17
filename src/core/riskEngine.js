@@ -66,7 +66,7 @@ export function assessLine(line, ctx) {
     add('MISSING_MPN', 'medium', 'No manufacturer part number, so the part cannot be ordered unambiguously.');
   }
 
-  if (line.suppliers.length === 0) {
+  if (line.suppliers.length === 0 && !ctx.noSourcingData) {
     add('NO_SOURCE', 'high', 'No supplier listed for this part.');
   } else if (line.suppliers.length === 1 && line.altMpns.length === 0) {
     add('SINGLE_SOURCE', 'medium', `Single source (${line.suppliers[0]}) and no approved alternate part.`);
@@ -115,7 +115,7 @@ export function assessLine(line, ctx) {
         add('ORDER_NOW', 'high', `Order by ${orderBy} (${daysLeft} day${daysLeft === 1 ? '' : 's'} left) to make the build date.`);
       }
     }
-  } else if ((lead === null || lead === undefined) && (line.stock === null || line.stock === undefined)) {
+  } else if (!ctx.noSourcingData && (lead === null || lead === undefined) && (line.stock === null || line.stock === undefined)) {
     add('UNKNOWN_AVAILABILITY', 'low', 'No lead time or stock figure; availability is unknown.');
   }
 
@@ -133,7 +133,10 @@ export function analyzeBom(lines, opts = {}) {
   const buildQuantity = Math.max(1, Math.round(Number(opts.buildQuantity) || settings.defaultBuildQuantity));
   const today = opts.today ? new Date(opts.today) : new Date();
   const buildDate = parseIsoDate(opts.buildDate);
-  const ctx = { buildQuantity, buildDate, today, settings };
+  const sourcingFields = ['suppliers', 'leadTime', 'stock', 'lifecycle'];
+  const noSourcingData = opts.columns ? !sourcingFields.some((field) => opts.columns.includes(field)) : !lines.some((l) => l.suppliers.length || l.leadTimeWeeks != null || l.stock != null || (l.lifecycle && l.lifecycle !== 'unknown'));
+  const warnings = noSourcingData && lines.length ? ['No sourcing data in this BOM: add supplier, lead time and stock columns to score readiness'] : [];
+  const ctx = { buildQuantity, buildDate, today, settings, noSourcingData };
 
   const assessed = lines.map((l) => assessLine(l, ctx));
   const active = assessed.filter((l) => l.level !== 'dnp');
@@ -170,6 +173,7 @@ export function analyzeBom(lines, opts = {}) {
     buildDate: buildDate ? toIsoDate(buildDate) : null,
     analysedOn: toIsoDate(today),
     settings,
+    warnings,
     lines: assessed,
     summary: {
       totalLines: assessed.length,
@@ -223,6 +227,6 @@ function recommend(lines, { counts, verdict, buildDate, firstOrderBy }) {
   if (eol.length) out.push(`Plan last-time buys or alternates for ageing parts: ${names(eol)}.`);
   if (!buildDate) out.push('Set a due date on this issue so BuildReady can work out order-by dates.');
   if (firstOrderBy && !late.length) out.push(`The first order-by date is ${firstOrderBy}.`);
-  if (verdict === 'READY' && counts.ok > 0) out.push('No blocking risks found. Kit the parts and schedule the build.');
+  if (verdict === 'READY' && counts.ok > 0 && !lines.every((l) => !l.suppliers.length && l.leadTimeWeeks == null && l.stock == null && (!l.lifecycle || l.lifecycle === 'unknown'))) out.push('No blocking risks found. Kit the parts and schedule the build.');
   return out;
 }

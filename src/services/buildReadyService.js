@@ -10,6 +10,9 @@ import { readinessCommentAdf } from '../core/adf.js';
 import { planSubtasks } from '../core/subtaskPlanner.js';
 import { rollupProject } from '../core/rollup.js';
 import { pickBomAttachment } from './jiraClient.js';
+import esp32 from '../core/samples/esp32-sensor-node-bom.js';
+import lora from '../core/samples/lora-gateway-bom.js';
+const SAMPLES = { esp32: { text: esp32, name: 'ESP32 sensor node' }, lora: { text: lora, name: 'LoRa gateway' } };
 
 export class UserFacingError extends Error {}
 
@@ -57,7 +60,13 @@ export function createBuildReadyService({ jira, store, now = () => new Date() })
   async function analyzeLoadedIssue(issue, overrides = {}) {
     const issueKey = issue.key;
     const projectKey = issue.fields.project.key;
-    const bom = await loadBom(issue);
+    let bom;
+    if (overrides.sample) {
+      const sample = SAMPLES[overrides.sample];
+      if (!sample) throw new UserFacingError('Unknown sample BOM.');
+      if (pickBomAttachment(issue.fields.attachment)) throw new UserFacingError('Remove the BOM attachment before using sample data.');
+      bom = { parsed: parseBomText(sample.text), source: { type: 'sample', name: sample.name, sample: overrides.sample } };
+    } else bom = await loadBom(issue);
     if (!bom) {
       throw new UserFacingError(
         `No BOM found on ${issueKey}. Attach a .csv BOM, add a BOM table to the description, or paste one in the BuildReady panel.`,
@@ -72,28 +81,28 @@ export function createBuildReadyService({ jira, store, now = () => new Date() })
     const buildQuantity = overrides.buildQuantity || saved.buildQuantity || settings.defaultBuildQuantity;
     const buildDate = overrides.buildDate || saved.buildDate || issue.fields.duedate || null;
 
-    const analysis = analyzeBom(bom.parsed.lines, { buildQuantity, buildDate, today: now(), settings });
+    const analysis = analyzeBom(bom.parsed.lines, { buildQuantity, buildDate, today: now(), settings, columns: bom.parsed.columns });
     const result = {
       issueKey,
       projectKey,
       title: issue.fields.summary,
       source: bom.source,
-      warnings: bom.parsed.warnings.slice(0, 20),
+      warnings: [...bom.parsed.warnings, ...analysis.warnings].slice(0, 20),
       columns: bom.parsed.columns,
       currency: bom.parsed.currency || null,
       analysis,
     };
-    await store.saveResult(projectKey, issueKey, issue.fields.summary, result);
+    if (!overrides.sample) await store.saveResult(projectKey, issueKey, issue.fields.summary, result);
     return result;
   }
 
-  async function createPartSubtasks(rawKey, { scope = 'risky' } = {}) {
+  async function createPartSubtasks(rawKey, { scope = 'risky', sample, buildQuantity, buildDate } = {}) {
     const issueKey = normaliseIssueKey(rawKey);
     const issue = await jira.getIssue(issueKey);
     if (issue.fields.issuetype && issue.fields.issuetype.subtask) {
       throw new UserFacingError(`${issueKey} is itself a sub-task. Run BuildReady on its parent issue.`);
     }
-    const result = await analyzeLoadedIssue(issue);
+    const result = await analyzeLoadedIssue(issue, { sample, buildQuantity, buildDate });
     const subtaskTypeId = await jira.getSubtaskTypeId(result.projectKey);
     const plan = planSubtasks(result.analysis, {
       scope,

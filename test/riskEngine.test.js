@@ -89,3 +89,11 @@ test('respects project settings and estimates cost', () => {
   assert.equal(a.summary.estimatedCost, 10);
   assert.ok(a.recommendations.some((r) => /due date/.test(r)));
 });
+
+test('plain KiCad BOM warns once about missing sourcing columns', () => {
+  const parsed = parseBomText('Reference,Value,Footprint,Qty\nR1,10k,0402,1\nC1,100n,0402,1');
+  const result = analyzeBom(parsed.lines, { columns: parsed.columns, today: TODAY });
+  assert.deepEqual(result.warnings, ['No sourcing data in this BOM: add supplier, lead time and stock columns to score readiness']);
+  assert.equal(result.summary.counts.high, 0);
+  assert.ok(result.lines.every((line) => line.risks.some((risk) => risk.code === 'MISSING_MPN')));
+});

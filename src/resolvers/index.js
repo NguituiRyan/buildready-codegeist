@@ -33,6 +33,10 @@ resolver.define('analyze', (req) =>
   }),
 );
 
+resolver.define('analyzeSample', (req) =>
+  safely(() => getService().analyzeIssue(issueKeyFrom(req), { sample: req.payload.sample, buildQuantity: req.payload.buildQuantity, buildDate: req.payload.buildDate })),
+);
+
 resolver.define('savePastedBom', (req) =>
   safely(async () => {
     const svc = getService();
@@ -45,7 +49,7 @@ resolver.define('savePastedBom', (req) =>
 resolver.define('clearPastedBom', (req) => safely(() => getService().clearPastedBom(issueKeyFrom(req))));
 
 resolver.define('createSubtasks', (req) =>
-  safely(() => getService().createPartSubtasks(issueKeyFrom(req), { scope: req.payload && req.payload.scope })),
+  safely(() => getService().createPartSubtasks(issueKeyFrom(req), { scope: req.payload && req.payload.scope, sample: req.payload && req.payload.sample, buildQuantity: req.payload && req.payload.buildQuantity, buildDate: req.payload && req.payload.buildDate })),
 );
 
 resolver.define('postComment', (req) => safely(() => getService().postReadinessComment(issueKeyFrom(req))));

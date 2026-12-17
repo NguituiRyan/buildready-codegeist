@@ -144,6 +144,7 @@ const App = () => {
           {busy === 'save' ? 'Saving...' : 'Save rules'}
         </Button>
       </Inline>
+      <Text size="small" color="color.text.subtlest">Built by Rytrix · rytrix.co.ke</Text>
     </Stack>
   );
 };

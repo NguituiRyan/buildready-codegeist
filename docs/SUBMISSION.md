@@ -74,7 +74,7 @@ too late. BuildReady puts the BOM check where the build is planned.
   create-meta to find the sub-task type, `issue/bulk` to create up to 50 sub-tasks in one call, comments in
   Atlassian Document Format, and `search/jql` for project roll-ups.
 - **A pure, tested core**: CSV parser, BOM parser, risk engine, ADF builders, sub-task planner and roll-up have
-  no Forge imports and are covered by 48 unit tests (`node:test`) that run with a fake Jira and fake storage.
+  no Forge imports and are covered by unit tests (`node:test`) that run with a fake Jira and fake storage.
 - **Privacy by design**: scopes are only `read:jira-work`, `write:jira-work` and `storage:app`; no external
   network calls; data stays on Atlassian.
 
@@ -124,23 +124,11 @@ platform with no external services.
 
 ## Testing instructions for judges
 
-1. Open the installation link and install BuildReady on a Jira Cloud site where you are a site admin
-   (a Rovo-enabled site is needed for the agent). Accept the requested scopes (read and write Jira work,
-   app storage).
-2. In any Jira project with sub-tasks enabled, create an issue, set a **due date** a few months ahead (this is
-   the build date), and attach the sample BOM: [link to samples/esp32-sensor-node-bom.csv in your repository,
-   or say where judges can download it].
-3. Open the **BuildReady BOM check** panel on the issue (use the issue's apps button if it is not shown),
-   enter a build quantity (e.g. 25) and choose **Check BOM**. Expect a BLOCKED verdict with critical parts.
-4. Choose **Track risky parts as sub-tasks**, then refresh the issue: one `[BOM] ...` sub-task per risky part.
-   Choose it again: no duplicates.
-5. Choose **Post readiness check**: a formatted comment appears.
-6. Optional: attach `samples/lora-gateway-bom.csv` to a second issue: it comes back READY. Then open
-   **Build readiness** in the project sidebar.
-7. Open **Rovo Chat**, choose the **BuildReady** agent and use a conversation starter, e.g. "Is the BOM on
-   [ISSUE-KEY] ready for the build?".
-8. No other configuration or third-party integration is needed. You can also paste a BOM into the panel instead
-   of attaching a file.
+1. Install BuildReady from the installation link on a Jira Cloud site; Rovo requires a Rovo-enabled site.
+2. Create an issue in a project with sub-tasks enabled, with no BOM attachment. Set a due date and open **BuildReady BOM check** from the issue apps menu.
+3. Enter a build quantity such as 25. Under **Try with a sample BOM**, choose **ESP32 sensor node** or **LoRa gateway**. The panel labels the result **Sample data**; no download or repository access is needed.
+4. Inspect the risks and next steps. Optionally choose **Track risky parts as sub-tasks** to create Jira work explicitly; the issue refreshes automatically. Repeat to check duplicate prevention.
+5. To test attachments, comments and the Rovo agent, attach your own sourcing-enriched CSV and choose **Check BOM**, then try **Post readiness check**. In Rovo Chat select BuildReady and ask about the issue by key; ask it to track risky parts and observe its confirmation request.
+6. Open **Build readiness** in the project sidebar after checking an attached BOM. Sample results are transient and do not populate the project dashboard.
 
-[Before submitting, run these steps yourself on a clean site from the installation link and fix anything that
-differs.]
+[Before submitting, run these steps on a clean site and correct anything that differs.]

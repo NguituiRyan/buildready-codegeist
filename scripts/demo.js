@@ -7,13 +7,9 @@ import { parseBomText, lineLabel } from '../src/core/bomParser.js';
 import { analyzeBom } from '../src/core/riskEngine.js';
 import { formatMoney } from '../src/core/format.js';
 
-const [file, qty = '25', date = '2027-02-15'] = process.argv.slice(2);
-if (!file) {
-  console.error('Usage: node scripts/demo.js <bom.csv> [buildQuantity] [buildDate]');
-  process.exit(1);
-}
+const [file = 'samples/esp32-sensor-node-bom.csv', qty = '25', date = '2027-02-15'] = process.argv.slice(2);
 const parsed = parseBomText(readFileSync(file, 'utf8'));
-const a = analyzeBom(parsed.lines, { buildQuantity: Number(qty), buildDate: date, today: new Date() });
+const a = analyzeBom(parsed.lines, { buildQuantity: Number(qty), buildDate: date, today: new Date(), columns: parsed.columns });
 const s = a.summary;
 console.log(`\nBuildReady check for ${file}`);
 console.log(`Verdict ${s.verdict}, readiness ${s.score}/100, ${a.buildQuantity} units, build date ${a.buildDate}`);
@@ -25,4 +21,4 @@ for (const l of a.lines) {
 }
 console.log('\nNext steps:');
 a.recommendations.forEach((r, i) => console.log(`${i + 1}. ${r}`));
-if (parsed.warnings.length) console.log('\nWarnings:', parsed.warnings.join(' '));
+if (parsed.warnings.length || a.warnings.length) console.log('\nWarnings:', [...parsed.warnings, ...a.warnings].join(' '));

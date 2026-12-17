@@ -2,7 +2,7 @@
 
 BuildReady is an Atlassian Forge app for hardware and electronics teams that plan their builds in Jira.
 Attach a bill of materials (BOM) to a Jira issue and BuildReady tells you, before the build, whether the
-parts will be there in time:
+sourcing risks using the data supplied. It works best with supplier, lead time and stock columns; when sourcing data is absent, it tells you what is missing:
 
 - **Reads real-world BOMs**: CSV/TSV exports from KiCad, Altium, EasyEDA/JLCPCB (LCSC Part #), Digi-Key
   and Mouser carts, or a hand-made sheet. It also reads a BOM table or code block in the issue description,
