@@ -1,0 +1,220 @@
+/**
+ * BuildReady use cases. Shared by the UI Kit resolvers and the Rovo actions,
+ * so the Jira panel and the agent always give the same answer.
+ *
+ * Dependencies are injected: { jira, store, now }.
+ */
+import { parseBomText, rowsToBom, rowsFromAdf } from '../core/bomParser.js';
+import { analyzeBom } from '../core/riskEngine.js';
+import { readinessCommentAdf } from '../core/adf.js';
+import { planSubtasks } from '../core/subtaskPlanner.js';
+import { rollupProject } from '../core/rollup.js';
+import { pickBomAttachment } from './jiraClient.js';
+
+export class UserFacingError extends Error {}
+
+const ISSUE_KEY_RE = /^[A-Z][A-Z0-9_]+-\d+$/;
+const PROJECT_KEY_RE = /^[A-Z][A-Z0-9_]+$/;
+
+export function normaliseIssueKey(raw) {
+  const key = String(raw || '').trim().toUpperCase();
+  if (!ISSUE_KEY_RE.test(key)) throw new UserFacingError(`"${raw}" is not a Jira issue key (expected something like HW-42).`);
+  return key;
+}
+
+export function normaliseProjectKey(raw) {
+  const key = String(raw || '').trim().toUpperCase();
+  if (!PROJECT_KEY_RE.test(key)) throw new UserFacingError(`"${raw}" is not a Jira project key (expected something like HW).`);
+  return key;
+}
+
+export function createBuildReadyService({ jira, store, now = () => new Date() }) {
+  /** Find the BOM for an issue: newest of pasted text and a CSV attachment, else a table/code block in the description. */
+  async function loadBom(issue) {
+    const fields = issue.fields || {};
+    const pasted = await store.getPastedBom(issue.key);
+    const attachment = pickBomAttachment(fields.attachment);
+
+    const pastedIsNewer = pasted && pasted.text && (!attachment || toTime(pasted.savedAt) >= toTime(attachment.created));
+    if (pastedIsNewer) {
+      return { parsed: parseBomText(pasted.text), source: { type: 'pasted', name: 'BOM pasted in the BuildReady panel' } };
+    }
+    if (attachment) {
+      const text = await jira.getAttachmentText(attachment.id);
+      return { parsed: parseBomText(text), source: { type: 'attachment', name: attachment.filename, id: attachment.id } };
+    }
+    const rows = rowsFromAdf(fields.description);
+    if (rows) return { parsed: rowsToBom(rows), source: { type: 'description', name: 'table in the issue description' } };
+    return null;
+  }
+
+  async function analyzeIssue(rawKey, overrides = {}) {
+    const issueKey = normaliseIssueKey(rawKey);
+    const issue = await jira.getIssue(issueKey);
+    return analyzeLoadedIssue(issue, overrides);
+  }
+
+  async function analyzeLoadedIssue(issue, overrides = {}) {
+    const issueKey = issue.key;
+    const projectKey = issue.fields.project.key;
+    const bom = await loadBom(issue);
+    if (!bom) {
+      throw new UserFacingError(
+        `No BOM found on ${issueKey}. Attach a .csv BOM, add a BOM table to the description, or paste one in the BuildReady panel.`,
+      );
+    }
+    if (bom.parsed.lines.length === 0) {
+      throw new UserFacingError(`The BOM on ${issueKey} (${bom.source.name}) could not be read: ${bom.parsed.warnings.join(' ')}`);
+    }
+
+    const settings = await store.getSettings(projectKey);
+    const saved = await store.getIssueOptions(issueKey);
+    const buildQuantity = overrides.buildQuantity || saved.buildQuantity || settings.defaultBuildQuantity;
+    const buildDate = overrides.buildDate || saved.buildDate || issue.fields.duedate || null;
+
+    const analysis = analyzeBom(bom.parsed.lines, { buildQuantity, buildDate, today: now(), settings });
+    const result = {
+      issueKey,
+      projectKey,
+      title: issue.fields.summary,
+      source: bom.source,
+      warnings: bom.parsed.warnings.slice(0, 20),
+      columns: bom.parsed.columns,
+      currency: bom.parsed.currency || null,
+      analysis,
+    };
+    await store.saveResult(projectKey, issueKey, issue.fields.summary, result);
+    return result;
+  }
+
+  async function createPartSubtasks(rawKey, { scope = 'risky' } = {}) {
+    const issueKey = normaliseIssueKey(rawKey);
+    const issue = await jira.getIssue(issueKey);
+    if (issue.fields.issuetype && issue.fields.issuetype.subtask) {
+      throw new UserFacingError(`${issueKey} is itself a sub-task. Run BuildReady on its parent issue.`);
+    }
+    const result = await analyzeLoadedIssue(issue);
+    const subtaskTypeId = await jira.getSubtaskTypeId(result.projectKey);
+    const plan = planSubtasks(result.analysis, {
+      scope,
+      parentKey: issueKey,
+      projectKey: result.projectKey,
+      subtaskTypeId,
+      existingSummaries: (issue.fields.subtasks || []).map((s) => s.fields && s.fields.summary),
+    });
+
+    let created = [];
+    let failed = [];
+    if (plan.toCreate.length) {
+      const res = await jira.bulkCreateIssues(plan.toCreate.map((p) => p.fields));
+      const keys = (res && res.issues) || [];
+      const errors = (res && res.errors) || [];
+      const failedIdx = new Set(errors.map((e) => e.failedElementNumber));
+      let k = 0;
+      plan.toCreate.forEach((p, i) => {
+        if (failedIdx.has(i)) {
+          const err = errors.find((e) => e.failedElementNumber === i);
+          failed.push({ part: p.part, reason: summariseJiraError(err) });
+        } else if (keys[k]) {
+          created.push({ part: p.part, level: p.level, key: keys[k].key });
+          k += 1;
+        }
+      });
+    }
+    return {
+      issueKey,
+      scope: plan.scope,
+      created,
+      failed,
+      skippedExisting: plan.skippedExisting,
+      skippedOverLimit: plan.skippedOverLimit,
+    };
+  }
+
+  async function postReadinessComment(rawKey) {
+    const result = await analyzeIssue(rawKey);
+    const comment = await jira.addComment(result.issueKey, readinessCommentAdf(result.analysis, { sourceName: result.source.name }));
+    return { issueKey: result.issueKey, commentId: comment && comment.id, verdict: result.analysis.summary.verdict, score: result.analysis.summary.score };
+  }
+
+  async function projectReadiness(rawProjectKey, { jql, maxIssues = 10 } = {}) {
+    const projectKey = normaliseProjectKey(rawProjectKey);
+    const query = buildProjectJql(projectKey, jql);
+    const issues = await jira.searchIssues(query, Math.min(Math.max(1, maxIssues), 20));
+    const items = [];
+    for (const it of issues) {
+      try {
+        const r = await analyzeIssue(it.key);
+        const s = r.analysis.summary;
+        items.push({
+          issueKey: it.key,
+          summary: it.fields && it.fields.summary,
+          record: {
+            verdict: s.verdict,
+            score: s.score,
+            counts: s.counts,
+            activeLines: s.activeLines,
+            firstOrderBy: s.firstOrderBy,
+            buildDate: r.analysis.buildDate,
+            analysedOn: r.analysis.analysedOn,
+            topRisk: r.analysis.topRisks[0] ? `${r.analysis.topRisks[0].part}: ${r.analysis.topRisks[0].messages[0]}` : null,
+          },
+        });
+      } catch (e) {
+        items.push({ issueKey: it.key, summary: it.fields && it.fields.summary, error: e instanceof UserFacingError ? 'No readable BOM' : 'Could not be checked' });
+      }
+    }
+    return { projectKey, jql: query, ...rollupProject(items) };
+  }
+
+  async function projectDashboard(rawProjectKey) {
+    const projectKey = normaliseProjectKey(rawProjectKey);
+    const records = await store.listProjectSummaries(projectKey);
+    const settings = await store.getSettings(projectKey);
+    return { projectKey, settings, ...rollupProject(records.map((r) => ({ issueKey: r.issueKey, summary: r.title, record: r }))) };
+  }
+
+  return {
+    analyzeIssue,
+    createPartSubtasks,
+    postReadinessComment,
+    projectReadiness,
+    projectDashboard,
+    getLastResult: (key) => store.getResult(normaliseIssueKey(key)),
+    savePastedBom: (key, text) => store.savePastedBom(normaliseIssueKey(key), text, now().toISOString()),
+    clearPastedBom: (key) => store.clearPastedBom(normaliseIssueKey(key)),
+    getIssueOptions: (key) => store.getIssueOptions(normaliseIssueKey(key)),
+    saveIssueOptions: (key, opts) => store.saveIssueOptions(normaliseIssueKey(key), opts),
+    getSettings: (pk) => store.getSettings(normaliseProjectKey(pk)),
+    saveSettings: (pk, s) => store.saveSettings(normaliseProjectKey(pk), s),
+  };
+}
+
+/**
+ * Scope a user's JQL to the project (unless it already names one) and keep any ORDER BY at the end.
+ */
+export function buildProjectJql(projectKey, jql) {
+  const userJql = String(jql || '').trim();
+  if (!userJql) {
+    return `project = "${projectKey}" AND statusCategory != Done AND (attachments is not EMPTY OR labels = bom) ORDER BY duedate ASC`;
+  }
+  const [where, ...orderParts] = userJql.split(/\border\s+by\b/i);
+  const orderBy = orderParts.length ? ` ORDER BY ${orderParts.join('order by').trim()}` : ' ORDER BY duedate ASC';
+  const condition = where.trim();
+  if (/\bproject\s*(=|in\b)/i.test(condition)) return `${condition}${orderBy}`;
+  return condition ? `project = "${projectKey}" AND (${condition})${orderBy}` : `project = "${projectKey}"${orderBy}`;
+}
+
+/** Jira timestamps look like 2026-12-17T10:00:00.000+0300; make them parseable. */
+export function toTime(value) {
+  if (!value) return 0;
+  const t = Date.parse(String(value).replace(/([+-]\d{2})(\d{2})$/, '$1:$2'));
+  return Number.isNaN(t) ? 0 : t;
+}
+
+function summariseJiraError(err) {
+  if (!err || !err.elementErrors) return 'Jira rejected this sub-task.';
+  const e = err.elementErrors;
+  const msgs = [...(e.errorMessages || []), ...Object.values(e.errors || {})];
+  return msgs.join(' ') || 'Jira rejected this sub-task.';
+}

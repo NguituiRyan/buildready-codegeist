@@ -1,0 +1,8 @@
+Designator,MPN,Manufacturer,Value,Qty,Supplier,LCSC Part #,Alternate MPN,Lead time (weeks),Stock,Lifecycle,Unit Price
+U1,ESP32-S3-WROOM-1-N16R8,Espressif,Wi-Fi/BLE module,1,LCSC;Mouser,C2913206,ESP32-S3-WROOM-1-N8R8,12,900,Active,$4.60
+U2,SX1302IMLTRT,Semtech,LoRa baseband,1,Mouser;Digi-Key,,,14,300,Active,$19.50
+U3,TPS62130RGTR,Texas Instruments,3A buck converter,1,Digi-Key;Mouser;LCSC,C93179,,8,5200,Active,$1.20
+J1,USB4105-GF-A,GCT,USB-C receptacle,1,Digi-Key;Mouser,,,6,3000,Active,$0.62
+"R1-R12",RC0402FR-0710KL,Yageo,10k 1% 0402,12,LCSC;Digi-Key,C25744,,1,1000000,Active,$0.002
+"C1-C14",GRM155R71C104KA88D,Murata,100nF 16V X7R,14,LCSC;Digi-Key,C1525,,2,2000000,Active,$0.003
+L1,XFL4020-222MEC,Coilcraft,2.2uH inductor,1,Coilcraft,,SRN4018-2R2M,10,4000,Active,$0.95

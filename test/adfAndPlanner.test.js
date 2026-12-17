@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseBomText } from '../src/core/bomParser.js';
+import { analyzeBom } from '../src/core/riskEngine.js';
+import { readinessCommentAdf, partSubtaskDescriptionAdf } from '../src/core/adf.js';
+import { planSubtasks, subtaskSummary, partKeyFromSummary, MAX_SUBTASKS_PER_RUN } from '../src/core/subtaskPlanner.js';
+import { rollupProject } from '../src/core/rollup.js';
+import { formatMoney } from '../src/core/format.js';
+import { sampleBom } from './helpers.js';
+
+const TODAY = new Date('2026-12-17T09:00:00Z');
+const analysis = () => analyzeBom(parseBomText(sampleBom()).lines, { buildQuantity: 25, buildDate: '2027-02-15', today: TODAY });
+
+/** Minimal structural ADF check: known node types, text nodes have text, tables hold rows of cells. */
+function assertValidAdf(node, parent = null) {
+  const allowed = new Set(['doc', 'paragraph', 'text', 'heading', 'panel', 'status', 'table', 'tableRow', 'tableHeader', 'tableCell', 'bulletList', 'listItem']);
+  assert.ok(allowed.has(node.type), `unexpected node ${node.type}`);
+  if (node.type === 'text') assert.ok(typeof node.text === 'string' && node.text.length > 0, 'empty text node');
+  if (node.type === 'tableRow') assert.equal(parent.type, 'table');
+  if (node.type === 'tableCell' || node.type === 'tableHeader') assert.equal(parent.type, 'tableRow');
+  if (node.type === 'listItem') assert.equal(parent.type, 'bulletList');
+  for (const c of node.content || []) assertValidAdf(c, node);
+}
+
+test('readiness comment is valid ADF with verdict, table and next steps', () => {
+  const doc = readinessCommentAdf(analysis(), { sourceName: 'bom.csv' });
+  assert.equal(doc.type, 'doc');
+  assert.equal(doc.version, 1);
+  assertValidAdf(doc);
+  const panel = doc.content.find((n) => n.type === 'panel');
+  assert.equal(panel.attrs.panelType, 'error');
+  const table = doc.content.find((n) => n.type === 'table');
+  assert.equal(table.content.length, 10); // header + the 9 risky parts
+  assert.match(JSON.stringify(doc), /bom\.csv/);
+});
+
+test('sub-task description is valid ADF', () => {
+  const a = analysis();
+  const line = a.lines.find((l) => l.mpn === 'BME280');
+  const doc = partSubtaskDescriptionAdf(line, a);
+  assertValidAdf(doc);
+  assert.match(JSON.stringify(doc), /26 weeks/);
+});
+
+test('plans sub-tasks for risky parts only, or every part', () => {
+  const a = analysis();
+  const opts = { parentKey: 'HW-1', projectKey: 'HW', subtaskTypeId: '10003' };
+  const risky = planSubtasks(a, opts);
+  assert.equal(risky.toCreate.length, 9); // 5 critical + 2 high + 2 medium
+  const all = planSubtasks(a, { ...opts, scope: 'all' });
+  assert.equal(all.toCreate.length, 14); // every non-DNP line
+  const f = risky.toCreate[0].fields;
+  assert.deepEqual(f.parent, { key: 'HW-1' });
+  assert.deepEqual(f.issuetype, { id: '10003' });
+  assert.ok(f.labels.includes('buildready'));
+  assert.ok(f.summary.startsWith('[BOM] '));
+});
+
+test('does not duplicate parts that already have a sub-task', () => {
+  const a = analysis();
+  const existing = [subtaskSummary(a.lines.find((l) => l.mpn === 'BME280'))];
+  const plan = planSubtasks(a, { parentKey: 'HW-1', projectKey: 'HW', subtaskTypeId: '1', existingSummaries: existing });
+  assert.deepEqual(plan.skippedExisting, ['BME280']);
+  assert.ok(!plan.toCreate.some((p) => p.part === 'BME280'));
+});
+
+test('summary round-trips to a part key', () => {
+  assert.equal(partKeyFromSummary('[BOM] SX1262IMLTRT x27 (critical risk)'), 'SX1262IMLTRT');
+  assert.equal(partKeyFromSummary('Order parts'), null);
+});
+
+test('caps one run at the Jira bulk-create limit', () => {
+  const lines = Array.from({ length: 60 }, (_, i) => ({
+    line: i + 1, refs: [], mpn: `P${i}`, manufacturer: '', value: '', footprint: '', qtyPerUnit: 1, suppliers: [],
+    supplierPn: '', altMpns: [], leadTimeWeeks: null, stock: null, lifecycle: 'active', unitPrice: null, dnp: false,
+  }));
+  const a = analyzeBom(lines, { today: TODAY });
+  const plan = planSubtasks(a, { parentKey: 'HW-1', projectKey: 'HW', subtaskTypeId: '1' });
+  assert.equal(plan.toCreate.length, MAX_SUBTASKS_PER_RUN);
+  assert.equal(plan.skippedOverLimit.length, 10);
+});
+
+test('rolls issues up into a project verdict', () => {
+  const r = rollupProject([
+    { issueKey: 'HW-1', record: { verdict: 'READY', score: 95, counts: { critical: 0, high: 0 }, firstOrderBy: '2027-01-10' } },
+    { issueKey: 'HW-2', record: { verdict: 'BLOCKED', score: 40, counts: { critical: 2, high: 1 }, firstOrderBy: '2026-12-20' } },
+    { issueKey: 'HW-3', error: 'No readable BOM' },
+  ]);
+  assert.equal(r.verdict, 'BLOCKED');
+  assert.equal(r.issues[0].issueKey, 'HW-2');
+  assert.equal(r.averageScore, 68);
+  assert.equal(r.criticalParts, 2);
+  assert.equal(r.earliestOrderBy, '2026-12-20');
+  assert.equal(r.counts.NO_DATA, 1);
+});
+
+test('formats money with symbols and ISO codes', () => {
+  assert.equal(formatMoney(759.1, '$'), '$759.10');
+  assert.equal(formatMoney(12, 'KES'), '12.00 KES');
+  assert.equal(formatMoney(null, '$'), null);
+});

@@ -1,0 +1,23 @@
+{
+  "name": "buildready-bom-agent",
+  "version": "1.0.0",
+  "description": "BuildReady: a Jira + Rovo Forge app that turns a hardware bill of materials into tracked part sub-tasks and a build-readiness check.",
+  "main": "src/index.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --no-warnings --test \"test/*.test.js\"",
+    "demo": "node --no-warnings scripts/demo.js samples/esp32-sensor-node-bom.csv"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/bridge": "^7.5.1",
+    "@forge/kvs": "^2.1.5",
+    "@forge/react": "^12.6.2",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
