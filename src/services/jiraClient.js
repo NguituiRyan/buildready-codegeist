@@ -69,6 +69,12 @@ export function createJiraClient({ request, route, trustedRoute = (path) => path
       return sub.id;
     },
 
+    /** The fields on an issue type's create screen, with allowed values (priority, and so on). */
+    async getCreateFields(projectKey, issueTypeId) {
+      const data = await call(route`/rest/api/3/issue/createmeta/${projectKey}/issuetypes/${issueTypeId}?maxResults=100`);
+      return (data && (data.fields || data.values)) || [];
+    },
+
     bulkCreateIssues(issueUpdates) {
       return call(route`/rest/api/3/issue/bulk`, {
         method: 'POST',

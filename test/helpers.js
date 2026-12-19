@@ -75,6 +75,15 @@ export function fakeJira({ issues = {}, attachments = {}, subtaskTypeId = '10003
     if (url.match(/\/issue\/createmeta\/[^/]+\/issuetypes$/)) {
       return json(200, { issueTypes: [{ id: '10001', name: 'Task', subtask: false }, ...(subtaskTypeId ? [{ id: subtaskTypeId, name: 'Subtask', subtask: true }] : [])] });
     }
+    if (url.match(/\/issue\/createmeta\/[^/]+\/issuetypes\/[^/?]+\?/)) {
+      return json(200, {
+        fields: [
+          { fieldId: 'summary' },
+          { fieldId: 'duedate' },
+          { fieldId: 'priority', allowedValues: [{ id: '1', name: 'Highest' }, { id: '2', name: 'High' }, { id: '3', name: 'Medium' }, { id: '4', name: 'Low' }] },
+        ],
+      });
+    }
     if (url === '/rest/api/3/issue/bulk' && method === 'POST') {
       const body = JSON.parse(opts.body);
       const failed = new Set(bulkErrors);

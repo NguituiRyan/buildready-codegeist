@@ -7,7 +7,7 @@
 import { parseBomText, rowsToBom, rowsFromAdf } from '../core/bomParser.js';
 import { analyzeBom } from '../core/riskEngine.js';
 import { readinessCommentAdf } from '../core/adf.js';
-import { planSubtasks } from '../core/subtaskPlanner.js';
+import { planSubtasks, subtaskFieldOptions } from '../core/subtaskPlanner.js';
 import { rollupProject } from '../core/rollup.js';
 import { pickBomAttachment } from './jiraClient.js';
 import esp32 from '../core/samples/esp32-sensor-node-bom.js';
@@ -104,7 +104,14 @@ export function createBuildReadyService({ jira, store, now = () => new Date() })
     }
     const result = await analyzeLoadedIssue(issue, { sample, buildQuantity, buildDate });
     const subtaskTypeId = await jira.getSubtaskTypeId(result.projectKey);
+    let fieldOptions = { dueDate: false, priorityByLevel: {} };
+    try {
+      fieldOptions = subtaskFieldOptions(await jira.getCreateFields(result.projectKey, subtaskTypeId));
+    } catch {
+      // Without the create screen, create sub-tasks with the basic fields only.
+    }
     const plan = planSubtasks(result.analysis, {
+      fieldOptions,
       scope,
       parentKey: issueKey,
       projectKey: result.projectKey,
@@ -193,6 +200,10 @@ export function createBuildReadyService({ jira, store, now = () => new Date() })
     savePastedBom: (key, text) => store.savePastedBom(normaliseIssueKey(key), text, now().toISOString()),
     clearPastedBom: (key) => store.clearPastedBom(normaliseIssueKey(key)),
     getIssueOptions: (key) => store.getIssueOptions(normaliseIssueKey(key)),
+    getIssueDueDate: async (key) => {
+      const issue = await jira.getIssue(normaliseIssueKey(key));
+      return (issue && issue.fields && issue.fields.duedate) || null;
+    },
     saveIssueOptions: (key, opts) => store.saveIssueOptions(normaliseIssueKey(key), opts),
     getSettings: (pk) => store.getSettings(normaliseProjectKey(pk)),
     saveSettings: (pk, s) => store.saveSettings(normaliseProjectKey(pk), s),

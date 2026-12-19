@@ -15,6 +15,37 @@ export function subtaskSummary(line) {
   return (base + suffix).slice(0, 254);
 }
 
+// Priority names to try for each risk level, first match wins. Sites differ: some have
+// Critical above Highest, team-managed projects may have no priority field at all.
+const PRIORITY_NAMES = {
+  critical: ['critical', 'highest', 'blocker'],
+  high: ['high', 'major'],
+  medium: ['medium'],
+  low: ['low', 'minor'],
+  ok: ['low', 'lowest', 'minor'],
+};
+
+/**
+ * What the sub-task create screen lets BuildReady set, from Jira's createmeta field list.
+ * Fields missing from the screen are left out, so Jira never rejects a sub-task for them.
+ */
+export function subtaskFieldOptions(createFields) {
+  const list = Array.isArray(createFields) ? createFields : [];
+  const field = (id) => list.find((f) => f && f.fieldId === id);
+  const allowed = (field('priority') && field('priority').allowedValues) || [];
+  const priorityByLevel = {};
+  for (const [level, names] of Object.entries(PRIORITY_NAMES)) {
+    for (const name of names) {
+      const hit = allowed.find((v) => String((v && v.name) || '').toLowerCase() === name);
+      if (hit) {
+        priorityByLevel[level] = { id: String(hit.id) };
+        break;
+      }
+    }
+  }
+  return { dueDate: Boolean(field('duedate')), priorityByLevel };
+}
+
 /** The key that identifies a part among existing sub-task summaries. */
 export function partKeyFromSummary(summary) {
   const m = String(summary || '').match(/^\[BOM\]\s+(.+?)\s+x\d+/);
@@ -23,7 +54,8 @@ export function partKeyFromSummary(summary) {
 
 /**
  * @param {object} analysis output of analyzeBom
- * @param {object} opts { scope: 'risky'|'all', existingSummaries: string[], parentKey, projectKey, subtaskTypeId }
+ * @param {object} opts { scope: 'risky'|'all', existingSummaries: string[], parentKey, projectKey, subtaskTypeId,
+ *   fieldOptions?: { dueDate: boolean, priorityByLevel: object } from subtaskFieldOptions }
  * @returns {{ toCreate: object[], skippedExisting: string[], skippedOverLimit: string[] }}
  */
 export function planSubtasks(analysis, opts) {
@@ -35,6 +67,7 @@ export function planSubtasks(analysis, opts) {
     return ['critical', 'high', 'medium'].includes(l.level);
   });
 
+  const fieldOptions = opts.fieldOptions || { dueDate: false, priorityByLevel: {} };
   const toCreate = [];
   const skippedExisting = [];
   const skippedOverLimit = [];
@@ -49,18 +82,18 @@ export function planSubtasks(analysis, opts) {
       continue;
     }
     existing.add(key);
-    toCreate.push({
-      part: lineLabel(line),
-      level: line.level,
-      fields: {
-        project: { key: opts.projectKey },
-        parent: { key: opts.parentKey },
-        issuetype: { id: String(opts.subtaskTypeId) },
-        summary: subtaskSummary(line),
-        description: partSubtaskDescriptionAdf(line, analysis),
-        labels: ['buildready', `bom-risk-${line.level}`],
-      },
-    });
+    const fields = {
+      project: { key: opts.projectKey },
+      parent: { key: opts.parentKey },
+      issuetype: { id: String(opts.subtaskTypeId) },
+      summary: subtaskSummary(line),
+      description: partSubtaskDescriptionAdf(line, analysis),
+      labels: ['buildready', `bom-risk-${line.level}`],
+    };
+    // The order-by date is when the part must be ordered, so it is the sub-task's due date.
+    if (fieldOptions.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(String(line.orderBy || ''))) fields.duedate = line.orderBy;
+    if (fieldOptions.priorityByLevel && fieldOptions.priorityByLevel[line.level]) fields.priority = fieldOptions.priorityByLevel[line.level];
+    toCreate.push({ part: lineLabel(line), level: line.level, fields });
   }
   return { scope, toCreate, skippedExisting, skippedOverLimit };
 }

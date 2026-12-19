@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
   Badge,
-  Button,
+  Box,
   ButtonGroup,
+  Button,
   DatePicker,
   DonutChart,
   DynamicTable,
@@ -22,6 +23,7 @@ import ForgeReconciler, {
   TextArea,
   Textfield,
   useProductContext,
+  xcss,
 } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
 import { formatMoney } from '../core/format.js';
@@ -40,6 +42,19 @@ const LEVEL = {
   ok: { appearance: 'success', label: 'Clear' },
   dnp: { appearance: 'default', label: 'DNP' },
 };
+
+// Chart colours that match the risk lozenges: red, orange, blue, grey, green (Atlassian palette hex values;
+// the chart does not resolve design-token names).
+const RISK_COLORS = [
+  { key: 'Critical', value: '#E2483D' },
+  { key: 'High', value: '#F38A3F' },
+  { key: 'Medium', value: '#357DE8' },
+  { key: 'Low', value: '#8590A2' },
+  { key: 'Clear', value: '#22A06B' },
+];
+
+// On a phone the six-column table is wider than the panel: let it scroll sideways instead of being cut off.
+const tableScroll = xcss({ overflowX: 'auto' });
 
 const partLabel = (l) => l.mpn || l.supplierPn || l.value || `Line ${l.line}`;
 
@@ -104,7 +119,7 @@ function Summary({ result }) {
         <Badge appearance="added">{s.counts.ok}</Badge>
       </Inline>
       {chartData.length > 1 && (
-        <DonutChart data={chartData} colorAccessor="level" valueAccessor="count" labelAccessor="level" title="Parts by risk" height={220} />
+        <DonutChart data={chartData} colorAccessor="level" valueAccessor="count" labelAccessor="level" title="Parts by risk" height={220} colorPalette={RISK_COLORS} />
       )}
       <Text>
         Source: {result.source.name}. Longest lead time: {s.longestLeadWeeks === null ? 'unknown' : `${s.longestLeadWeeks} weeks`}.
@@ -124,6 +139,8 @@ const App = () => {
   const [message, setMessage] = useState(null);
   const [buildQuantity, setBuildQuantity] = useState('');
   const [buildDate, setBuildDate] = useState('');
+  const [dueDate, setDueDate] = useState(null);
+  const [savedDate, setSavedDate] = useState(null);
   const [showPaste, setShowPaste] = useState(false);
   const [pasteText, setPasteText] = useState('');
 
@@ -133,13 +150,18 @@ const App = () => {
       if (res.ok) {
         setResult(res.data.last);
         if (res.data.options.buildQuantity) setBuildQuantity(String(res.data.options.buildQuantity));
-        if (res.data.options.buildDate) setBuildDate(res.data.options.buildDate);
+        setDueDate(res.data.dueDate || null);
+        setSavedDate(res.data.options.buildDate || null);
+        setBuildDate(res.data.options.buildDate || res.data.dueDate || '');
       } else {
         setMessage({ appearance: 'error', title: 'Could not load BuildReady', body: res.error });
       }
       setLoading(false);
     });
   }, [issueKey]);
+
+  // Send a build date only when it is not just the issue's due date, so a later due-date change still applies.
+  const dateToSend = () => (buildDate && (buildDate !== dueDate || savedDate) ? buildDate : undefined);
 
   const run = async (name, fnKey, payload, onData) => {
     setBusy(name);
@@ -151,7 +173,7 @@ const App = () => {
   };
 
   const analyze = () =>
-    run('analyze', 'analyze', { buildQuantity: buildQuantity ? Number(buildQuantity) : undefined, buildDate: buildDate || undefined }, (data) => {
+    run('analyze', 'analyze', { buildQuantity: buildQuantity ? Number(buildQuantity) : undefined, buildDate: dateToSend() }, (data) => {
       setResult(data);
       if (data.warnings.length) setMessage({ appearance: 'warning', title: 'Read with warnings', body: data.warnings.slice(0, 3).join(' ') });
     });
@@ -173,7 +195,7 @@ const App = () => {
     });
 
   const loadSample = (sample) =>
-    run('sample', 'analyzeSample', { sample, buildQuantity: buildQuantity ? Number(buildQuantity) : undefined, buildDate: buildDate || undefined }, (data) => {
+    run('sample', 'analyzeSample', { sample, buildQuantity: buildQuantity ? Number(buildQuantity) : undefined, buildDate: dateToSend() }, (data) => {
       setResult(data);
       if (data.warnings.length) setMessage({ appearance: 'warning', title: 'Read with warnings', body: data.warnings.slice(0, 3).join(' ') });
     });
@@ -206,7 +228,7 @@ const App = () => {
         </Stack>
         <Stack space="space.050">
           <Label labelFor="br-date">Build date (defaults to due date)</Label>
-          <DatePicker id="br-date" value={buildDate} onChange={(v) => setBuildDate(v)} />
+          <DatePicker id="br-date" value={buildDate} placeholder={dueDate ? 'Due date' : 'Pick a build date'} onChange={(v) => setBuildDate(v || '')} />
         </Stack>
         <Button appearance="primary" onClick={analyze} isDisabled={!!busy}>
           {busy === 'analyze' ? 'Checking...' : result ? 'Re-check BOM' : 'Check BOM'}
@@ -227,7 +249,7 @@ const App = () => {
           {result.source.type === "sample" && <SectionMessage appearance="information" title="Sample data"><Text>This is bundled demonstration data, not an attachment on this issue.</Text></SectionMessage>}
           {result.analysis.warnings?.length > 0 && <SectionMessage appearance="warning" title="Missing sourcing data"><Text>{result.analysis.warnings.join(' ')}</Text></SectionMessage>}
           <Summary result={result} />
-          <ButtonGroup label="BuildReady actions">
+          <Inline space="space.100" shouldWrap>
             <Button onClick={() => createSubtasks('risky')} isDisabled={!!busy}>
               {busy === 'subtasks-risky' ? 'Creating...' : 'Track risky parts as sub-tasks'}
             </Button>
@@ -237,7 +259,7 @@ const App = () => {
             <Button onClick={postComment} isDisabled={!!busy || result.source.type === 'sample'}>
               {busy === 'comment' ? 'Posting...' : 'Post readiness check'}
             </Button>
-          </ButtonGroup>
+          </Inline>
           <Tabs id="br-tabs">
             <TabList>
               <Tab>Risks</Tab>
@@ -245,10 +267,10 @@ const App = () => {
               <Tab>Next steps</Tab>
             </TabList>
             <TabPanel>
-              <DynamicTable head={TABLE_HEAD} rows={riskRows(result.analysis.lines, true)} rowsPerPage={10} emptyView="No risky parts." />
+              <Box xcss={tableScroll}><DynamicTable head={TABLE_HEAD} rows={riskRows(result.analysis.lines, true)} rowsPerPage={10} emptyView="No risky parts." /></Box>
             </TabPanel>
             <TabPanel>
-              <DynamicTable head={TABLE_HEAD} rows={riskRows(result.analysis.lines, false)} rowsPerPage={15} />
+              <Box xcss={tableScroll}><DynamicTable head={TABLE_HEAD} rows={riskRows(result.analysis.lines, false)} rowsPerPage={15} /></Box>
             </TabPanel>
             <TabPanel>
               <Stack space="space.100">

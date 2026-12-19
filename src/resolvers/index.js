@@ -18,8 +18,12 @@ resolver.define('getPanelState', (req) =>
   safely(async () => {
     const svc = getService();
     const issueKey = issueKeyFrom(req);
-    const [last, options] = await Promise.all([svc.getLastResult(issueKey), svc.getIssueOptions(issueKey)]);
-    return { issueKey, last: last || null, options };
+    const [last, options, dueDate] = await Promise.all([
+      svc.getLastResult(issueKey),
+      svc.getIssueOptions(issueKey),
+      svc.getIssueDueDate(issueKey).catch(() => null),
+    ]);
+    return { issueKey, last: last || null, options, dueDate };
   }),
 );
 

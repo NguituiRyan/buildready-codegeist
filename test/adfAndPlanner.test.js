@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { parseBomText } from '../src/core/bomParser.js';
 import { analyzeBom } from '../src/core/riskEngine.js';
 import { readinessCommentAdf, partSubtaskDescriptionAdf } from '../src/core/adf.js';
-import { planSubtasks, subtaskSummary, partKeyFromSummary, MAX_SUBTASKS_PER_RUN } from '../src/core/subtaskPlanner.js';
+import { planSubtasks, subtaskSummary, partKeyFromSummary, MAX_SUBTASKS_PER_RUN, subtaskFieldOptions } from '../src/core/subtaskPlanner.js';
 import { rollupProject } from '../src/core/rollup.js';
 import { formatMoney } from '../src/core/format.js';
 import { sampleBom } from './helpers.js';
@@ -98,4 +98,18 @@ test('formats money with symbols and ISO codes', () => {
   assert.equal(formatMoney(759.1, '$'), '$759.10');
   assert.equal(formatMoney(12, 'KES'), '12.00 KES');
   assert.equal(formatMoney(null, '$'), null);
+});
+
+test('sub-task fields follow the create screen: due date and a priority per risk level', () => {
+  assert.deepEqual(subtaskFieldOptions([]), { dueDate: false, priorityByLevel: {} });
+  assert.deepEqual(subtaskFieldOptions(null), { dueDate: false, priorityByLevel: {} });
+  const opts = subtaskFieldOptions([
+    { fieldId: 'duedate' },
+    { fieldId: 'priority', allowedValues: [{ id: '10000', name: 'Critical' }, { id: '1', name: 'Highest' }, { id: '2', name: 'High' }, { id: '3', name: 'Medium' }, { id: '4', name: 'Low' }] },
+  ]);
+  assert.equal(opts.dueDate, true);
+  assert.deepEqual(opts.priorityByLevel.critical, { id: '10000' });
+  assert.deepEqual(opts.priorityByLevel.high, { id: '2' });
+  assert.deepEqual(opts.priorityByLevel.medium, { id: '3' });
+  assert.deepEqual(opts.priorityByLevel.ok, { id: '4' });
 });

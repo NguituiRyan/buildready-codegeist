@@ -87,6 +87,11 @@ test('creates part sub-tasks in one bulk call and is idempotent', async () => {
   assert.equal(fj.calls.filter((c) => c.url === '/rest/api/3/issue/bulk').length, 1);
   const bulk = fj.calls.find((c) => c.url === '/rest/api/3/issue/bulk').body;
   assert.equal(bulk.issueUpdates[0].fields.issuetype.id, '10003');
+  const crits = bulk.issueUpdates.map((u) => u.fields).filter((f) => f.labels.includes('bom-risk-critical'));
+  assert.ok(crits.length > 0 && crits.every((f) => f.priority && f.priority.id === '1'), 'critical parts get the Highest priority');
+  assert.ok(crits.some((f) => /^\d{4}-\d{2}-\d{2}$/.test(f.duedate || '')), 'a part with a lead time gets its order-by date as due date');
+  const meds = bulk.issueUpdates.map((u) => u.fields).filter((f) => f.labels.includes('bom-risk-medium'));
+  assert.ok(meds.every((f) => f.priority.id === '3'));
   const second = await svc.createPartSubtasks('HW-1');
   assert.equal(second.created.length, 0);
   assert.equal(second.skippedExisting.length, 9);

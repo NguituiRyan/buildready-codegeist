@@ -80,7 +80,7 @@ You need Node.js 22 (the Forge CLI 16 supports `^22.23.4`, `^24.22.1` or `>=26.1
 
 ```bash
 npm install
-npm test                       # 48 unit tests: parser, risk rules, ADF, sub-task planner, service with fake Jira/KVS
+npm test                       # 52 unit tests: parser, risk rules, ADF, sub-task planner, service with fake Jira/KVS
 npm run demo                   # analyses samples/esp32-sensor-node-bom.csv for 25 units
 node scripts/demo.js samples/lora-gateway-bom.csv 10 2027-04-30
 ```
