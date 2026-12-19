@@ -20,7 +20,9 @@ modules:
   rovo:agent:
     - key: buildready-agent
       name: BuildReady
-      description: Checks hardware bills of materials attached to Jira issues for long lead times, single sources, obsolete parts and stock gaps, and tracks risky parts as sub-tasks.
+      description: Checks hardware bills of materials attached to Jira issues for long
+        lead times, single sources, obsolete parts and stock gaps, and tracks
+        risky parts as sub-tasks.
       icon: resource:assets;icon.svg
       prompt: |
         You are BuildReady, a hardware build-readiness assistant for electronics and hardware teams that plan builds in Jira.
@@ -53,7 +55,8 @@ modules:
         - Which parts should we order first?
         - Track the risky parts on this issue as sub-tasks
         - Is our next hardware sprint ready to build?
-      followUpPrompt: Suggest up to three short follow-up questions the user could ask BuildReady next, based on the verdict and risks just discussed.
+      followUpPrompt: Suggest up to three short follow-up questions the user could ask
+        BuildReady next, based on the verdict and risks just discussed.
       skills:
         - bom-readiness-skill
       actions:
@@ -74,61 +77,74 @@ modules:
       name: Analyze BOM build readiness
       function: analyzeBomFn
       actionVerb: GET
-      description: Reads the bill of materials on a Jira issue and returns a build-readiness verdict, score, risky parts with reasons, order-by dates and next steps.
+      description: Reads the bill of materials on a Jira issue and returns a
+        build-readiness verdict, score, risky parts with reasons, order-by dates
+        and next steps.
       inputs:
         issueKey:
           title: Issue key
           type: string
           required: false
-          description: The Jira issue that holds the BOM, for example HW-42. Leave empty to use the issue the user is viewing.
+          description: The Jira issue that holds the BOM, for example HW-42. Leave empty
+            to use the issue the user is viewing.
         buildQuantity:
           title: Build quantity
           type: integer
           required: false
-          description: How many units will be built. Leave empty to use the saved or default quantity.
+          description: How many units will be built. Leave empty to use the saved or
+            default quantity.
     - key: create-part-subtasks
       name: Track BOM parts as sub-tasks
       function: createPartSubtasksFn
       actionVerb: CREATE
-      description: Creates one Jira sub-task per risky BOM part (scope risky) or per part (scope all) under the issue, skipping parts already tracked.
+      description: Creates one Jira sub-task per risky BOM part (scope risky) or per
+        part (scope all) under the issue, skipping parts already tracked.
       inputs:
         issueKey:
           title: Issue key
           type: string
           required: false
-          description: The parent Jira issue that holds the BOM. Leave empty to use the issue the user is viewing.
+          description: The parent Jira issue that holds the BOM. Leave empty to use the
+            issue the user is viewing.
         scope:
           title: Scope
           type: string
           required: false
-          description: "risky (default): only parts with critical, high or medium risk. all: every part that is not DNP."
+          description: "risky (default): only parts with critical, high or medium risk.
+            all: every part that is not DNP."
     - key: post-readiness-check
       name: Post build-readiness check
       function: postReadinessCheckFn
       actionVerb: CREATE
-      description: Posts the BOM build-readiness report (verdict, score, top risks, next steps) as a comment on the Jira issue.
+      description: Posts the BOM build-readiness report (verdict, score, top risks,
+        next steps) as a comment on the Jira issue.
       inputs:
         issueKey:
           title: Issue key
           type: string
           required: false
-          description: The Jira issue to comment on. Leave empty to use the issue the user is viewing.
+          description: The Jira issue to comment on. Leave empty to use the issue the user
+            is viewing.
     - key: check-project-build-readiness
       name: Check project build readiness
       function: projectReadinessFn
       actionVerb: GET
-      description: Checks the BOMs on open issues in a Jira project (or matching a JQL query) and returns a rolled-up build-readiness view for the next build or sprint.
+      description: Checks the BOMs on open issues in a Jira project (or matching a JQL
+        query) and returns a rolled-up build-readiness view for the next build
+        or sprint.
       inputs:
         projectKey:
           title: Project key
           type: string
           required: false
-          description: The Jira project key, for example HW. Leave empty to use the current project.
+          description: The Jira project key, for example HW. Leave empty to use the
+            current project.
         jql:
           title: JQL filter
           type: string
           required: false
-          description: Optional JQL to choose the issues, for example sprint in openSprints(). It is limited to the project.
+          description: Optional JQL to choose the issues, for example sprint in
+            openSprints(). It is limited to the project.
   function:
     - key: resolver
       handler: index.handler
@@ -156,7 +172,11 @@ app:
   rovo:
     tag: bomready
     description: Analyze hardware BOM readiness and track sourcing risks in Jira
-    keywords: [bom, hardware, sourcing, readiness]
+    keywords:
+      - bom
+      - hardware
+      - sourcing
+      - readiness
   runtime:
     name: nodejs22.x
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/21ce2549-2cd0-438c-9272-24969bf088c6
