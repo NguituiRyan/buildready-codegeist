@@ -56,7 +56,8 @@ export function assessLine(line, ctx) {
   const risks = [];
   const add = (code, severity, message) => risks.push({ code, severity, message });
 
-  const needQty = Math.ceil(line.qtyPerUnit * buildQuantity * (1 + settings.attritionPercent / 100));
+  // Round away float noise first: 1 x 100 x 1.1 is 110.00000000000001, which must not become 111.
+  const needQty = Math.ceil(Number((line.qtyPerUnit * buildQuantity * (1 + settings.attritionPercent / 100)).toFixed(6)));
 
   if (line.dnp) {
     return { ...line, needQty: 0, risks: [], level: 'dnp', orderBy: null };
@@ -143,14 +144,17 @@ export function analyzeBom(lines, opts = {}) {
   const counts = { critical: 0, high: 0, medium: 0, low: 0, ok: 0 };
   for (const l of active) counts[l.level] += 1;
 
-  const score = active.length
+  // Without any sourcing columns there is nothing to score: the BOM is NO_DATA, not READY.
+  const scored = active.length > 0 && !noSourcingData;
+  const score = scored
     ? Math.round((100 * active.reduce((sum, l) => sum + LINE_SCORE[l.level], 0)) / active.length)
     : 0;
 
   let verdict;
-  if (active.length === 0) verdict = 'NO_DATA';
+  if (!scored) verdict = 'NO_DATA';
   else if (counts.critical > 0) verdict = 'BLOCKED';
-  else if (counts.high > 0 || score < 80) verdict = 'AT_RISK';
+  // 80 is the score of a BOM where every line has a medium risk; that is not ready.
+  else if (counts.high > 0 || score <= 80) verdict = 'AT_RISK';
   else verdict = 'READY';
 
   const leads = active.map((l) => l.leadTimeWeeks).filter((n) => typeof n === 'number');

@@ -14,6 +14,19 @@ import { DEFAULT_SETTINGS } from '../core/riskEngine.js';
 const MAX_RESULT_LINES = 200; // keeps one stored value well under the KVS value-size limit
 
 export function createStore({ kvs, beginsWith }) {
+  async function listProjectSummaries(projectKey, limit = 100) {
+    const out = [];
+    let cursor;
+    do {
+      let q = kvs.query().where('key', beginsWith(`summary:${projectKey}:`)).limit(Math.min(limit - out.length, 100));
+      if (cursor) q = q.cursor(cursor);
+      const page = await q.getMany();
+      out.push(...page.results.map((r) => r.value));
+      cursor = page.nextCursor;
+    } while (cursor && out.length < limit);
+    return out;
+  }
+
   return {
     async getSettings(projectKey) {
       const saved = (await kvs.get(`settings:${projectKey}`)) || {};
@@ -78,17 +91,15 @@ export function createStore({ kvs, beginsWith }) {
       return record;
     },
 
-    async listProjectSummaries(projectKey, limit = 100) {
-      const out = [];
-      let cursor;
-      do {
-        let q = kvs.query().where('key', beginsWith(`summary:${projectKey}:`)).limit(Math.min(limit - out.length, 100));
-        if (cursor) q = q.cursor(cursor);
-        const page = await q.getMany();
-        out.push(...page.results.map((r) => r.value));
-        cursor = page.nextCursor;
-      } while (cursor && out.length < limit);
-      return out;
+    listProjectSummaries,
+
+    /** Delete the project's dashboard records except those for keepIssueKeys (the issues the last scan checked). */
+    async pruneProjectSummaries(projectKey, keepIssueKeys) {
+      const keep = new Set(keepIssueKeys);
+      const records = await listProjectSummaries(projectKey, 1000);
+      const stale = records.filter((r) => r && !keep.has(r.issueKey));
+      await Promise.all(stale.map((r) => kvs.delete(`summary:${projectKey}:${r.issueKey}`)));
+      return stale.map((r) => r.issueKey);
     },
   };
 }

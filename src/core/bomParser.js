@@ -6,7 +6,7 @@
  * KiCad, Altium, EasyEDA/JLCPCB (LCSC Part #), Octopart, Digi-Key and
  * Mouser carts, plus hand-made spreadsheets.
  */
-import { parseCsv } from './csv.js';
+import { parseCsv, detectDelimiter } from './csv.js';
 
 /** Canonical field -> accepted header spellings (normalised: lowercase, alphanumerics only). */
 export const HEADER_ALIASES = {
@@ -68,19 +68,29 @@ export function findHeader(rows) {
   return null;
 }
 
-export function parseNumber(raw) {
+/**
+ * First number in a cell: "1,200" -> 1200, "$0.08" -> 0.08, "12 wks" -> 12.
+ * decimalComma (`;`-delimited files) reads "2,5" as 2.5 and "1.200" as 1200. Elsewhere a lone "2,5" is
+ * still read as 2.5, while "1,200" (comma before exactly three digits) stays a thousands separator.
+ */
+export function parseNumber(raw, { decimalComma = false } = {}) {
   if (raw === undefined || raw === null) return null;
-  const s = String(raw).replace(/,/g, '').trim();
-  if (!s) return null;
-  const m = s.match(/-?\d+(\.\d+)?/);
-  return m ? Number(m[0]) : null;
+  const m = String(raw).match(/(-?)(\d[\d.,]*)/);
+  if (!m) return null;
+  let digits = m[2].replace(/[.,]+$/, '');
+  const commaIsDecimal = digits.includes(',') && (decimalComma || (/^\d+,\d+$/.test(digits) && !/^\d{1,3},\d{3}$/.test(digits)));
+  if (commaIsDecimal) digits = digits.replace(/\./g, '').replace(',', '.');
+  else if (decimalComma && /^\d{1,3}(\.\d{3})+$/.test(digits)) digits = digits.replace(/\./g, '');
+  else digits = digits.replace(/,/g, '');
+  const n = digits.match(/^\d+(\.\d+)?/);
+  return n ? Number(m[1] + n[0]) : null;
 }
 
 /** Lead time in weeks from "12", "12 wks", "84 days", "3 months". */
-export function parseLeadTimeWeeks(raw, headerHint = '') {
+export function parseLeadTimeWeeks(raw, headerHint = '', numberOpts = {}) {
   if (raw === undefined || raw === null || String(raw).trim() === '') return null;
   const s = String(raw).toLowerCase();
-  const n = parseNumber(s);
+  const n = parseNumber(s, numberOpts);
   if (n === null) return null;
   if (/day|\bd\b/.test(s) || (/day/.test(headerHint.toLowerCase()) && !/w/.test(s))) return round1(n / 7);
   if (/month|mo\b/.test(s)) return round1(n * 4.33);
@@ -154,9 +164,11 @@ function detectCurrency(raw) {
 
 /**
  * Convert table rows (first rows may be a preamble) into BOM lines.
+ * @param {object} [opts] { decimalComma: true when the file used `;` as delimiter (European number format) }
  * @returns {{lines: object[], warnings: string[], columns: string[]}}
  */
-export function rowsToBom(rows) {
+export function rowsToBom(rows, { decimalComma = false } = {}) {
+  const num = { decimalComma };
   const warnings = [];
   const header = findHeader(rows);
   if (!header) {
@@ -188,7 +200,7 @@ export function rowsToBom(rows) {
     const supplierPn = (get(row, 'supplierPn') || '').trim();
     if (!mpn && !value && !supplierPn && refs.length === 0) return;
 
-    let qty = parseNumber(get(row, 'qty'));
+    let qty = parseNumber(get(row, 'qty'), num);
     if (qty === null && refs.length > 0) qty = refs.length;
     if (qty === null) {
       qty = 1;
@@ -212,10 +224,10 @@ export function rowsToBom(rows) {
       suppliers: [...new Set(suppliers)],
       supplierPn,
       altMpns: splitList(get(row, 'altMpn'), { slash: false }),
-      leadTimeWeeks: parseLeadTimeWeeks(get(row, 'leadTime'), map.leadTime ? map.leadTime.header : ''),
-      stock: parseNumber(get(row, 'stock')),
+      leadTimeWeeks: parseLeadTimeWeeks(get(row, 'leadTime'), map.leadTime ? map.leadTime.header : '', num),
+      stock: parseNumber(get(row, 'stock'), num),
       lifecycle: normaliseLifecycle(get(row, 'lifecycle')),
-      unitPrice: parseNumber(priceRaw),
+      unitPrice: parseNumber(priceRaw, num),
       dnp: map.dnp ? isDnp(get(row, 'dnp'), map.dnp.header) : false,
     });
   });
@@ -233,7 +245,9 @@ export function rowsToBom(rows) {
 }
 
 export function parseBomText(text) {
-  return rowsToBom(parseCsv(text));
+  const delimiter = detectDelimiter(text);
+  // `;`-delimited exports come from locales that write 2,5 for two and a half.
+  return rowsToBom(parseCsv(text, delimiter), { decimalComma: delimiter === ';' });
 }
 
 /** Short human label for a line: MPN, else supplier part number, else value. */

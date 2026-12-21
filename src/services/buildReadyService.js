@@ -104,7 +104,8 @@ export function createBuildReadyService({ jira, store, now = () => new Date() })
     }
     const result = await analyzeLoadedIssue(issue, { sample, buildQuantity, buildDate });
     const subtaskTypeId = await jira.getSubtaskTypeId(result.projectKey);
-    let fieldOptions = { dueDate: false, priorityByLevel: {} };
+    if (!subtaskTypeId) throw new UserFacingError(`Project ${result.projectKey} has no sub-task issue type enabled.`);
+    let fieldOptions = { dueDate: false, labels: false, priorityByLevel: {} };
     try {
       fieldOptions = subtaskFieldOptions(await jira.getCreateFields(result.projectKey, subtaskTypeId));
     } catch {
@@ -153,7 +154,8 @@ export function createBuildReadyService({ jira, store, now = () => new Date() })
     return { issueKey: result.issueKey, commentId: comment && comment.id, verdict: result.analysis.summary.verdict, score: result.analysis.summary.score };
   }
 
-  async function projectReadiness(rawProjectKey, { jql, maxIssues = 10 } = {}) {
+  /** prune: drop stored dashboard records for issues this scan did not check (the project page's Re-scan). */
+  async function projectReadiness(rawProjectKey, { jql, maxIssues = 10, prune = false } = {}) {
     const projectKey = normaliseProjectKey(rawProjectKey);
     const query = buildProjectJql(projectKey, jql);
     const issues = await jira.searchIssues(query, Math.min(Math.max(1, maxIssues), 20));
@@ -180,6 +182,8 @@ export function createBuildReadyService({ jira, store, now = () => new Date() })
         items.push({ issueKey: it.key, summary: it.fields && it.fields.summary, error: e instanceof UserFacingError ? 'No readable BOM' : 'Could not be checked' });
       }
     }
+    // Done, deleted or out-of-scope issues stop counting toward the dashboard's overall verdict.
+    if (prune) await store.pruneProjectSummaries(projectKey, items.filter((i) => i.record).map((i) => i.issueKey));
     return { projectKey, jql: query, ...rollupProject(items) };
   }
 
@@ -199,6 +203,7 @@ export function createBuildReadyService({ jira, store, now = () => new Date() })
     getLastResult: (key) => store.getResult(normaliseIssueKey(key)),
     savePastedBom: (key, text) => store.savePastedBom(normaliseIssueKey(key), text, now().toISOString()),
     clearPastedBom: (key) => store.clearPastedBom(normaliseIssueKey(key)),
+    hasPastedBom: async (key) => Boolean(await store.getPastedBom(normaliseIssueKey(key))),
     getIssueOptions: (key) => store.getIssueOptions(normaliseIssueKey(key)),
     getIssueDueDate: async (key) => {
       const issue = await jira.getIssue(normaliseIssueKey(key));
@@ -206,23 +211,28 @@ export function createBuildReadyService({ jira, store, now = () => new Date() })
     },
     saveIssueOptions: (key, opts) => store.saveIssueOptions(normaliseIssueKey(key), opts),
     getSettings: (pk) => store.getSettings(normaliseProjectKey(pk)),
-    saveSettings: (pk, s) => store.saveSettings(normaliseProjectKey(pk), s),
+    saveSettings: async (pk, s) => {
+      const projectKey = normaliseProjectKey(pk);
+      if (!(await jira.canAdministerProject(projectKey))) {
+        throw new UserFacingError('Only project administrators can change the BuildReady rules for this project.');
+      }
+      return store.saveSettings(projectKey, s);
+    },
   };
 }
 
+const DEFAULT_ISSUE_FILTER = 'attachments is not EMPTY OR labels = bom';
+
 /**
- * Scope a user's JQL to the project (unless it already names one) and keep any ORDER BY at the end.
+ * Always scope to open, non-sub-task issues in the project (so BuildReady's own [BOM] sub-tasks never fill the
+ * issue cap), AND the user's JQL in parentheses, or the default filter. Any ORDER BY moves to the end.
  */
 export function buildProjectJql(projectKey, jql) {
-  const userJql = String(jql || '').trim();
-  if (!userJql) {
-    return `project = "${projectKey}" AND statusCategory != Done AND (attachments is not EMPTY OR labels = bom) ORDER BY duedate ASC`;
-  }
-  const [where, ...orderParts] = userJql.split(/\border\s+by\b/i);
-  const orderBy = orderParts.length ? ` ORDER BY ${orderParts.join('order by').trim()}` : ' ORDER BY duedate ASC';
-  const condition = where.trim();
-  if (/\bproject\s*(=|in\b)/i.test(condition)) return `${condition}${orderBy}`;
-  return condition ? `project = "${projectKey}" AND (${condition})${orderBy}` : `project = "${projectKey}"${orderBy}`;
+  const [where, ...orderParts] = String(jql || '').trim().split(/\border\s+by\b/i);
+  const order = orderParts.join('order by').trim();
+  const orderBy = order ? ` ORDER BY ${order}` : ' ORDER BY duedate ASC';
+  const condition = where.trim() || DEFAULT_ISSUE_FILTER;
+  return `project = "${projectKey}" AND issuetype not in subTaskIssueTypes() AND statusCategory != Done AND (${condition})${orderBy}`;
 }
 
 /** Jira timestamps look like 2026-12-17T10:00:00.000+0300; make them parseable. */

@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createJiraClient, pickBomAttachment } from '../src/services/jiraClient.js';
+import { NeedsAuthenticationError } from '@forge/api';
+import { createJiraClient, pickBomAttachment, JiraError } from '../src/services/jiraClient.js';
 import { createStore } from '../src/services/store.js';
 import { createBuildReadyService, UserFacingError, buildProjectJql, toTime } from '../src/services/buildReadyService.js';
 import { analysisForAgent, subtasksForAgent, projectForAgent } from '../src/core/agentFormat.js';
 import { resolveIssueKey, resolveProjectKey } from '../src/actions/inputs.js';
+import { issueKeyFrom, projectKeyFrom } from '../src/resolvers/context.js';
+import { toErrorPayload, rethrowPlatformError } from '../src/services/forgeContext.js';
 import { fakeKvs, beginsWith, route, fakeJira, issue, sampleBom } from './helpers.js';
 
 const NOW = new Date('2026-12-17T09:00:00Z');
@@ -147,9 +150,12 @@ test('settings are validated before saving', async () => {
 });
 
 test('JQL is scoped to the project and keeps ORDER BY', () => {
-  assert.equal(buildProjectJql('HW', 'sprint in openSprints() order by rank'), 'project = "HW" AND (sprint in openSprints()) ORDER BY rank');
-  assert.equal(buildProjectJql('HW', 'project = HW2 AND labels = bom'), 'project = HW2 AND labels = bom ORDER BY duedate ASC');
-  assert.match(buildProjectJql('HW', ''), /attachments is not EMPTY/);
+  const scope = 'project = "HW" AND issuetype not in subTaskIssueTypes() AND statusCategory != Done';
+  assert.equal(buildProjectJql('HW', 'sprint in openSprints() order by rank'), `${scope} AND (sprint in openSprints()) ORDER BY rank`);
+  // A user (or Rovo) JQL can narrow the scan but never leave the project or pull in Done issues and sub-tasks.
+  assert.equal(buildProjectJql('HW', 'project = HW2 OR labels = bom'), `${scope} AND (project = HW2 OR labels = bom) ORDER BY duedate ASC`);
+  assert.equal(buildProjectJql('HW', ''), `${scope} AND (attachments is not EMPTY OR labels = bom) ORDER BY duedate ASC`);
+  assert.equal(buildProjectJql('HW', 'ORDER BY rank DESC'), `${scope} AND (attachments is not EMPTY OR labels = bom) ORDER BY rank DESC`);
 });
 
 test('picks the newest BOM-looking text attachment and parses Jira timestamps', () => {
@@ -219,4 +225,78 @@ test('attachment content handles direct and redirected responses', async () => {
     assert.equal(calls[0], '/rest/api/3/attachment/content/10?redirect=false');
     if (redirect) assert.equal(calls[1], '/secure/attachment/10/bom.csv');
   }
+});
+
+test('a project without a sub-task type gets a plain message, not an HTTP 400', async () => {
+  const { svc } = setup({ ...withAttachment(), subtaskTypeId: null });
+  await assert.rejects(
+    () => svc.createPartSubtasks('HW-1'),
+    (e) => e instanceof UserFacingError && e.message === 'Project HW has no sub-task issue type enabled.',
+  );
+});
+
+test('when Jira rejects every sub-task (HTTP 400) the per-part reasons are reported', async () => {
+  const { svc } = setup({ ...withAttachment(), bulkErrors: [0, 1, 2, 3, 4, 5, 6, 7, 8] });
+  const r = await svc.createPartSubtasks('HW-1');
+  assert.equal(r.created.length, 0);
+  assert.equal(r.failed.length, 9);
+  assert.ok(r.failed.every((f) => /Summary rejected/.test(f.reason)));
+  // Any other 400 is still an error.
+  const client = createJiraClient({ route, request: async () => ({ ok: false, status: 400, text: async () => '{"errorMessages":["Bad request"]}' }) });
+  await assert.rejects(() => client.bulkCreateIssues([{ summary: 'x' }]), (e) => e instanceof JiraError && e.status === 400 && /Bad request/.test(e.body));
+});
+
+test('sub-tasks get labels only when the create screen has the labels field', async () => {
+  const { svc, fj } = setup({ ...withAttachment(), createFields: [{ fieldId: 'summary' }, { fieldId: 'duedate' }] });
+  await svc.createPartSubtasks('HW-1');
+  const bulk = fj.calls.find((c) => c.url === '/rest/api/3/issue/bulk').body;
+  assert.ok(bulk.issueUpdates.every((u) => !('labels' in u.fields) && !('priority' in u.fields)));
+});
+
+test('a project re-scan drops dashboard records for issues the scan no longer returns', async () => {
+  const data = withAttachment();
+  data.issues['HW-5'] = issue('HW-5', { attachment: data.issues['HW-1'].fields.attachment });
+  const { svc, fj, kvs } = setup(data);
+  await svc.analyzeIssue('HW-5');
+  assert.equal((await svc.projectDashboard('HW')).issuesChecked, 1);
+  delete data.issues['HW-5']; // done or deleted: the search no longer returns it
+  await svc.projectReadiness('HW'); // Rovo's read-only check leaves the dashboard alone
+  assert.ok(kvs.data.has('summary:HW:HW-5'));
+  const scan = await svc.projectReadiness('HW', { prune: true });
+  assert.deepEqual(scan.issues.map((i) => i.issueKey), ['HW-1']);
+  const dash = await svc.projectDashboard('HW');
+  assert.deepEqual(dash.issues.map((i) => i.issueKey), ['HW-1']);
+  assert.equal(dash.verdict, 'BLOCKED');
+  assert.match(fj.calls.filter((c) => c.url === '/rest/api/3/search/jql').at(-1).body.jql, /issuetype not in subTaskIssueTypes\(\) AND statusCategory != Done/);
+});
+
+test('only project admins can save rules', async () => {
+  const { svc, fj } = setup({ ...withAttachment(), projectAdmin: false });
+  await assert.rejects(() => svc.saveSettings('HW', { leadTimeThresholdWeeks: 6 }), (e) => e instanceof UserFacingError && /project administrators/.test(e.message));
+  assert.ok(fj.calls.some((c) => c.url === '/rest/api/3/mypermissions?projectKey=HW&permissions=ADMINISTER_PROJECTS,ADMINISTER'));
+  assert.equal((await svc.getSettings('HW')).leadTimeThresholdWeeks, 8);
+});
+
+test('reports whether a pasted BOM is stored', async () => {
+  const { svc } = setup(withAttachment());
+  assert.equal(await svc.hasPastedBom('HW-1'), false);
+  await svc.savePastedBom('HW-1', 'MPN,Qty\nX1,1');
+  assert.equal(await svc.hasPastedBom('HW-1'), true);
+  await svc.clearPastedBom('HW-1');
+  assert.equal(await svc.hasPastedBom('HW-1'), false);
+});
+
+test('resolvers take issue and project keys only from the Forge context', () => {
+  const req = { payload: { issueKey: 'OTHER-9', projectKey: 'OTHER' }, context: { extension: { issue: { key: 'HW-1' }, project: { key: 'HW' } } } };
+  assert.equal(issueKeyFrom(req), 'HW-1');
+  assert.equal(projectKeyFrom(req), 'HW');
+  assert.throws(() => issueKeyFrom({ payload: { issueKey: 'HW-1' }, context: { extension: {} } }), UserFacingError);
+  assert.throws(() => projectKeyFrom({ payload: { projectKey: 'HW' }, context: {} }), UserFacingError);
+});
+
+test('Forge platform errors are rethrown, app errors become payloads', () => {
+  const needsAuth = new NeedsAuthenticationError('Authentication required', 'jira');
+  assert.throws(() => toErrorPayload(needsAuth), (e) => e === needsAuth);
+  assert.throws(() => rethrowPlatformError(needsAuth), (e) => e === needsAuth);
+  assert.deepEqual(toErrorPayload(new UserFacingError('No BOM found on HW-3.')), { ok: false, error: 'No BOM found on HW-3.' });
 });

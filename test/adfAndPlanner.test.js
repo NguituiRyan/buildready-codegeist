@@ -44,7 +44,7 @@ test('sub-task description is valid ADF', () => {
 
 test('plans sub-tasks for risky parts only, or every part', () => {
   const a = analysis();
-  const opts = { parentKey: 'HW-1', projectKey: 'HW', subtaskTypeId: '10003' };
+  const opts = { parentKey: 'HW-1', projectKey: 'HW', subtaskTypeId: '10003', fieldOptions: { dueDate: false, labels: true, priorityByLevel: {} } };
   const risky = planSubtasks(a, opts);
   assert.equal(risky.toCreate.length, 9); // 5 critical + 2 high + 2 medium
   const all = planSubtasks(a, { ...opts, scope: 'all' });
@@ -101,8 +101,8 @@ test('formats money with symbols and ISO codes', () => {
 });
 
 test('sub-task fields follow the create screen: due date and a priority per risk level', () => {
-  assert.deepEqual(subtaskFieldOptions([]), { dueDate: false, priorityByLevel: {} });
-  assert.deepEqual(subtaskFieldOptions(null), { dueDate: false, priorityByLevel: {} });
+  assert.deepEqual(subtaskFieldOptions([]), { dueDate: false, labels: false, priorityByLevel: {} });
+  assert.deepEqual(subtaskFieldOptions(null), { dueDate: false, labels: false, priorityByLevel: {} });
   const opts = subtaskFieldOptions([
     { fieldId: 'duedate' },
     { fieldId: 'priority', allowedValues: [{ id: '10000', name: 'Critical' }, { id: '1', name: 'Highest' }, { id: '2', name: 'High' }, { id: '3', name: 'Medium' }, { id: '4', name: 'Low' }] },
@@ -112,4 +112,42 @@ test('sub-task fields follow the create screen: due date and a priority per risk
   assert.deepEqual(opts.priorityByLevel.high, { id: '2' });
   assert.deepEqual(opts.priorityByLevel.medium, { id: '3' });
   assert.deepEqual(opts.priorityByLevel.ok, { id: '4' });
+});
+
+test('a label that contains " x<digit>" is still recognised on re-runs', () => {
+  const line = {
+    line: 1, refs: ['C1'], mpn: '', manufacturer: '', value: 'Cap 10uF x5R', footprint: '', qtyPerUnit: 1, suppliers: ['LCSC'],
+    supplierPn: '', altMpns: [], leadTimeWeeks: 2, stock: 100000, lifecycle: 'active', unitPrice: null, dnp: false,
+  };
+  const opts = { parentKey: 'HW-1', projectKey: 'HW', subtaskTypeId: '1' };
+  const first = planSubtasks(analyzeBom([line], { buildQuantity: 10, today: TODAY }), opts);
+  assert.equal(first.toCreate.length, 1);
+  const summary = first.toCreate[0].fields.summary;
+  assert.equal(partKeyFromSummary(summary), 'CAP 10UF X5R');
+  // A later run with a different build quantity (so a different "x<qty>") must not duplicate it.
+  const again = planSubtasks(analyzeBom([line], { buildQuantity: 40, today: TODAY }), { ...opts, existingSummaries: [summary] });
+  assert.equal(again.toCreate.length, 0);
+  assert.deepEqual(again.skippedExisting, ['Cap 10uF x5R']);
+});
+
+test('labels are only set when the create screen has the labels field', () => {
+  const a = analysis();
+  const opts = { parentKey: 'HW-1', projectKey: 'HW', subtaskTypeId: '1' };
+  assert.ok(planSubtasks(a, opts).toCreate.every((p) => !('labels' in p.fields)));
+  const withLabels = planSubtasks(a, { ...opts, fieldOptions: subtaskFieldOptions([{ fieldId: 'labels' }]) });
+  assert.deepEqual(withLabels.toCreate[0].fields.labels, ['buildready', `bom-risk-${withLabels.toCreate[0].level}`]);
+});
+
+test('a NO_DATA BOM is reported as not scored and left out of the project average', () => {
+  const kicad = analyzeBom(parseBomText('Reference,Value,Footprint,Qty\nR1,10k,0402,1').lines, { today: TODAY });
+  const doc = readinessCommentAdf(kicad);
+  assertValidAdf(doc);
+  assert.equal(doc.content.find((n) => n.type === 'panel').attrs.panelType, 'info');
+  assert.match(JSON.stringify(doc), /Not scored/);
+  const r = rollupProject([
+    { issueKey: 'HW-1', record: { verdict: 'READY', score: 96, counts: { critical: 0, high: 0 } } },
+    { issueKey: 'HW-2', record: { verdict: 'NO_DATA', score: 0, counts: { critical: 0, high: 0 } } },
+  ]);
+  assert.equal(r.averageScore, 96);
+  assert.equal(r.verdict, 'READY');
 });

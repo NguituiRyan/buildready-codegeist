@@ -80,7 +80,7 @@ You need Node.js 22 (the Forge CLI 16 supports `^22.23.4`, `^24.22.1` or `>=26.1
 
 ```bash
 npm install
-npm test                       # 52 unit tests: parser, risk rules, ADF, sub-task planner, service with fake Jira/KVS
+npm test                       # 68 unit tests: parser, risk rules, ADF, sub-task planner, service with fake Jira/KVS
 npm run demo                   # analyses samples/esp32-sensor-node-bom.csv for 25 units
 node scripts/demo.js samples/lora-gateway-bom.csv 10 2027-04-30
 ```
@@ -100,7 +100,8 @@ node scripts/demo.js samples/lora-gateway-bom.csv 10 2027-04-30
 5. Choose **Post readiness check**: a formatted comment appears on the issue.
 6. Create a second issue with `samples/lora-gateway-bom.csv` attached: it comes back READY.
 7. Open **Build readiness** in the project sidebar: both issues are listed, worst first. Change a rule (for
-   example the long lead-time threshold) and choose **Re-scan**.
+   example the long lead-time threshold), choose **Save rules** (project admins only), then **Re-scan** to
+   re-check the issues with it. After a re-scan the page lists only the issues that scan checked.
 8. Open **Rovo Chat**, pick the **BuildReady** agent and try the conversation starters, for example
    "Is the BOM on HW-1 ready for the build?" or "Is project HW ready to build?". Ask it to track the risky
    parts: it should describe what it will create and wait for your go-ahead.
@@ -144,7 +145,9 @@ date unless set in the panel.
 | Low | Stock covers the build with less than 2x margin; no lead-time or stock data |
 
 Each part's readiness is 1 (clear), 0.95 (low), 0.8 (medium), 0.4 (high) or 0 (critical); the score is the
-average over placed parts. Any critical part means BLOCKED; any high part or a score under 80 means AT RISK.
+average over placed parts. Any critical part means BLOCKED; any high part or a score of 80 or less (every part
+at medium risk or worse) means AT RISK. A BOM with no supplier, lead time, stock or lifecycle columns is not
+scored: its verdict is NO DATA, with a note on which columns to add.
 
 ## Project structure
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseBomText, expandRefs, parseLeadTimeWeeks, normaliseLifecycle, rowsFromAdf, rowsToBom, lineLabel } from '../src/core/bomParser.js';
+import { parseBomText, expandRefs, parseLeadTimeWeeks, normaliseLifecycle, rowsFromAdf, rowsToBom, lineLabel, parseNumber } from '../src/core/bomParser.js';
 import { sampleBom } from './helpers.js';
 
 test('reads the sample BOM, skipping the preamble rows', () => {
@@ -94,4 +94,27 @@ test('extracts a BOM from an ADF code block', () => {
   const doc = { type: 'doc', version: 1, content: [{ type: 'codeBlock', content: [{ type: 'text', text: 'MPN,Qty\nSX1262IMLTRT,1' }] }] };
   assert.deepEqual(rowsFromAdf(doc), [['MPN', 'Qty'], ['SX1262IMLTRT', '1']]);
   assert.equal(rowsFromAdf({ type: 'doc', content: [adfText('no bom here')] }), null);
+});
+
+test('reads decimal commas in semicolon-delimited BOMs', () => {
+  const csv = 'Designator;MPN;Qty;Supplier;Lead time (weeks);Stock;Unit price\nU1;PART-1;1;Mouser;2,5;1.200;0,08\nU2;PART-2;2;LCSC;4;50;1.234,50';
+  const { lines } = parseBomText(csv);
+  assert.equal(lines[0].leadTimeWeeks, 2.5);
+  assert.equal(lines[0].stock, 1200);
+  assert.equal(lines[0].unitPrice, 0.08);
+  assert.equal(lines[1].qtyPerUnit, 2);
+  assert.equal(lines[1].unitPrice, 1234.5);
+});
+
+test('a lone decimal comma is read as a decimal, a thousands comma is not', () => {
+  const { lines } = parseBomText('MPN,Qty,Lead time,Stock,Price\nX1,1,"2,5","1,000","0,08"\nX2,1,3,"1,000,000",$1.25');
+  assert.equal(lines[0].leadTimeWeeks, 2.5);
+  assert.equal(lines[0].stock, 1000);
+  assert.equal(lines[0].unitPrice, 0.08);
+  assert.equal(lines[1].stock, 1000000);
+  assert.equal(lines[1].unitPrice, 1.25);
+  assert.equal(parseNumber('1.200', { decimalComma: true }), 1200);
+  assert.equal(parseNumber('0.08', { decimalComma: true }), 0.08);
+  assert.equal(parseNumber('-5'), -5);
+  assert.equal(parseNumber('n/a'), null);
 });

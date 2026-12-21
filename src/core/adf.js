@@ -46,7 +46,7 @@ export function readinessCommentAdf(analysis, meta = {}) {
         paragraph(
           strong('Verdict: '),
           status(style.text, style.color),
-          text(`  Readiness score ${s.score}/100 for a build of ${analysis.buildQuantity} unit${analysis.buildQuantity === 1 ? '' : 's'}`),
+          text(`  ${s.verdict === 'NO_DATA' ? 'Not scored (no sourcing data)' : `Readiness score ${s.score}/100`} for a build of ${analysis.buildQuantity} unit${analysis.buildQuantity === 1 ? '' : 's'}`),
           text(analysis.buildDate ? ` on ${analysis.buildDate}.` : ' (no build date set).'),
         ),
         paragraph(

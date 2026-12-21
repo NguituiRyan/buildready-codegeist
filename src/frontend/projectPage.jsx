@@ -5,6 +5,7 @@ import ForgeReconciler, {
   Heading,
   Inline,
   Label,
+  Link,
   Lozenge,
   SectionMessage,
   Spinner,
@@ -33,6 +34,9 @@ const HEAD = {
   ],
 };
 
+// invoke() rejects on timeouts and platform failures; show that instead of spinning forever.
+const errorText = (e) => (e && e.message) || 'The request failed or timed out. Try again.';
+
 const SETTING_FIELDS = [
   ['leadTimeThresholdWeeks', 'Long lead-time threshold (weeks)'],
   ['orderBufferDays', 'Receiving and kitting buffer (days)'],
@@ -50,11 +54,15 @@ const App = () => {
   const [jql, setJql] = useState('');
 
   const load = async () => {
-    const res = await invoke('getDashboard', { projectKey });
-    if (res.ok) {
-      setData(res.data);
-      setSettings(Object.fromEntries(SETTING_FIELDS.map(([k]) => [k, String(res.data.settings[k])])));
-    } else setMessage({ appearance: 'error', body: res.error });
+    try {
+      const res = await invoke('getDashboard');
+      if (res.ok) {
+        setData(res.data);
+        setSettings(Object.fromEntries(SETTING_FIELDS.map(([k]) => [k, String(res.data.settings[k])])));
+      } else setMessage({ appearance: 'error', body: res.error });
+    } catch (e) {
+      setMessage({ appearance: 'error', body: errorText(e) });
+    }
   };
 
   useEffect(() => {
@@ -64,19 +72,29 @@ const App = () => {
   const rescan = async () => {
     setBusy('scan');
     setMessage(null);
-    const res = await invoke('rescanProject', { projectKey, jql: jql || undefined });
-    if (res.ok) {
-      await load();
-      setMessage({ appearance: 'success', body: `Checked ${res.data.issuesChecked} issue(s) with: ${res.data.jql}` });
-    } else setMessage({ appearance: 'error', body: res.error });
-    setBusy(null);
+    try {
+      const res = await invoke('rescanProject', { jql: jql || undefined });
+      if (res.ok) {
+        await load();
+        setMessage({ appearance: 'success', body: `Checked ${res.data.issuesChecked} issue(s) with: ${res.data.jql}` });
+      } else setMessage({ appearance: 'error', body: res.error });
+    } catch (e) {
+      setMessage({ appearance: 'error', body: errorText(e) });
+    } finally {
+      setBusy(null);
+    }
   };
 
   const save = async () => {
     setBusy('save');
-    const res = await invoke('saveSettings', { projectKey, settings });
-    setMessage(res.ok ? { appearance: 'success', body: 'Settings saved. Re-check issues to apply them.' } : { appearance: 'error', body: res.error });
-    setBusy(null);
+    try {
+      const res = await invoke('saveSettings', { settings });
+      setMessage(res.ok ? { appearance: 'success', body: 'Rules saved. Choose Re-scan to re-check the issues with them.' } : { appearance: 'error', body: res.error });
+    } catch (e) {
+      setMessage({ appearance: 'error', body: errorText(e) });
+    } finally {
+      setBusy(null);
+    }
   };
 
   if (!data && !message) return <Spinner label="Loading build readiness" />;
@@ -144,7 +162,11 @@ const App = () => {
           {busy === 'save' ? 'Saving...' : 'Save rules'}
         </Button>
       </Inline>
-      <Text size="small" color="color.text.subtlest">Built by Rytrix · rytrix.co.ke</Text>
+      <Text size="small" color="color.text.subtlest">
+        <Link href="https://rytrix.co.ke" openNewTab>
+          Built by Rytrix
+        </Link>
+      </Text>
     </Stack>
   );
 };

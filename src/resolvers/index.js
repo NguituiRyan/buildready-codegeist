@@ -1,10 +1,8 @@
 import Resolver from '@forge/resolver';
-import { getService, toErrorPayload } from '../services/forgeContext.js';
+import { getService, toErrorPayload, rethrowPlatformError } from '../services/forgeContext.js';
+import { issueKeyFrom, projectKeyFrom } from './context.js';
 
 const resolver = new Resolver();
-
-const issueKeyFrom = (req) => (req.payload && req.payload.issueKey) || req.context.extension?.issue?.key;
-const projectKeyFrom = (req) => (req.payload && req.payload.projectKey) || req.context.extension?.project?.key;
 
 async function safely(fn) {
   try {
@@ -18,12 +16,16 @@ resolver.define('getPanelState', (req) =>
   safely(async () => {
     const svc = getService();
     const issueKey = issueKeyFrom(req);
-    const [last, options, dueDate] = await Promise.all([
+    const [last, options, dueDate, hasPastedBom] = await Promise.all([
       svc.getLastResult(issueKey),
       svc.getIssueOptions(issueKey),
-      svc.getIssueDueDate(issueKey).catch(() => null),
+      svc.getIssueDueDate(issueKey).catch((e) => {
+        rethrowPlatformError(e);
+        return null;
+      }),
+      svc.hasPastedBom(issueKey),
     ]);
-    return { issueKey, last: last || null, options, dueDate };
+    return { issueKey, last: last || null, options, dueDate, hasPastedBom };
   }),
 );
 
@@ -60,8 +62,8 @@ resolver.define('postComment', (req) => safely(() => getService().postReadinessC
 
 resolver.define('getDashboard', (req) => safely(() => getService().projectDashboard(projectKeyFrom(req))));
 
-resolver.define('rescanProject', (req) => safely(() => getService().projectReadiness(projectKeyFrom(req), { jql: req.payload && req.payload.jql })));
+resolver.define('rescanProject', (req) => safely(() => getService().projectReadiness(projectKeyFrom(req), { jql: req.payload && req.payload.jql, prune: true })));
 
-resolver.define('saveSettings', (req) => safely(() => getService().saveSettings(projectKeyFrom(req), req.payload.settings || {})));
+resolver.define('saveSettings', (req) => safely(() => getService().saveSettings(projectKeyFrom(req), (req.payload && req.payload.settings) || {})));
 
 export const handler = resolver.getDefinitions();

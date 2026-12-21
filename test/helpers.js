@@ -55,7 +55,7 @@ export function route(strings, ...values) {
 }
 
 /** Very small in-memory Jira used by the service tests. */
-export function fakeJira({ issues = {}, attachments = {}, subtaskTypeId = '10003', bulkErrors = [] } = {}) {
+export function fakeJira({ issues = {}, attachments = {}, subtaskTypeId = '10003', bulkErrors = [], createFields = null, projectAdmin = true } = {}) {
   const calls = [];
   let nextId = 100;
   const json = (status, body) => ({ ok: status < 300, status, json: async () => body, text: async () => JSON.stringify(body) });
@@ -77,9 +77,10 @@ export function fakeJira({ issues = {}, attachments = {}, subtaskTypeId = '10003
     }
     if (url.match(/\/issue\/createmeta\/[^/]+\/issuetypes\/[^/?]+\?/)) {
       return json(200, {
-        fields: [
+        fields: createFields || [
           { fieldId: 'summary' },
           { fieldId: 'duedate' },
+          { fieldId: 'labels' },
           { fieldId: 'priority', allowedValues: [{ id: '1', name: 'Highest' }, { id: '2', name: 'High' }, { id: '3', name: 'Medium' }, { id: '4', name: 'Low' }] },
         ],
       });
@@ -100,10 +101,14 @@ export function fakeJira({ issues = {}, attachments = {}, subtaskTypeId = '10003
         const parent = issues[u.fields.parent.key];
         parent.fields.subtasks = [...(parent.fields.subtasks || []), { key, fields: { summary: u.fields.summary } }];
       });
-      return json(201, { issues: created, errors });
+      // Like Jira: HTTP 400 when every issue in the request fails.
+      return json(created.length === 0 && errors.length ? 400 : 201, { issues: created, errors });
     }
     if ((m = url.match(/^\/rest\/api\/3\/issue\/([^/]+)\/comment$/)) && method === 'POST') {
       return json(201, { id: '5001' });
+    }
+    if (url.startsWith('/rest/api/3/mypermissions?') && method === 'GET') {
+      return json(200, { permissions: { ADMINISTER_PROJECTS: { havePermission: projectAdmin }, ADMINISTER: { havePermission: false } } });
     }
     if (url === '/rest/api/3/search/jql' && method === 'POST') {
       const list = Object.values(issues).filter((i) => !i.fields.issuetype.subtask);

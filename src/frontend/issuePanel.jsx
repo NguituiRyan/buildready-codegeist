@@ -10,6 +10,7 @@ import ForgeReconciler, {
   Heading,
   Inline,
   Label,
+  Link,
   Lozenge,
   ProgressBar,
   SectionMessage,
@@ -58,6 +59,9 @@ const tableScroll = xcss({ overflowX: 'auto' });
 
 const partLabel = (l) => l.mpn || l.supplierPn || l.value || `Line ${l.line}`;
 
+// invoke() rejects on timeouts and platform failures; show that instead of spinning forever.
+const errorText = (e) => (e && e.message) || 'The request failed or timed out. Try again.';
+
 function riskRows(lines, onlyRisky) {
   return lines
     .filter((l) => (onlyRisky ? !['ok', 'dnp'].includes(l.level) : true))
@@ -99,24 +103,32 @@ function Summary({ result }) {
 
   return (
     <Stack space="space.150">
-      <Inline space="space.100" alignBlock="center">
+      <Inline space="space.100" alignBlock="center" shouldWrap>
         <Lozenge appearance={v.appearance} isBold>
           {v.label}
         </Lozenge>
         <Text>
-          Readiness {s.score}/100 for {a.buildQuantity} units{a.buildDate ? `, build on ${a.buildDate}` : ', no build date set'}
+          {s.verdict === 'NO_DATA' ? 'Not scored (no sourcing data)' : `Readiness ${s.score}/100`} for {a.buildQuantity} units{a.buildDate ? `, build on ${a.buildDate}` : ', no build date set'}
         </Text>
       </Inline>
       <ProgressBar value={s.score / 100} appearance={s.verdict === 'READY' ? 'success' : 'default'} ariaLabel="Readiness score" />
-      <Inline space="space.100" shouldWrap>
-        <Text>Critical</Text>
-        <Badge appearance="important">{s.counts.critical}</Badge>
-        <Text>High</Text>
-        <Badge appearance="primary">{s.counts.high}</Badge>
-        <Text>Medium</Text>
-        <Badge>{s.counts.medium}</Badge>
-        <Text>Clear</Text>
-        <Badge appearance="added">{s.counts.ok}</Badge>
+      <Inline space="space.200" shouldWrap>
+        <Inline space="space.050" alignBlock="center">
+          <Text>Critical</Text>
+          <Badge appearance="important">{s.counts.critical}</Badge>
+        </Inline>
+        <Inline space="space.050" alignBlock="center">
+          <Text>High</Text>
+          <Badge appearance="primary">{s.counts.high}</Badge>
+        </Inline>
+        <Inline space="space.050" alignBlock="center">
+          <Text>Medium</Text>
+          <Badge>{s.counts.medium}</Badge>
+        </Inline>
+        <Inline space="space.050" alignBlock="center">
+          <Text>Clear</Text>
+          <Badge appearance="added">{s.counts.ok}</Badge>
+        </Inline>
       </Inline>
       {chartData.length > 1 && (
         <DonutChart data={chartData} colorAccessor="level" valueAccessor="count" labelAccessor="level" title="Parts by risk" height={220} colorPalette={RISK_COLORS} />
@@ -143,21 +155,29 @@ const App = () => {
   const [savedDate, setSavedDate] = useState(null);
   const [showPaste, setShowPaste] = useState(false);
   const [pasteText, setPasteText] = useState('');
+  const [hasPasted, setHasPasted] = useState(false);
 
   useEffect(() => {
     if (!issueKey) return;
-    invoke('getPanelState', { issueKey }).then((res) => {
-      if (res.ok) {
-        setResult(res.data.last);
-        if (res.data.options.buildQuantity) setBuildQuantity(String(res.data.options.buildQuantity));
-        setDueDate(res.data.dueDate || null);
-        setSavedDate(res.data.options.buildDate || null);
-        setBuildDate(res.data.options.buildDate || res.data.dueDate || '');
-      } else {
-        setMessage({ appearance: 'error', title: 'Could not load BuildReady', body: res.error });
+    (async () => {
+      try {
+        const res = await invoke('getPanelState');
+        if (res.ok) {
+          setResult(res.data.last);
+          if (res.data.options.buildQuantity) setBuildQuantity(String(res.data.options.buildQuantity));
+          setDueDate(res.data.dueDate || null);
+          setSavedDate(res.data.options.buildDate || null);
+          setBuildDate(res.data.options.buildDate || res.data.dueDate || '');
+          setHasPasted(Boolean(res.data.hasPastedBom));
+        } else {
+          setMessage({ appearance: 'error', title: 'Could not load BuildReady', body: res.error });
+        }
+      } catch (e) {
+        setMessage({ appearance: 'error', title: 'Could not load BuildReady', body: errorText(e) });
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
-    });
+    })();
   }, [issueKey]);
 
   // Send a build date only when it is not just the issue's due date, so a later due-date change still applies.
@@ -166,10 +186,15 @@ const App = () => {
   const run = async (name, fnKey, payload, onData) => {
     setBusy(name);
     setMessage(null);
-    const res = await invoke(fnKey, { issueKey, ...payload });
-    if (res.ok) await onData(res.data);
-    else setMessage({ appearance: 'error', title: 'BuildReady could not finish', body: res.error });
-    setBusy(null);
+    try {
+      const res = await invoke(fnKey, payload);
+      if (res.ok) await onData(res.data);
+      else setMessage({ appearance: 'error', title: 'BuildReady could not finish', body: res.error });
+    } catch (e) {
+      setMessage({ appearance: 'error', title: 'BuildReady could not finish', body: errorText(e) });
+    } finally {
+      setBusy(null);
+    }
   };
 
   const analyze = () =>
@@ -205,10 +230,19 @@ const App = () => {
       setMessage({ appearance: 'success', title: 'Readiness check posted', body: `Posted as a comment (verdict ${data.verdict}, score ${data.score}).` }),
     );
 
-  const savePaste = () =>
-    run('paste', 'savePastedBom', { text: pasteText }, (data) => {
+  const savePaste = async () => {
+    await run('paste', 'savePastedBom', { text: pasteText }, (data) => {
       setResult(data);
       setShowPaste(false);
+    });
+    // The text is stored even when it cannot be read, so offer to clear it either way.
+    setHasPasted(true);
+  };
+
+  const clearPaste = () =>
+    run('clear-paste', 'clearPastedBom', {}, () => {
+      setHasPasted(false);
+      setMessage({ appearance: 'information', title: 'Pasted BOM cleared', body: 'Choose Re-check BOM to read the attached file or the description table instead.' });
     });
 
   if (loading) return <Spinner label="Loading BuildReady" />;
@@ -289,9 +323,16 @@ const App = () => {
           <Button onClick={() => loadSample('esp32')} isDisabled={!!busy}>ESP32 sensor node</Button>
           <Button onClick={() => loadSample('lora')} isDisabled={!!busy}>LoRa gateway</Button>
         </ButtonGroup>
-        <Button appearance="subtle" onClick={() => setShowPaste(!showPaste)}>
-          {showPaste ? 'Hide paste box' : 'Paste a BOM instead'}
-        </Button>
+        <Inline space="space.100" shouldWrap>
+          <Button appearance="subtle" onClick={() => setShowPaste(!showPaste)}>
+            {showPaste ? 'Hide paste box' : 'Paste a BOM instead'}
+          </Button>
+          {hasPasted && (
+            <Button appearance="subtle" onClick={clearPaste} isDisabled={!!busy}>
+              {busy === 'clear-paste' ? 'Clearing...' : 'Clear pasted BOM'}
+            </Button>
+          )}
+        </Inline>
         {showPaste && (
           <Stack space="space.100">
             <TextArea
@@ -308,7 +349,11 @@ const App = () => {
         )}
       </Stack>
       <Heading size="xxsmall">Ask the BuildReady agent in Rovo Chat for a sprint-wide build check.</Heading>
-      <Text size="small" color="color.text.subtlest">Built by Rytrix · rytrix.co.ke</Text>
+      <Text size="small" color="color.text.subtlest">
+        <Link href="https://rytrix.co.ke" openNewTab>
+          Built by Rytrix
+        </Link>
+      </Text>
     </Stack>
   );
 };

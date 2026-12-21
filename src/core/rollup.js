@@ -15,7 +15,8 @@ export function rollupProject(items) {
   );
   issues.sort((a, b) => (VERDICT_RANK[a.verdict] ?? 9) - (VERDICT_RANK[b.verdict] ?? 9) || (a.score ?? 101) - (b.score ?? 101));
 
-  const scored = issues.filter((i) => typeof i.score === 'number');
+  // NO_DATA issues have no real score, so they do not pull the average down.
+  const scored = issues.filter((i) => typeof i.score === 'number' && i.verdict !== 'NO_DATA');
   const counts = { BLOCKED: 0, AT_RISK: 0, READY: 0, NO_DATA: 0 };
   for (const i of issues) counts[i.verdict] = (counts[i.verdict] || 0) + 1;
   const orderBys = issues.map((i) => i.firstOrderBy).filter(Boolean).sort();

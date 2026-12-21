@@ -3,7 +3,7 @@
  * resolver/action entry points) import Forge runtime packages, so all other
  * modules stay testable in plain Node.
  */
-import api, { route, assumeTrustedRoute } from '@forge/api';
+import api, { route, assumeTrustedRoute, isForgePlatformError } from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
 import { createJiraClient, JiraError } from './jiraClient.js';
 import { createStore } from './store.js';
@@ -16,7 +16,17 @@ export function getService() {
   return createBuildReadyService({ jira, store });
 }
 
+/**
+ * Forge platform errors (for example NeedsAuthenticationError from api.asUser() when the user has not allowed
+ * access yet) must reach the platform so it can show its "Allow access" prompt: never swallow them.
+ */
+export function rethrowPlatformError(e) {
+  if (e && typeof e === 'object' && isForgePlatformError(e)) throw e;
+}
+
+/** Turn an error into { ok: false, error } for the UI and Rovo; platform errors are rethrown. */
 export function toErrorPayload(e) {
+  rethrowPlatformError(e);
   if (e instanceof UserFacingError) return { ok: false, error: e.message };
   if (e instanceof JiraError) {
     const hint =

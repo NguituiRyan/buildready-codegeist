@@ -97,3 +97,28 @@ test('plain KiCad BOM warns once about missing sourcing columns', () => {
   assert.equal(result.summary.counts.high, 0);
   assert.ok(result.lines.every((line) => line.risks.some((risk) => risk.code === 'MISSING_MPN')));
 });
+
+test('a BOM with no sourcing columns is NO_DATA, not READY', () => {
+  const parsed = parseBomText('Reference,Value,Footprint,Qty\nR1,10k,0402,1\nC1,100n,0402,1');
+  const s = analyzeBom(parsed.lines, { columns: parsed.columns, today: TODAY }).summary;
+  assert.equal(s.verdict, 'NO_DATA');
+  assert.equal(s.score, 0);
+  // Without the column list the same BOM is detected from its (empty) sourcing fields.
+  assert.equal(analyzeBom(parsed.lines, { today: TODAY }).summary.verdict, 'NO_DATA');
+});
+
+test('every line at medium risk is AT_RISK; a clean BOM stays READY 100', () => {
+  const allMedium = analyzeBom([{ ...base, suppliers: ['LCSC'] }, { ...base, line: 2, mpn: 'PART-2', lifecycle: 'nrnd' }], { today: TODAY });
+  assert.equal(allMedium.summary.counts.medium, 2);
+  assert.equal(allMedium.summary.score, 80);
+  assert.equal(allMedium.summary.verdict, 'AT_RISK');
+  const clean = analyzeBom([base, { ...base, line: 2, mpn: 'PART-2' }], { today: TODAY }).summary;
+  assert.equal(clean.verdict, 'READY');
+  assert.equal(clean.score, 100);
+});
+
+test('needed quantity ignores floating-point noise before rounding up', () => {
+  const settings = { ...DEFAULT_SETTINGS, attritionPercent: 10 };
+  assert.equal(assessLine({ ...base, qtyPerUnit: 1 }, ctx({ buildQuantity: 100, settings })).needQty, 110); // 110.00000000000001 in floats
+  assert.equal(assessLine({ ...base, qtyPerUnit: 1 }, ctx({ buildQuantity: 25 })).needQty, 27); // 26.25 still rounds up
+});
