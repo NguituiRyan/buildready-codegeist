@@ -32,11 +32,7 @@ planned, so a missing part is found months before the build instead of on build 
 
 ### Inspiration
 
-[Confirm or rewrite in your own words.] I build ESP32 and LoRa IoT hardware as a student engineer in Nairobi
-and in a small IoT/AI startup. The thing that delays our builds is rarely the firmware; it is a sensor with a
-26-week lead time, a module that went end-of-life, or a part only one distributor stocks, discovered when we
-try to order. The BOM lives in a spreadsheet and the plan lives in Jira, so nobody sees the risk until it is
-too late. BuildReady puts the BOM check where the build is planned.
+We build ESP32 and LoRa IoT hardware in Nairobi. What delays our builds is rarely the firmware. It is a sensor with a 26-week lead time, a module that went end-of-life, or a part only one distributor stocks, found when we try to order. The BOM lives in a spreadsheet and the plan lives in Jira, so nobody sees the risk until it is too late. BuildReady puts the BOM check where the build is planned.
 
 ### What it does
 
@@ -80,19 +76,28 @@ too late. BuildReady puts the BOM check where the build is planned.
 
 ### Challenges we ran into
 
-[Replace with what actually happened while you deployed and tested it. Possible ones: BOM exports from
-different EDA tools use different column names and preamble rows; making sub-task creation idempotent;
-keeping Rovo answers grounded in the action output rather than invented part data.]
+- **A false "ready".** Our first engine gave a BOM with no supplier, lead-time, stock or lifecycle columns a READY verdict at 80/100, because it found nothing wrong. Absence of data is not readiness, so that case now gets its own NO DATA verdict that names the columns to add.
+- **Floating-point quantities.** 100 parts at 10% attrition came out as 110.00000000000001 and rounded up to 111. Quantities are now rounded to six decimal places before rounding up.
+- **The agent filling its own search.** Asked whether a sprint was ready, the Rovo agent's JQL could fill its 10-issue limit with BuildReady's own `[BOM]` sub-tasks. Project searches now always exclude sub-tasks and done issues, whatever JQL the user adds.
+- **Silent failures.** A failed call left a panel button spinning, and Forge platform errors (permissions, rate limits) surfaced as "Something went wrong". Every call now resets its state on failure and shows the real cause.
+- **Never duplicating work.** Re-running "Track risky parts" had to be safe even on sites without labels on sub-tasks, so each sub-task is matched to its part by the full part label in its summary.
+- **Narrow layouts.** At phone width the verdict label was cut to "Blo…" and the risk table's rows grew very tall. The summary row now wraps and the tables scroll sideways at a readable width.
+
 
 ### Accomplishments that we're proud of
 
-[Confirm.] One engine behind both the panel and the agent; every risk comes with a plain-English reason and a
+One engine behind both the panel and the agent; every risk comes with a plain-English reason and a
 date; re-running never duplicates work; and it reads the BOM files hardware teams already export, with no
 setup.
 
 ### What we learned
 
-[Fill in from your own experience with Forge, UI Kit and Rovo agents.]
+- Keep the decision logic pure and share it. The panel buttons and the Rovo actions call the same service, so the agent can never contradict the panel, and the engine is unit-tested without Forge (68 tests).
+- An agent that writes to Jira should say exactly what it will create and wait for a yes; read-only actions can answer straight away.
+- Explainability matters more than the score. Every risk names its rule, its numbers and an order-by date, which is what a hardware lead needs to act.
+- Forge's distribution path: a developer space, an installation link shared with anyone, and with no egress the app is eligible for the Runs on Atlassian program.
+- Test UI Kit panels at phone width; layouts that look fine on desktop break in a narrow issue panel.
+
 
 ### What's next for BuildReady
 
@@ -115,20 +120,24 @@ platform with no external services.
 
 ## Links and IDs
 
-- Installation link: [paste the installation link from the developer console, Distribution, after
-  `forge deploy -e production`]
-- App ID: [paste the App ID from the developer console]
-- Demo video (public YouTube, under 5 minutes): [paste link]
-- Source code: [optional: link to your public repository if you publish one]
-- Team members: [your Devpost username, and any teammates]
+- Installation link: in the Devpost submission (the app is shared with anyone through its installation link)
+- App ID: `21ce2549-2cd0-438c-9272-24969bf088c6`
+- Demo video (public YouTube, 2 min 21 s): in the Devpost submission
+- Source code: https://github.com/NguituiRyan/buildready-codegeist
+- Team: Ryan Nguitui and Gitahi Githinji
+
 
 ## Testing instructions for judges
 
-1. Install BuildReady from the installation link on a Jira Cloud site; Rovo requires a Rovo-enabled site.
-2. Create an issue in a project with sub-tasks enabled, with no BOM attachment. Set a due date and open **BuildReady BOM check** from the issue apps menu.
-3. Enter a build quantity such as 25. Under **Try with a sample BOM**, choose **ESP32 sensor node** or **LoRa gateway**. The panel labels the result **Sample data**; no download or repository access is needed.
-4. Inspect the risks and next steps. Optionally choose **Track risky parts as sub-tasks** to create Jira work explicitly; the issue refreshes automatically. Repeat to check duplicate prevention.
-5. To test attachments, comments and the Rovo agent, attach your own sourcing-enriched CSV and choose **Check BOM**, then try **Post readiness check**. In Rovo Chat select BuildReady and ask about the issue by key; ask it to track risky parts and observe its confirmation request.
-6. Open **Build readiness** in the project sidebar after checking an attached BOM. Sample results are transient and do not populate the project dashboard.
+No setup or data is needed; the app ships two sample BOMs.
 
-[Before submitting, run these steps on a clean site and correct anything that differs.]
+1. Open the installation link, choose your Jira Cloud site and install BuildReady. (Rovo must be enabled on the site for steps 7 and 8.)
+2. In any Jira project with sub-tasks, create an issue and set its **Due date**; BuildReady treats it as the build date. No attachment is needed.
+3. Open the issue, choose the **Apps** button under the title and pick **BuildReady BOM check**.
+4. Under **Try with a sample BOM**, choose **ESP32 sensor node**. The result is labelled **Sample data**: a BLOCKED verdict, a readiness score, a risk chart, and **Risks / All parts / Next steps** tabs. **LoRa gateway** comes back READY.
+5. Choose **Track risky parts as sub-tasks**: nine `[BOM]` sub-tasks appear (the issue refreshes on its own). To check duplicate prevention, choose **ESP32 sensor node** again, then **Track risky parts as sub-tasks** again: "Nothing new to create. 9 part(s) already tracked."
+6. Attachments and comments: download https://raw.githubusercontent.com/NguituiRyan/buildready-codegeist/main/samples/esp32-sensor-node-bom.csv, attach it to an issue with a due date, choose **Check BOM**, then **Post readiness check**; a formatted comment appears.
+7. Open the project's **Build readiness** page (a project tab; under **More** if hidden). Choose **Re-scan** to list issues with attached BOMs, worst first, with the earliest order-by date. Project admins can change the rules and **Save rules**.
+8. Open **Rovo Chat**, choose the **BuildReady** agent and ask "Is the BOM on <issue key> ready for the build?". Then ask "Track the risky parts on <issue key> as sub-tasks": it says what it will create and waits for your go-ahead.
+
+Checked on our own site with production version 2.3.0 on 21 December 2026.
