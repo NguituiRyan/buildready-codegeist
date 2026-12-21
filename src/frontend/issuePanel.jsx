@@ -56,6 +56,8 @@ const RISK_COLORS = [
 
 // On a phone the six-column table is wider than the panel: let it scroll sideways instead of being cut off.
 const tableScroll = xcss({ overflowX: 'auto' });
+// On a phone the table scrolls sideways instead of squeezing the Why column into very tall rows.
+const tableMin = xcss({ minWidth: '680px' });
 
 const partLabel = (l) => l.mpn || l.supplierPn || l.value || `Line ${l.line}`;
 
@@ -80,12 +82,12 @@ function riskRows(lines, onlyRisky) {
 
 const TABLE_HEAD = {
   cells: [
-    { key: 'part', content: 'Part' },
-    { key: 'level', content: 'Risk' },
-    { key: 'need', content: 'Need' },
-    { key: 'lead', content: 'Lead' },
-    { key: 'orderBy', content: 'Order by' },
-    { key: 'why', content: 'Why' },
+    { key: 'part', content: 'Part', width: 20 },
+    { key: 'level', content: 'Risk', width: 12 },
+    { key: 'need', content: 'Need', width: 7 },
+    { key: 'lead', content: 'Lead', width: 8 },
+    { key: 'orderBy', content: 'Order by', width: 14 },
+    { key: 'why', content: 'Why', width: 39 },
   ],
 };
 
@@ -301,10 +303,10 @@ const App = () => {
               <Tab>Next steps</Tab>
             </TabList>
             <TabPanel>
-              <Box xcss={tableScroll}><DynamicTable head={TABLE_HEAD} rows={riskRows(result.analysis.lines, true)} rowsPerPage={10} emptyView="No risky parts." /></Box>
+              <Box xcss={tableScroll}><Box xcss={tableMin}><DynamicTable head={TABLE_HEAD} rows={riskRows(result.analysis.lines, true)} rowsPerPage={10} emptyView="No risky parts." /></Box></Box>
             </TabPanel>
             <TabPanel>
-              <Box xcss={tableScroll}><DynamicTable head={TABLE_HEAD} rows={riskRows(result.analysis.lines, false)} rowsPerPage={15} /></Box>
+              <Box xcss={tableScroll}><Box xcss={tableMin}><DynamicTable head={TABLE_HEAD} rows={riskRows(result.analysis.lines, false)} rowsPerPage={15} /></Box></Box>
             </TabPanel>
             <TabPanel>
               <Stack space="space.100">

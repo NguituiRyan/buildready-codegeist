@@ -116,7 +116,6 @@ const App = () => {
 
   return (
     <Stack space="space.300">
-      <Heading size="large">Build readiness</Heading>
       {message && (
         <SectionMessage appearance={message.appearance}>
           <Text>{message.body}</Text>
