@@ -124,7 +124,7 @@ platform with no external services.
 - App ID: `21ce2549-2cd0-438c-9272-24969bf088c6`
 - Demo video (public YouTube, 2 min 21 s): in the Devpost submission
 - Source code: https://github.com/NguituiRyan/buildready-codegeist
-- Team: Ryan Nguitui and Gitahi Githinji
+- Entrant: Ryan Nguitui (individual entry)
 
 
 ## Testing instructions for judges
