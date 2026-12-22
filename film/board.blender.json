@@ -1,60 +1,104 @@
 {
  "samples": 16,
- "scale": 50,
- "width": 1920,
- "height": 1080,
- "jobs": 2,
- "note": "board preview 3 plus timing",
+ "jobs": 5,
+ "note": "board finals 1",
  "scenes": [
   {
    "name": "open",
    "file": "film/blender/shot_open.py",
-   "stills": [
+   "frames": [
     1,
-    50,
-    96,
-    120
-   ]
+    95
+   ],
+   "jobs": 5,
+   "samples": 16,
+   "width": 1280,
+   "height": 720,
+   "scale": 100,
+   "noise": 0.05
   },
   {
    "name": "risks",
+   "file": "film/blender/shot_risks.py",
+   "frames": [
+    1,
+    53
+   ],
+   "jobs": 3,
+   "samples": 16,
+   "width": 1280,
+   "height": 720,
+   "scale": 100,
+   "noise": 0.05
+  },
+  {
+   "name": "end",
+   "file": "film/blender/shot_end.py",
+   "frames": [
+    1,
+    70
+   ],
+   "jobs": 4,
+   "samples": 16,
+   "width": 1280,
+   "height": 720,
+   "scale": 100,
+   "noise": 0.05
+  },
+  {
+   "name": "open-hold",
+   "file": "film/blender/shot_open.py",
+   "stills": [
+    96,
+    120
+   ],
+   "jobs": 1,
+   "samples": 32,
+   "width": 1920,
+   "height": 1080,
+   "scale": 100,
+   "noise": 0.04
+  },
+  {
+   "name": "risks-hold",
    "file": "film/blender/shot_risks.py",
    "stills": [
     1,
     27,
     53
-   ]
+   ],
+   "jobs": 1,
+   "samples": 32,
+   "width": 1920,
+   "height": 1080,
+   "scale": 100,
+   "noise": 0.04
   },
   {
-   "name": "two",
+   "name": "two-hold",
    "file": "film/blender/shot_two.py",
    "stills": [
     1
    ],
-   "jobs": 1
+   "jobs": 1,
+   "samples": 32,
+   "width": 1920,
+   "height": 1080,
+   "scale": 100,
+   "noise": 0.04
   },
   {
-   "name": "end",
+   "name": "end-hold",
    "file": "film/blender/shot_end.py",
    "stills": [
-    1,
-    32,
     70
-   ]
-  },
-  {
-   "name": "timing",
-   "file": "film/blender/shot_open.py",
-   "frames": [
-    60,
-    65
    ],
-   "samples": 16,
-   "width": 1440,
-   "height": 810,
+   "jobs": 1,
+   "samples": 32,
+   "width": 1920,
+   "height": 1080,
    "scale": 100,
-   "noise": 0.05,
-   "jobs": 1
+   "noise": 0.04
   }
  ]
 }

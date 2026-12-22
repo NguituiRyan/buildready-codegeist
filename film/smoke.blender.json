@@ -1,6 +1,0 @@
-{"jobs":1,"scenes":[
-{"name":"c16","file":"film/blender/smoke.py","stills":[1,12,24],"samples":16,"width":1440,"height":810},
-{"name":"c32","file":"film/blender/smoke.py","stills":[1,12,24],"samples":32,"width":1440,"height":810},
-{"name":"c32nd","file":"film/blender/smoke.py","stills":[1,12,24],"samples":32,"width":1440,"height":810,"denoise":false},
-{"name":"c64","file":"film/blender/smoke.py","stills":[1,12,24],"samples":64,"width":1440,"height":810},
-{"name":"eevee","file":"film/blender/smoke.py","stills":[1,12,24],"engine":"BLENDER_EEVEE","width":1440,"height":810}],"note":"speed test 1"}
