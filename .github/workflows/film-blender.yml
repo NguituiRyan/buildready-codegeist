@@ -89,7 +89,7 @@ jobs:
         scene: ${{ fromJSON(needs.plan.outputs.scenes) }}
     steps:
       - uses: actions/checkout@v4
-      - run: bash film/tools/apt.sh ffmpeg
+      - run: bash film/tools/ffmpeg.sh
       - uses: actions/download-artifact@v4
         with: { pattern: "frames-${{ matrix.scene.name }}-[0-9][0-9]", path: frames, merge-multiple: true }
       - name: Join

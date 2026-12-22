@@ -32,7 +32,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - run: bash film/tools/apt.sh ffmpeg python3-numpy python3-pil
+      - run: bash film/tools/ffmpeg.sh numpy pillow
       - run: python3 film/tools/fetch_assets.py "$CFG"
       - name: Build the clips
         run: touch /tmp/start && ${{ fromJSON(needs.plan.outputs.cfg).prep }}
@@ -72,7 +72,7 @@ jobs:
           key: hf-${{ fromJSON(needs.plan.outputs.cfg).hyperframes }}-v1
       - name: Tools
         run: |
-          bash film/tools/apt.sh ffmpeg
+          bash film/tools/ffmpeg.sh
           npx --yes hyperframes@${{ fromJSON(needs.plan.outputs.cfg).hyperframes }} browser ensure
       - name: Fetch 3D clips from earlier runs
         if: needs.prep.result != 'success'
@@ -104,7 +104,7 @@ jobs:
       CFG: ${{ needs.plan.outputs.cfg }}
     steps:
       - uses: actions/checkout@v4
-      - run: bash film/tools/apt.sh ffmpeg
+      - run: bash film/tools/ffmpeg.sh
       - uses: actions/download-artifact@v4
         with: { pattern: hfpart-*, path: parts, merge-multiple: true }
       - name: Join
