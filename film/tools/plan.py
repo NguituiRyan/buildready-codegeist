@@ -5,7 +5,7 @@ for path in sys.argv[2:]:                         # several changed configs in o
     d = json.load(open(path, encoding="utf-8")); top = {k: v for k, v in d.items() if k != "scenes"}
     c = {**top, "scenes": c.get("scenes", []) + [{**top, **s} for s in d["scenes"]]} if "scenes" in d else d
 if kind == "hf":
-    cfg = {"project": "film/hf", "fps": 30, "crf": 14, "workers": 3, "hyperframes": "0.10.60", "parts": 8, "audio": "",
+    cfg = {"project": "film/hf", "fps": 30, "crf": 14, "workers": 3, "hyperframes": "0.10.60", "parts": 5, "audio": "",
            "duration": 0, "assets": [], "final_crf": 0, "name": "film"} | c
     cuts = cfg.get("cuts")                       # explicit part edges in seconds (put them on hard cuts), or N equal parts
     if not cuts:
@@ -16,7 +16,7 @@ if kind == "hf":
              if not only or k in only]
     print("parts=" + json.dumps(parts)); print("cfg=" + json.dumps(cfg))
 else:
-    base = {"blender": "5.0.1", "sha256": "8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09", "engine": "CYCLES", "samples": 48, "scale": 100, "fps": 30, "jobs": 8, "format": "PNG",
+    base = {"blender": "5.0.1", "sha256": "8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09", "engine": "CYCLES", "samples": 48, "scale": 100, "fps": 30, "jobs": 5, "format": "PNG",
             "width": 1920, "height": 1080, "denoise": True, "alpha": False}
     cfg = base
     parts, scenes = [], []
