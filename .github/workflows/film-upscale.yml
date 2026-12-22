@@ -1,0 +1,24 @@
+# Sharpens real screenshots 4x with Real-ESRGAN (open weights, official release) so a camera can push into them.
+# Start it by pushing a change to film/upscale.json: {"in": "film/shots", "model": "realesr-general-x4v3"}
+name: film-upscale
+on:
+  push:
+    branches: [film]
+    paths: [film/upscale.json]
+permissions:
+  contents: read
+jobs:
+  up:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q spandrel pillow numpy
+      - run: python film/tools/upscale.py ${{ matrix.k }} 6
+      - uses: actions/upload-artifact@v4
+        with: { name: "up-${{ matrix.k }}", path: up, compression-level: 0, retention-days: 5 }

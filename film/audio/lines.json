@@ -1,0 +1,21 @@
+{"speed":1.0,"lines":[
+["01","One long-lead part, found late, can stall a whole hardware build.",""],
+["02","BuildReady checks the bill of materials inside Jira, where the build is planned.","Build Ready checks the bill of materials inside Jira, where the build is planned."],
+["03","This issue plans a pilot build of twenty-five flood sensor nodes. The due date is the build date, and the BOM is the CSV the team already exported. Its sourcing figures are illustrative.","This issue plans a pilot build of twenty-five flood sensor nodes. The due date is the build date, and the bomb is the C S V the team already exported. Its sourcing figures are illustrative."],
+["04","Open BuildReady, enter twenty-five units, and check. Thirteen explainable rules run on every part.","Open Build Ready, enter twenty-five units, and check. Thirteen explainable rules run on every part."],
+["05","Blocked. Fifty-three out of a hundred, with five critical parts.",""],
+["06a","Every risk has a reason and a date.",""],
+["06b","The SHT21 is obsolete.","The S H T twenty-one is obsolete."],
+["06c","The BME280 has a twenty-six week lead time and no stock. Its order-by date passed in August.","The B M E two-eighty has a twenty-six week lead time, and no stock. Its order-by date passed in August."],
+["06d","And the antenna has no supplier at all.",""],
+["07","Next steps turn that into a plan: replace the obsolete part, move the build date or find stock, and qualify second sources.",""],
+["08a","One click tracks the nine risky parts as Jira sub-tasks, each with its sourcing facts, an order-by date and a definition of done.",""],
+["08b","Run it again, and nothing is duplicated.",""],
+["09","Post the check as a comment, and the whole team sees the same answer.",""],
+["10a","BuildReady is also a Rovo agent. It calls the same engine, so its answer matches the panel.","Build Ready is also a Rovo agent. It calls the same engine, so its answer matches the panel."],
+["10b","Before it changes anything in Jira, it says exactly what it will create, and waits for a yes.",""],
+["11","The project page shows every build at once: the sensor node blocked, the LoRa gateway ready, and the earliest order-by date.","The project page shows every build at once: the sensor node blocked, the Lora gateway ready, and the earliest order-by date."],
+["12a","It's built on Forge: UI Kit panels, Jira's REST API as the signed-in user, Forge storage, a Rovo agent with four actions, and one tested engine.","It's built on Forge: U I Kit panels, Jira's rest A P I as the signed-in user, Forge storage, a Rovo agent with four actions, and one tested engine."],
+["12b","No data leaves Atlassian.",""],
+["13","BuildReady. Know your hardware build is ready, before build day.","Build Ready. Know your hardware build is ready, before build day."]
+]}
