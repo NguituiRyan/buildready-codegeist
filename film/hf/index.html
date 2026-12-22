@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>body{margin:0;background:#101418}#root{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Inter}#bar{position:absolute;left:0;top:500px;width:200px;height:80px;background:#1868db}#t{position:absolute;left:120px;top:200px;font-size:160px;color:#fff;font-weight:900}</style></head>
+<body><div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1920" data-height="1080" data-fps="30">
+<div id="t" class="clip" data-start="0" data-duration="12"><span id="n">0</span></div><div id="bar" class="clip" data-start="0" data-duration="12"><div></div></div></div>
+<script>const tl=gsap.timeline({paused:true});const o={v:0};tl.fromTo("#t",{x:0},{x:900,duration:12,ease:"none"},0);tl.to(o,{v:360,duration:12,ease:"none",onUpdate:()=>{document.getElementById("n").textContent=Math.round(o.v)}},0);window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;</script></body></html>
