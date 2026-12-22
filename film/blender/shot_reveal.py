@@ -1,4 +1,5 @@
-"""S2 reveal, 144 frames: the glowing empty BME280 site -> board and laptop on the bench -> square into the display, exact full frame 138-144."""
+"""S2 reveal, 144 frames. Render only [1,58] (pull back) and [85,138] (push into the screen): 112 frames.
+Hold frame 58 for 59-84 and frame 138 (the exact screenshot) for 139-144. Frame 1 = last frame of shot_open."""
 import sys; sys.path.insert(0, "film/blender")
 import bpy, json, os
 from kit import *
@@ -28,17 +29,17 @@ def bez(t, *p):
     while len(p) > 1: p = [a.lerp(b, t) for a, b in zip(p, p[1:])]
     return p[0]
 def quat(a, b): return (b - a).to_track_quat("-Z", "Y")
-def wide(f):                                              # the wide keeps creeping, so nothing freezes
-    d = seg(f, 40, 100, "lin"); return WIDE + Vector((1.2, 2.2, -.5)) * d
+def wide(f):                                              # the wide is a held pose: 58 = 84
+    return WIDE
 def pose(f):
-    u = seg(f, 1, 58, "smoother"); loc = bez(u, A, A + Vector((-1.2, -4, 5)), WIDE + Vector((2, 9, 6)), wide(f)); look = LOOK0.lerp(NEAR, seg(f, 6, 60, "smoother")); q = quat(loc, look); lens = LENS0 + (35 - LENS0) * seg(f, 1, 56)
-    dU, dM = (U3 - loc).length, (Vector((4, 16, 4)) - loc).length; foc = dU + (dM - dU) * seg(f, 34, 70); fs = 6.3 - 2.9 * seg(f, 10, 50)
+    u = seg(f, 1, 58, "smoother"); loc = bez(u, A, A + Vector((-1.2, -4, 5)), WIDE + Vector((2, 9, 6)), wide(f)); look = LOOK0.lerp(NEAR, seg(f, 6, 58, "smoother")); q = quat(loc, look); lens = LENS0 + (35 - LENS0) * seg(f, 1, 56)
+    dU, dM = (U3 - loc).length, (Vector((4, 16, 4)) - loc).length; foc = dU + (dM - dU) * seg(f, 34, 58); fs = 14 - 10.6 * seg(f, 4, 44)
     if f > 84:
         w = seg(f, 84, FILL, "smoother"); qw = quat(wide(f), NEAR); loc = bez(w, wide(f), wide(f).lerp(APP, .55), APP, Z); q = qw.slerp(end["quat"], seg(f, 84, FILL - 6, "smoother")); lens = 35 + (LENS1 - 35) * seg(f, 90, FILL)
         dM = (Vector((4, 16, 4)) - loc).length; foc = dM + ((end["centre"] - loc).length - dM) * seg(f, 84, 106); fs = 3.4 + 30 * seg(f, 104, FILL)
     if f >= FILL: loc, q, lens, foc = Z, end["quat"], LENS1, end["dist"]
     return dict(loc=loc, quat=q, lens=lens, fstop=fs, focus=foc)
 cam = camera(A, U3); bake_camera(cam, pose, 1, 144)
-for f in range(1, 145): W.set_screen(laptop, bright=.80 + .20 * seg(f, 84, FILL - 4), reflect=1 - seg(f, 90, FILL - 8), frame=f)
+for f in range(1, 145): W.set_screen(laptop, bright=.80 + .20 * seg(f, 85, FILL - 4), reflect=1 - seg(f, 90, FILL - 8), frame=f)
 sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, 144; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .4
 sc["track"] = json.dumps({"U3": list(U3)})

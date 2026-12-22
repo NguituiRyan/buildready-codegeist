@@ -1,7 +1,6 @@
-"""Evening hardware bench, laptop, phone, gauge, enclosure. 1 unit = 1 cm. Mat top z = 0.36, board top z = 1.0.
+"""Evening hardware bench, laptop, gauge, enclosure (no phone yet). 1 unit = 1 cm. Mat top z = 0.36, board top z = 1.0.
   build_world()            bench, mat, tools, background, lights, colour look. Call it first in every shot.
   build_laptop(png)        returns the root empty; move/rotate it freely. set_screen(root, bright, reflect) ; fill_pose(root) = camera that fills the frame with the screenshot.
-  build_phone(png)         same contract as the laptop.
   build_gauge()            root; root["needle"], root["lamp"]: set_needle(root, value, frame), set_lamp(root, 0..1, frame)
   build_enclosure()        dict(base=empty, lid=empty)"""
 import bpy, math, os, random
@@ -102,9 +101,10 @@ def build_tools():
     w = m_plastic("reel_white", "#cfd2cc"); r = empty("reel", (-17.6, 5.2, MAT_Z), (0, 0, .4))
     for z in (0, 1.0): lathe("reel_flange", [(.65, z), (6.3, z), (6.38, z + .06), (6.3, z + .12), (.65, z + .12), (.65, z)], w, parent=r, seg=64)
     lathe("reel_core", [(1.9, .1), (1.9, 1.0)], w, parent=r); lathe("reel_tape", [(5.5, .16), (5.55, .2), (5.55, .92), (5.5, .96)], material("tape_paper", "#b98f5e", (.6, .8), bump=.3, bscale=8), parent=r, seg=64)
+    for i in range(3): prism("reel_window", 2.5, 1.5, .012, .7, .004, m_plastic("reel_dark", "#2a2622"), (4.0 * math.cos(3.3 + i * 1.35), 4.0 * math.sin(3.3 + i * 1.35), 1.118), (0, 0, 3.3 + i * 1.35 + math.pi / 2), r)
     prism("reel_label", 3.6, 2.2, .01, .1, .003, material("paper", "#e8e4d8", (.6, .75)), (0, 3.6, 1.125), parent=r)
     # hookup wire: two spools and a loose coil
-    for i, (x, y, c) in enumerate(((22.5, 11, "#b5402c"), (28.5, 14.5, "#d8b23c"), (25.5, 6.2, "#2c6e53"))):
+    for i, (x, y, c) in enumerate(((22.5, 11, "#c08a2e"), (28.5, 14.5, "#d9d4c4"), (25.5, 6.2, "#2c6e53"))):
         r = empty(f"spool_{i}", (x, y, BENCH_Z)); lathe("spool", [(.9, 0), (2.9, 0), (2.95, .15), (2.9, .3), (1.6, .35), (1.6, 3.6), (2.9, 3.65), (2.95, 3.8), (2.9, 3.95), (.9, 3.95), (.9, 0)], m_plastic("tool_black", "#17181b"), parent=r)
         tube("spool_wire", [((2.3 + .12 * math.sin(k * .37)) * math.cos(k * .7), (2.3 + .12 * math.sin(k * .37)) * math.sin(k * .7), .48 + 3.0 * (k / 230)) for k in range(230)], .11, m_plastic(f"pvc_{i}", c, (.3, .42)), r, res=1)
     rnd = random.Random(2); tube("wire_coil", [((3.4 + rnd.uniform(-.25, .25)) * math.cos(k * .5), (3.1 + rnd.uniform(-.25, .25)) * math.sin(k * .5), .2 + .9 * k / 110 + rnd.uniform(0, .15)) for k in range(110)] + [(5.5, 1.5, .4), (8, .5, .15), (10, 1.5, .15)], .13, m_plastic("pvc_blue", "#2b4f86", (.3, .42)), loc=(-20, -13.5, MAT_Z), res=2)
@@ -115,9 +115,9 @@ def build_background():
     wall = material("wall_plaster", "#4d443b", (.75, .95), scale=.03, bump=.25, bscale=.35, tone=.3); prism("wall", 420, 2, 200, .05, .02, wall, (0, 92, -20), seg=1, bseg=1)
     wood = m_wood(); prism("shelf", 190, 20, 2.4, .3, .15, wood, (10, 80, 48), both=True, seg=2)
     # drawer cabinet: smoked amber drawers with a warm light inside
-    cab = m_plastic("cabinet", "#23262b"); r = empty("drawers", (-56, 74, BENCH_Z)); frame("cab", 58, 16, 1.2, 1.2, .3, .1, cab, parent=r); prism("cab_body", 58, 15, 40, .4, .15, cab, parent=r)
+    cab = m_plastic("cabinet", "#23262b"); r = empty("drawers", (-82, 74, BENCH_Z)); frame("cab", 58, 16, 1.2, 1.2, .3, .1, cab, parent=r); prism("cab_body", 58, 15, 40, .4, .15, cab, parent=r)
     rnd = random.Random(8); glow = []
-    for i, c in enumerate(("#e7a45a", "#d98a45", "#c98f58")):
+    for i, c in enumerate(("#8a5a30", "#7a4a28", "#6b4a30")):
         m = material(f"drawer_{i}", c, (.2, .34), scale=.3, emit="#ff9a45", strength=(.32, .18, .07)[i]); m.cycles.emission_sampling = "NONE"; glow.append(m)
     parts = []
     for i in range(7):
@@ -126,7 +126,7 @@ def build_background():
             parts += [prism("dr", 7.6, 5.9, 1.4, .3, .15, m, (x, -7.4, z + 2.95), (math.pi / 2, 0, 0), r), prism("pull", 2.6, .8, 1, .2, .1, cab, (x, -8.7, z + 1.4), (math.pi / 2, 0, 0), r)]
     join("drawer_fronts", parts, r)
     # practical 1: enamel desk lamp, left behind; practical 2: opal globe on the right
-    en = material("enamel", "#7c2f22", (.18, .3), coat=.5); r = empty("desk_lamp", (-50, 58, BENCH_Z)); st = m_steel()
+    en = material("enamel", "#234a40", (.18, .3), coat=.5); r = empty("desk_lamp", (-50, 58, BENCH_Z)); st = m_steel()
     lathe("dl_base", [(0, 0), (8, 0), (8.2, .4), (7.6, 1.4), (1, 2), (0, 2)], en, parent=r); tube("dl_arm", [(0, 0, 1.6), (0, 0, 24), (3, -2, 33), (9, -7, 36)], .5, st, r)
     tilt = (math.radians(24), math.radians(-14), 0); sh = [(1.6, 9), (2.2, 8.6), (3.2, 7), (6.6, 1), (7.4, 0), (7.2, 0), (6.3, 1.1), (3, 6.8), (1.6, 8.4)]; lathe("dl_shade", sh, en, (9, -7, 28), tilt, r)
     lathe("dl_bulb", [(0, -.4), (1.8, .1), (2.9, 1.6), (2.9, 3), (1.8, 5), (1.2, 6.5), (0, 6.6)], emitter("bulb_warm", "#ffb469", 9), (9, -7, 27.4), tilt, r)
@@ -135,7 +135,7 @@ def build_background():
     for n, p, e in (("pr_desk", (-41, 47, 25), 5200), ("pr_globe", (56, 62, 24), 8200)):
         l = bpy.data.lights.new(n, "POINT"); l.energy = e; l.color = srgb("#ffa95c")[:3]; l.shadow_soft_size = 3; link(bpy.data.objects.new(n, l)).location = p
     # shapes on the shelf and the bench, only ever seen soft
-    for i, (x, y, z, w, d, h, c) in enumerate(((-34, 80, 50.4, 9, 11, 16, "#6b2f22"), (-24, 80, 50.4, 6, 12, 19, "#2e4a47"), (-16, 80, 50.4, 8, 12, 14, "#a48a5a"), (4, 79, 50.4, 20, 13, 11, "#3b3f45"), (34, 80, 50.4, 14, 12, 15, "#54422f"), (50, 80, 50.4, 7, 11, 18, "#83502e"), (24, 72, BENCH_Z, 24, 18, 13, "#3a4046"), (84, 70, BENCH_Z, 26, 20, 22, "#4a3627"))):
+    for i, (x, y, z, w, d, h, c) in enumerate(((-34, 80, 50.4, 9, 11, 16, "#5a4630"), (-24, 80, 50.4, 6, 12, 19, "#2e4a47"), (-16, 80, 50.4, 8, 12, 14, "#a48a5a"), (4, 79, 50.4, 20, 13, 11, "#3b3f45"), (34, 80, 50.4, 14, 12, 15, "#54422f"), (50, 80, 50.4, 7, 11, 18, "#83502e"), (24, 72, BENCH_Z, 24, 18, 13, "#3a4046"), (84, 70, BENCH_Z, 26, 20, 22, "#4a3627"))):
         prism(f"bg_{i}", w, d, h, .5, .25, m_plastic(f"bg_{i}", c, (.4, .65)), (x, y, z), (0, 0, (i % 3 - 1) * .08), seg=3)
     face = prism("psu_face", 21, 11, .4, .3, .1, m_plastic("psu_face", "#1b1d20"), (24, 62.8, 6.8), (math.pi / 2, 0, 0), seg=3)
     for x in (18, 23, 28.5): lathe("psu_knob", [(1.3, 0), (1.2, 1.3), (1, 1.5), (0, 1.5)], m_alu(), (x, 62.4, 4.4), (math.pi / 2, 0, 0))
@@ -235,7 +235,7 @@ def build_gauge(loc=(0, 0, 0), turn=0.0, lean=8, box=True):
         for y in (.75, H - .75): screw(f, (x * (W / 2 - .75), y, .4), .3, .5 + x * y)
     m = empty("meter", (0, 9.6, .4), parent=f); frame("m_bezel", 9, 7.4, 1.35, .42, .55, .1, bake, parent=m, seg=8); prism("m_back", 8.6, 7, .3, .3, .02, bake, parent=m); prism("dial", 8.3, 6.7, .05, .25, .01, cream, (0, 0, .3), parent=m)
     prism("m_cover", 8.3, 1.55, .85, .12, .06, bake, (0, -2.57, .3), parent=m); py = -1.35; z = .352; R = 3.55
-    text("word", "READINESS", .78, material("ink_cream", "#e6dcc2", .55, tone=0), (0, -2.58, 1.152), parent=m, depth=.004, spacing=1.12)
+    text("word", "READINESS", .78, material("ink_cream", "#e6dcc2", .55, tone=0), (0, -2.58, 1.152), parent=m, depth=.004, spacing=1.12, font="")
     V, F = [], []                                         # printed arc, mirror strip and ticks
     def band(r0, r1, a0, a1, n):
         k = len(V)
@@ -245,7 +245,7 @@ def build_gauge(loc=(0, 0, 0), turn=0.0, lean=8, box=True):
     for v in range(0, 101, 2):
         a = needle_angle(v); big = v % 10 == 0; w = (.03 if big else .013) / R; band(R, R + (.36 if big else .2), a - w / 2 * 1.0, a + w / 2, 1)
     mesh_obj("scale", V, F, ink, parent=m, smooth=0); V, F = [], []; z = .3512; band(R - .405, R - .215, -s, s, 80); mesh_obj("mirror_band", V, F, material("mirror", "#c9ccce", .05, metal=1, tone=0), parent=m, smooth=0)
-    for v in range(0, 101, 20): a = needle_angle(v); q = R + .68; text("num", str(v), .56, ink, (-q * math.sin(a), py + q * math.cos(a), .352), (0, 0, a * .0), m, .002)
+    for v in range(0, 101, 20): a = needle_angle(v); q = R + .68; text("num", str(v), .56, ink, (-q * math.sin(a), py + q * math.cos(a), .352), (0, 0, 0), m, .002, font="")
     nd = empty("needle_pivot", (0, py, .72), (0, 0, needle_angle(0)), m); blk = material("needle_black", "#0b0b0b", (.3, .42), tone=0); L = R + .12
     mesh_obj("needle", [(-.055, -.75, 0), (.055, -.75, 0), (.05, 0, 0), (.011, L, 0), (-.011, L, 0), (-.05, 0, 0), (0, -.75, .05), (0, 0, .05), (0, L, .02)], [(0, 5, 7, 6), (6, 7, 2, 1), (5, 4, 8, 7), (7, 8, 3, 2), (0, 1, 2, 5), (5, 2, 3, 4), (0, 6, 1), (4, 3, 8)], blk, parent=nd, smooth=0)
     lathe("hub", [(.34, -.36), (.34, .05), (.28, .12), (0, .14)], blk, parent=nd, seg=32); screw(nd, (0, 0, .13), .13, .7, m_brass()); tip = empty("needle_tip", (0, L, 0), parent=nd); root["needle"], root["tip"] = nd.name, tip.name
@@ -254,9 +254,9 @@ def build_gauge(loc=(0, 0, 0), turn=0.0, lean=8, box=True):
     # jewel lamp
     l = empty("lamp", (0, 3.85, .4), parent=f); lathe("lamp_bezel", [(1.12, 0), (1.12, .12), (1.0, .3), (1.0, .5), (.93, .62), (.82, .6), (.78, .4), (.78, 0)], chrome, parent=l, seg=56); lathe("lamp_nut", [(1.45, 0), (1.45, .1), (1.38, .16), (.9, .16)], chrome, parent=l, seg=6, smooth=20)
     jm = bpy.data.materials.new("jewel"); N = Nodes(jm); e = N.node("ShaderNodeValue"); e.k.node.name = "on"; e.k.default_value = 0; face = N.node("ShaderNodeLayerWeight", out="Facing", Blend=.45); hot = (1 - face).pow(2.2)
-    N.set(Base_Color=srgb("#5a0b07"), Roughness=.09, Coat_Weight=1.0, Coat_Roughness=.03, Emission_Color=N.mix(hot, srgb("#FF2A1A"), srgb("#FF6A4A")), Emission_Strength=e * (hot * 3.2 + .55)); jm.cycles.emission_sampling = "NONE"
+    N.set(Base_Color=srgb("#5a0b07"), Roughness=.09, Coat_Weight=1.0, Coat_Roughness=.03, Emission_Color=N.mix(hot, srgb("#FF2414"), srgb("#FF4026")), Emission_Strength=e * (hot * 1.5 + .38)); jm.cycles.emission_sampling = "NONE"
     lathe("jewel", [(.78, .36), (.74, .62), (.56, .9), (.3, 1.04), (0, 1.08)], jm, parent=l, seg=12, smooth=5); jl = bpy.data.lights.new("jewel_light", "POINT"); jl.color = srgb("#FF3B2A")[:3]; jl.energy = 0; jl.shadow_soft_size = .6; jo = link(bpy.data.objects.new("jewel_light", jl), l); jo.location = (0, 0, 2.0); root["lamp"] = l.name
-    p = empty("plate", (0, 1.62, .4), parent=f); prism("plate_body", 5.3, 1.25, .16, .14, .04, material("lamacoid", "#131211", (.28, .42), coat=.2), parent=p); text("blocked", "BLOCKED", .86, material("engraved", "#efe8d6", .6, tone=0), (0, -.01, .158), parent=p, depth=.004, spacing=1.12)
+    p = empty("plate", (0, 1.62, .4), parent=f); prism("plate_body", 5.3, 1.25, .16, .14, .04, material("lamacoid", "#131211", (.28, .42), coat=.2), parent=p); text("blocked", "BLOCKED", .86, material("engraved", "#efe8d6", .6, tone=0), (0, -.01, .158), parent=p, depth=.004, spacing=1.12, font="")
     for x in (-2.35, 2.35): screw(p, (x, 0, .16), .13, x)
     return root
 
