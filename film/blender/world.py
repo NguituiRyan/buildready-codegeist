@@ -98,7 +98,7 @@ def build_tools():
                 for j in range(4): q = (j + 1) % 4; F.append((k + j, k + q, k + 4 + q, k + 4 + j))
         F += [(0, 1, 2, 3), (96, 99, 98, 97)]; o = mesh_obj("tweezer_arm", V, F, st, parent=r); o.rotation_euler = (math.radians(90), 0, 0); o.location.z = .35
     # parts reel lying on the mat, with its paper tape running out
-    w = m_plastic("reel_white", "#cfd2cc"); r = empty("reel", (-17.6, 5.2, MAT_Z), (0, 0, .4))
+    w = m_plastic("reel_white", "#8d8f86"); r = empty("reel", (-17.6, 5.2, MAT_Z), (0, 0, .4))
     for z in (0, 1.0): lathe("reel_flange", [(.65, z), (6.3, z), (6.38, z + .06), (6.3, z + .12), (.65, z + .12), (.65, z)], w, parent=r, seg=64)
     lathe("reel_core", [(1.9, .1), (1.9, 1.0)], w, parent=r); lathe("reel_tape", [(5.5, .16), (5.55, .2), (5.55, .92), (5.5, .96)], material("tape_paper", "#b98f5e", (.6, .8), bump=.3, bscale=8), parent=r, seg=64)
     for i in range(3): prism("reel_window", 2.5, 1.5, .012, .7, .004, m_plastic("reel_dark", "#2a2622"), (4.0 * math.cos(3.3 + i * 1.35), 4.0 * math.sin(3.3 + i * 1.35), 1.118), (0, 0, 3.3 + i * 1.35 + math.pi / 2), r)
@@ -117,8 +117,8 @@ def build_background():
     # drawer cabinet: smoked amber drawers with a warm light inside
     cab = m_plastic("cabinet", "#23262b"); r = empty("drawers", (-82, 74, BENCH_Z)); frame("cab", 58, 16, 1.2, 1.2, .3, .1, cab, parent=r); prism("cab_body", 58, 15, 40, .4, .15, cab, parent=r)
     rnd = random.Random(8); glow = []
-    for i, c in enumerate(("#8a5a30", "#7a4a28", "#6b4a30")):
-        m = material(f"drawer_{i}", c, (.2, .34), scale=.3, emit="#ff9a45", strength=(.32, .18, .07)[i]); m.cycles.emission_sampling = "NONE"; glow.append(m)
+    for i, c in enumerate(("#744b27", "#663d20", "#5a3d27")):
+        m = material(f"drawer_{i}", c, (.2, .34), scale=.3, emit="#ff9a45", strength=(.2, .11, .04)[i]); m.cycles.emission_sampling = "NONE"; glow.append(m)
     parts = []
     for i in range(7):
         for j in range(6):
@@ -272,14 +272,14 @@ def set_lamp(root, on, frame=None):
 
 
 # ---------------------------------------------------------------- enclosure
-def build_enclosure(w=11.8, d=8.8, wall_top=1.62, lid_h=2.5):
+def build_enclosure(w=10.8, d=7.8, wall_top=1.62, lid_h=2.0):
     """IP65 box around the board (board centre at the origin). lid.location.z = 0 is closed; raise it to open."""
-    g = material("abs_grey", "#b4b8b6", (.36, .5), scale=.5, bump=.09, bscale=45, tone=.04); dk = m_plastic("gland", "#3a3f42"); gs = m_rubber("gasket", "#22262a"); base, lid = empty("enc_base"), empty("enc_lid"); z = MAT_Z
+    g = material("abs_grey", "#98a3aa", (.36, .5), scale=.5, bump=.09, bscale=45, tone=.04); dk = m_plastic("gland", "#3a3f42"); gs = m_rubber("gasket", "#22262a"); base, lid = empty("enc_base"), empty("enc_lid"); z = MAT_Z
     prism("enc_floor", w - .1, d - .1, .22, .9, .08, g, (0, 0, z), parent=base, seg=8); frame("enc_wall", w, d, wall_top - z - .02, .32, 1.0, .06, g, (0, 0, z + .02), parent=base, seg=8); frame("enc_gasket", w - .22, d - .22, .07, .1, .9, .03, gs, (0, 0, wall_top - .02), parent=base, seg=8)
     for x in (-1, 1):
-        for y in (-1, 1): lathe("boss", [(.42, z), (.42, wall_top - .06), (.38, wall_top - .02), (.17, wall_top - .02), (.17, z + .3)], g, (x * (w / 2 - .62), y * (d / 2 - .62), 0), parent=base, seg=28)
+        for y in (-1, 1): lathe("boss", [(.34, z), (.34, wall_top - .06), (.3, wall_top - .02), (.14, wall_top - .02), (.14, z + .3)], g, (x * (w / 2 - .52), y * (d / 2 - .52), 0), parent=base, seg=28)
     for y in (-1.9, 1.9):
-        r = empty("gland", (w / 2 - .02, y, 1.02), (0, math.pi / 2, 0), base); lathe("gland_nut", [(.52, 0), (.52, .3), (.47, .36), (.3, .36)], dk, parent=r, seg=6, smooth=20); lathe("gland_dome", [(.42, .36), (.42, .7), (.36, .95), (.2, 1.02), (.2, .8)], dk, parent=r, seg=32)
+        r = empty("gland", (.02 - w / 2, y, 1.02), (0, -math.pi / 2, 0), base)          # cable side = left; lathe("gland_nut", [(.52, 0), (.52, .3), (.47, .36), (.3, .36)], dk, parent=r, seg=6, smooth=20); lathe("gland_dome", [(.42, .36), (.42, .7), (.36, .95), (.2, 1.02), (.2, .8)], dk, parent=r, seg=32)
     b = wall_top + .05; frame("lid_wall", w, d, lid_h - .2, .3, 1.0, .06, g, (0, 0, b), parent=lid, seg=8); prism("lid_top", w, d, .5, 1.0, .2, g, (0, 0, b + lid_h - .5), parent=lid, seg=8, bseg=5); prism("lid_panel", w - 2.6, d - 2.6, .05, .5, .04, g, (0, 0, b + lid_h - .02), parent=lid, seg=8)
     for x in (-1, 1):
         for y in (-1, 1): q = (x * (w / 2 - .72), y * (d / 2 - .72), b + lid_h - .02); lathe("lid_ring", [(.4, 0), (.4, .02), (.32, .02), (.32, -.02)], g, q, parent=lid, seg=28); screw(lid, q, .27, .6 + x * .3 + y)

@@ -123,6 +123,13 @@ def join(name, objs, parent=None):
     return link(bpy.data.objects.new(name, out), parent)
 
 
+def unseen(*names):
+    """Leave objects (by name start, with their children) out of the render: nothing the camera or a reflection can see."""
+    for o in list(bpy.data.objects):
+        if o.name.startswith(names):
+            for q in (o, *o.children_recursive): q.hide_render = True
+
+
 # ---------- shading ----------
 class S:
     """A socket with operators: a*2+b, a.gt(.5), a.smooth(lo,hi) ..."""

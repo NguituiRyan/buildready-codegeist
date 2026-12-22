@@ -1,11 +1,9 @@
 # World kit notes (set and product artist)
-- `kit.py` modelling, shading, camera, colour. 1 unit = 1 cm; `camera(fstop=8)` is a real f-stop. `world.py`: `build_world()`, `build_laptop(png)`, `set_screen(root, bright, reflect, frame)`, `fill_pose(root)`, `build_gauge()`, `set_needle`, `set_lamp`, `build_enclosure()`. No phone yet.
-- Colour: Standard view transform + soft shoulder (`photo_look`); the display shader applies the exact inverse for the camera, so a screenshot keeps its sRGB values (white 255 at bright=1; 0.80 in the wide).
-- reveal: render [1,58] and [85,138] = 112. Hold 58 for 59-84, 138 for 139-144. Track: U3.
-- gauge: static camera, render [3,36] = 34. Hold 3 for 1-3, 36 to 138. Track: needle tip, lamp.
-- stack: static camera, render [19,31] [75,86] [150,161] [200,211] [265,276] [315,354] = 101. Each range ends on a held pose; hold 19 for 1-18. Track: layer 1..5 (right edges), lid. U3 stays empty and red (it is fitted in shot_end).
-- plates: `plates.py`, still 1 (board macro); still 2 (bench) is optional.
-- Seen as pictures: reveal 1, 24, 40, 70, 112, 144 and gauge 14, 60, 138 (runner, earlier colours and gauge camera); stack 276 (tiny local). Checked only by projection: static gauge camera, stack closing and lid, later colour edits (calm drawers, no red props, deeper lamp red, card light on the copper). Never rendered: plates.
-- Runner time at 24 samples, 960x540: reveal 19-32 s a frame, gauge 34-48 s; stack not measured. 1440x810 is 2.25 times the pixels.
-- Proposed finals (NOT started, director decides): samples 20, scale 75, noise 0.06, jobs 5; scenes reveal_a [1,58], reveal_b [85,138], gauge [3,36], stack_0 [19,31], stack_1 [75,86], stack_2 [150,161], stack_3 [200,211], stack_4 [265,276], stack_5 [315,354]; plate stills [1]. First spend: stills reveal 58, gauge 36, stack 276 and 354, plate 1 at scale 50.
-- `preview.py`: tiny local look, only with 1.6 GB free and no other Blender. No GitHub run without the director's word.
+- `kit.py` modelling, shading, camera, colour. 1 unit = 1 cm; `camera(fstop=8)` is a real f-stop; `unseen("reel", ...)` drops what a shot cannot see. `world.py`: `build_world()`, `build_laptop(png)`, `set_screen(root, bright, reflect, frame)`, `fill_pose(root)`, `build_gauge()`, `set_needle`, `set_lamp`, `build_enclosure()`. No phone.
+- Colour: Standard view transform + soft shoulder (`photo_look`); the display shader applies the exact inverse for the camera, so a screenshot keeps its sRGB values.
+- reveal: render [1,58] and [85,138] = 112. Hold 58 for 59-84, 138 (the exact screenshot, `film/shots/f01-2560.png`) for 139-144. Frame 1 = END of shot_open. Track: U3.
+- gauge: APPROVED and frozen (13:06 version). Render [3,36] = 34. Hold 3 before, 36 after. Track: needle tip, lamp.
+- stack: static camera. Render [19,31] [75,86] [150,161] [200,211] [265,276] [315,354] = 101; each ends on a held pose; hold 19 for 1-18. Open stack x 0.08-0.50, y 0.07-0.79; right 45% free. Track: layer 1..5 (right edges), lid. U3 stays empty and red.
+- plate: `plates.py` frame 1, final 1920x1080, 64 samples.
+- Checked by projection or reading only, NOT seen as pictures: new stack framing and materials, new plate, closed box in the new framing, reveal 138 with the 2560 screenshot.
+- No Blender on the laptop. No push and no GitHub run by this artist: the director starts them. `film/world.blender.json` holds the preview (5 jobs, 7 stills).
