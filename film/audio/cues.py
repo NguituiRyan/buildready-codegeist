@@ -30,7 +30,9 @@ C = """
 29.62 print Blocked; the needle swings 29.4 to 30.5
 30.30 hit 53 prints
 30.50 land needle settles, lamp red
-31.80 print 5 critical parts
+31.00 whoosh the real panel slides up
+31.22 land the real panel
+31.86 tick critical 5 framed
 33.90 whoosh table scrolls
 34.74 tick reason column lit
 35.34 tick order-by column lit
@@ -83,14 +85,16 @@ C = """
 70.04 land comment lands, verdict framed
 71.92 whoosh push into 53/100
 72.50 hit match cut to Rovo
-73.00 whoosh pull back to the Rovo answer
+73.50 whoosh pull back to the Rovo answer
 74.95 land panel board slides in
+73.98 print Rovo agent
 75.64 print same engine
 75.90 tick trace joins the two scores
 77.04 print same answer
 78.95 whoosh to the confirm message
 79.64 tick the question framed
 81.50 tick what it will create framed
+81.42 print Says what it will create
 83.40 print Waits for a yes
 83.60 tick Shall I proceed framed
 85.00 whoosh sheet slides away, two boards

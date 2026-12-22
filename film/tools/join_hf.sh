@@ -16,8 +16,8 @@ else  # no mix file: decode each part's own sound and join it without gaps
   if ffmpeg -y -loglevel error "${IN[@]}" -filter_complex "$F${L}concat=n=$N:v=0:a=1[a]" -map "[a]" a.wav; then
     ffmpeg -y -loglevel error -i v.mp4 -i a.wav -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart master.mp4; else mv v.mp4 master.mp4; fi
 fi
-# grain makes the joined file huge (40 Mbit/s): above 250 MB the upload copy is encoded again, at a quality YouTube cannot tell apart
-if [ "$(stat -c %s master.mp4)" -gt 250000000 ]; then
+# grain makes the joined file huge (40 Mbit/s): above 320 MB the upload copy is encoded again, at a quality YouTube cannot tell apart
+if [ "$(stat -c %s master.mp4)" -gt 320000000 ]; then
   ffmpeg -y -loglevel error -i master.mp4 -c:v libx264 -preset medium -tune grain -crf 21 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a copy -movflags +faststart "out/$NAME.mp4"
 else mv master.mp4 "out/$NAME.mp4"; fi
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "out/$NAME.mp4")

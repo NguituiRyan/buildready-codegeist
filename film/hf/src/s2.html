@@ -1,9 +1,11 @@
 <!-- S2: the camera leaves the hole and finds the issue on the laptop. The name prints behind a trace. -->
 <style>
+#s2-scr{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;opacity:0;overflow:hidden}
 #s2-t{position:absolute;left:84px;top:80px;font-size:168px}
 </style>
 <div class="stage">
 <clip name="reveal" dur="4.8"/>
+<div id="scr" data-layout-allow-overflow><img src="assets/shots/f01.jpg" width="1920" height="1080" alt="" style="display:block"><div class="shade" id="scrd" style="background:#000;opacity:0"></div></div>
 <div class="shade" id="sh" style="background:radial-gradient(120% 110% at 0% 0%,rgba(4,16,12,.8),rgba(4,16,12,.62) 40%,rgba(4,16,12,0) 74%)"></div>
 <div class="shade" id="sh2" style="background:radial-gradient(105% 88% at 0% 0%,rgba(4,16,12,.94),rgba(4,16,12,.88) 48%,rgba(4,16,12,0) 82%)"></div>
 <svg class="ov" id="ov" viewBox="0 0 1920 1080"></svg>
@@ -17,5 +19,9 @@ tl.fromTo($("sh"),{opacity:0},{opacity:1,duration:.5},T(5.3));tl.to($("sh"),{opa
 tl.fromTo($("sh2"),{opacity:0},{opacity:1,duration:.34,ease:"power2.out"},T(5.12));tl.to($("sh2"),{opacity:0,duration:.6,ease:"power1.inOut"},T(6.4));
 const a=trace("ov",[[-20,294],[40,294],[64,270],[846,270]],{w:7}),v=via("ov",846,270,16);
 a.draw(T(5.36),.5,0,1,"power2.inOut");v.pop(T(5.82));print("t",T(5.46),.4,"r","power2.inOut");
+// corners of the display per rendered frame (screen_track.py): a homography puts the untouched screenshot exactly on it, so the text stays sharp all the way in
+const SC=__TRACK_screen__,scr=$("scr"),fly=cell(96,v=>{const F=Math.max(96,Math.min(138,Math.round(v))),q=SC[F],[x0,y0,x1,y1,x2,y2,x3,y3]=q,w=1920,h=1080,ax=x1-x2,bx=x3-x2,sx=x0-x1+x2-x3,ay=y1-y2,by=y3-y2,sy=y0-y1+y2-y3,D=ax*by-bx*ay,g=(sx*by-bx*sy)/D,k=(ax*sy-sx*ay)/D,n=z=>z.toFixed(10);
+  scr.style.transform=`matrix3d(${n((x1-x0+g*x1)/w)},${n((y1-y0+g*y1)/w)},0,${n(g/w)},${n((x3-x0+k*x3)/h)},${n((y3-y0+k*y3)/h)},0,${n(k/h)},0,0,1,0,${n(x0)},${n(y0)},0,1)`;$("scrd").style.opacity=(1-q[8]).toFixed(3)});
+tl.fromTo(fly,{v:96},{v:138,duration:42/30,ease:"none"},95/30);tl.to(scr,{opacity:1,duration:.3,ease:"sine.inOut"},T(8.4));
 wipe("t",T(8.0),.24,"l");v.out(T(8.0));a.erase(T(8.0),.28);
 </script>

@@ -1,18 +1,20 @@
 <!-- S3: a real meter gives the verdict; the words stand beside it. -->
 <style>
-#s3-a{position:absolute;left:1236px;top:150px;font-size:168px}
-#s3-b{position:absolute;left:1224px;top:330px;font-size:420px;line-height:.86;letter-spacing:-.03em}
-#s3-b2{position:absolute;left:1672px;top:590px;font-size:92px}
-#s3-c{position:absolute;left:1236px;top:826px;font-size:92px}
+#s3-a{position:absolute;left:1236px;top:96px;font-size:168px}
+#s3-b{position:absolute;left:1224px;top:268px;font-size:420px;line-height:.86;letter-spacing:-.03em}
+#s3-b2{position:absolute;left:1672px;top:528px;font-size:92px}
+#s3-card{position:absolute;left:0;top:0;width:1920px;height:1080px}
 </style>
 <div class="stage">
 <clip name="gauge" dur="4.6"/>
 <div class="shade" style="background:linear-gradient(270deg,rgba(4,16,12,.66),rgba(4,16,12,.4) 30%,rgba(4,16,12,0) 48%)"></div>
 <svg class="ov" id="ov" viewBox="0 0 1920 1080"></svg>
-<div class="d" id="a">Blocked</div><div class="d" id="b">53</div><div class="d" id="b2">/100</div><div class="d" id="c"><span class="gold">5</span> critical parts</div>
+<div class="d" id="a">Blocked</div><div class="d" id="b">53</div><div class="d" id="b2">/100</div><div id="card"><div class="cam" id="cam" data-layout-allow-overflow><div class="sheet" style="left:24px;top:497px;width:464px;height:92px;border-radius:5px"><img src="assets/shots/f50.jpg" width="1280" height="720" alt="" style="left:-24px;top:-497px"><div id="l1"></div></div></div></div>
 </div>
 <script>
 tl.to($("push"),{scale:1.035,duration:3.3,ease:"sine.inOut"},T(30.55));
 print("a",T(29.62),.22,"r","power3.out");print("b",T(30.3),.32,"d","power3.out");print("b2",T(30.95),.24);
-const a=trace("ov",[[1240,786],[1840,786]],{w:6});a.draw(T(31.66),.34);print("c",T(31.8),.34);
+const Z=2.2;put($("cam"),{x:1868-488*Z,y:996-589*Z,scale:Z});
+tl.fromTo($("card"),{y:420},{y:0,duration:.46,ease:"back.out(1.1)"},T(31.0));tl.to($("card"),{y:-10,duration:2.4,ease:"sine.inOut"},T(31.5));
+const L=light("l1",{x:7,y:53,w:88,h:27},{z:Z});L.on(T(31.86),.4);
 </script>

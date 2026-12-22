@@ -210,9 +210,19 @@
 "kind": "land"
 },
 {
-"t": 31.8,
-"what": "5 critical parts",
-"kind": "print"
+"t": 31.0,
+"what": "the real panel slides up",
+"kind": "whoosh"
+},
+{
+"t": 31.22,
+"what": "the real panel",
+"kind": "land"
+},
+{
+"t": 31.86,
+"what": "critical 5 framed",
+"kind": "tick"
 },
 {
 "t": 33.9,
@@ -520,9 +530,14 @@
 "kind": "hit"
 },
 {
-"t": 73.0,
+"t": 73.5,
 "what": "pull back to the Rovo answer",
 "kind": "whoosh"
+},
+{
+"t": 73.98,
+"what": "Rovo agent",
+"kind": "print"
 },
 {
 "t": 74.95,
@@ -553,6 +568,11 @@
 "t": 79.64,
 "what": "the question framed",
 "kind": "tick"
+},
+{
+"t": 81.42,
+"what": "Says what it will create",
+"kind": "print"
 },
 {
 "t": 81.5,

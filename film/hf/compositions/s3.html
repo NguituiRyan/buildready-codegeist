@@ -25,10 +25,10 @@
 .push{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
 .push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 .shade{position:absolute;left:0;top:0;width:1920px;height:1080px}
-#s3-a{position:absolute;left:1236px;top:150px;font-size:168px}
-#s3-b{position:absolute;left:1224px;top:330px;font-size:420px;line-height:.86;letter-spacing:-.03em}
-#s3-b2{position:absolute;left:1672px;top:590px;font-size:92px}
-#s3-c{position:absolute;left:1236px;top:826px;font-size:92px}
+#s3-a{position:absolute;left:1236px;top:96px;font-size:168px}
+#s3-b{position:absolute;left:1224px;top:268px;font-size:420px;line-height:.86;letter-spacing:-.03em}
+#s3-b2{position:absolute;left:1672px;top:528px;font-size:92px}
+#s3-card{position:absolute;left:0;top:0;width:1920px;height:1080px}
 </style>
 <div id="root" data-composition-id="s3" data-start="0" data-duration="4.6" data-width="1920" data-height="1080">
 <!-- S3: a real meter gives the verdict; the words stand beside it. -->
@@ -37,7 +37,7 @@
 <div class="push" id="s3-push"><video id="s3-vid" class="clip" muted playsinline data-start="0" data-duration="4.6" data-track-index="0" src="assets/3d/gauge.mp4"></video></div><img class="vg" src="assets/vignette.png" alt="">
 <div class="shade" style="background:linear-gradient(270deg,rgba(4,16,12,.66),rgba(4,16,12,.4) 30%,rgba(4,16,12,0) 48%)"></div>
 <svg class="ov" id="s3-ov" viewBox="0 0 1920 1080"></svg>
-<div class="d" id="s3-a">Blocked</div><div class="d" id="s3-b">53</div><div class="d" id="s3-b2">/100</div><div class="d" id="s3-c"><span class="gold">5</span> critical parts</div>
+<div class="d" id="s3-a">Blocked</div><div class="d" id="s3-b">53</div><div class="d" id="s3-b2">/100</div><div id="s3-card"><div class="cam" id="s3-cam" data-layout-allow-overflow><div class="sheet" style="left:24px;top:497px;width:464px;height:92px;border-radius:5px"><img src="assets/shots/f50.jpg" width="1280" height="720" alt="" style="left:-24px;top:-497px"><div id="s3-l1"></div></div></div></div>
 </div>
 </div>
 <script>
@@ -67,6 +67,8 @@ const light=(id,r,{z=3,a=.58}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssTe
     on:(t,d=.42)=>{me.dim(t+.06);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.03);return me},
     now:()=>{tl.set(D,{opacity:1},0);tl.set([K,G],{strokeDashoffset:0},0);tl.set(o,{k:1},0);return me},
     off:(t,d=.24)=>{me.clear(t,d);tl.to([K,G],{strokeDashoffset:-1020,duration:d,ease:"power2.in"},t);tl.to(o,{k:0,duration:.14},t+d-.1);return me},
+    // leaves one row and draws new round the next; the veil stays
+    hop:(t,q,d=.3)=>{tl.to([K,G],{strokeDashoffset:-1020,duration:.14,ease:"power2.in"},t);tl.to(o,{k:0,duration:.1},t+.04);tl.set(o,q,t+.15);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t+.24);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.27);return me},
     to:(t,q,d=.36)=>(tl.to(o,{...q,duration:d,ease:"power3.inOut"},t),me)};return me};
 // holds are never frozen: a slow push on the whole rig, taken back inside the next camera move
 const hold=(t0,t1,k=1.025)=>tl.to($("rig"),{scale:k,duration:t1-t0,ease:"sine.inOut"},t0);
@@ -95,12 +97,14 @@ const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{o
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
 // a slow push on the clip and its callouts together, so the via rings stay on the part
-const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
+const drift=(t0,t1,s=1,k=1.025,e="sine.inOut")=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:e},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:e,immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 tl.to($("push"),{scale:1.035,duration:3.3,ease:"sine.inOut"},T(30.55));
 print("a",T(29.62),.22,"r","power3.out");print("b",T(30.3),.32,"d","power3.out");print("b2",T(30.95),.24);
-const a=trace("ov",[[1240,786],[1840,786]],{w:6});a.draw(T(31.66),.34);print("c",T(31.8),.34);
+const Z=2.2;put($("cam"),{x:1868-488*Z,y:996-589*Z,scale:Z});
+tl.fromTo($("card"),{y:420},{y:0,duration:.46,ease:"back.out(1.1)"},T(31.0));tl.to($("card"),{y:-10,duration:2.4,ease:"sine.inOut"},T(31.5));
+const L=light("l1",{x:7,y:53,w:88,h:27},{z:Z});L.on(T(31.86),.4);
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["s3"] = tl;
 })();

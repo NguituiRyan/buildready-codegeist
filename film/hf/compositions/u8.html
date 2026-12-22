@@ -31,6 +31,8 @@
 #u8-a1{position:absolute;left:62px;top:112px;font-size:148px}
 #u8-a2{position:absolute;left:62px;top:842px;font-size:148px}
 #u8-w1{position:absolute;left:72px;top:340px;font-size:190px}
+#u8-w0{position:absolute;left:72px;top:340px;font-size:142px;line-height:1.02}
+#u8-tag{position:absolute;left:66px;top:34px;font-size:62px}
 #u8-slide{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;box-shadow:0 0 90px rgba(4,16,12,.8)}
 </style>
 <div id="root" data-composition-id="u8" data-start="0" data-duration="12.9" data-width="1920" data-height="1080">
@@ -40,12 +42,13 @@
 <div class="ground"><div class="vg" id="u8-gnd"><div class="vg" style="transform:scaleX(-1)"><img class="pl" id="u8-plate" src="assets/plates/board.jpg" alt=""></div></div><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="rig" id="u8-rig"><svg width="0" height="0" style="position:absolute"><filter id="u8-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u8-lens">
 <div class="cam" id="u8-camL" data-layout-allow-overflow><div class="sheet" style="left:24px;top:345px;width:458px;height:245px"><img src="assets/shots/f50.jpg" width="1280" height="720" alt="" style="left:-24px;top:-345px"><div id="u8-lL"></div></div></div>
-<div class="cam" id="u8-camR" data-layout-allow-overflow><div class="abs" id="u8-sh" style="left:862px;top:56px;width:394px;height:449px;border-radius:8px;box-shadow:0 26px 80px rgba(4,16,12,.55)"></div>
+<div class="cam" id="u8-camR" data-layout-allow-overflow><div class="abs" id="u8-sh" style="left:848px;top:56px;width:416px;height:449px;border-radius:8px;box-shadow:0 26px 80px rgba(4,16,12,.55)"></div>
 <div class="u8-board" id="u8-bR"><img src="assets/shots/f50.jpg" width="1280" height="720" alt=""><div class="abs" style="left:0;top:0;width:1280px;height:720px;overflow:hidden"><div id="u8-lR"></div></div></div></div>
 <div class="cam" id="u8-camQ" data-layout-allow-overflow><div class="sheet" style="left:858px;top:118px;width:398px;height:322px"><img src="assets/shots/f52.jpg" width="1280" height="720" alt="" style="left:-858px;top:-118px"><div id="u8-lQ"></div></div></div>
 </div>
 <svg id="u8-tr"></svg></div>
 <div class="d" id="u8-a1">Same engine</div><div class="d gold" id="u8-a2">Same answer</div>
+<div class="d gold" id="u8-tag">Rovo agent</div><div class="d" id="u8-w0">Says what<br>it will<br><span class="gold">create</span></div>
 <div class="d" id="u8-w1">Waits<br>for a <span class="gold">yes</span></div>
 </div></div>
 </div>
@@ -76,6 +79,8 @@ const light=(id,r,{z=3,a=.58}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssTe
     on:(t,d=.42)=>{me.dim(t+.06);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.03);return me},
     now:()=>{tl.set(D,{opacity:1},0);tl.set([K,G],{strokeDashoffset:0},0);tl.set(o,{k:1},0);return me},
     off:(t,d=.24)=>{me.clear(t,d);tl.to([K,G],{strokeDashoffset:-1020,duration:d,ease:"power2.in"},t);tl.to(o,{k:0,duration:.14},t+d-.1);return me},
+    // leaves one row and draws new round the next; the veil stays
+    hop:(t,q,d=.3)=>{tl.to([K,G],{strokeDashoffset:-1020,duration:.14,ease:"power2.in"},t);tl.to(o,{k:0,duration:.1},t+.04);tl.set(o,q,t+.15);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t+.24);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.27);return me},
     to:(t,q,d=.36)=>(tl.to(o,{...q,duration:d,ease:"power3.inOut"},t),me)};return me};
 // holds are never frozen: a slow push on the whole rig, taken back inside the next camera move
 const hold=(t0,t1,k=1.025)=>tl.to($("rig"),{scale:k,duration:t1-t0,ease:"sine.inOut"},t0);
@@ -104,24 +109,24 @@ const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{o
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
 // a slow push on the clip and its callouts together, so the via rings stay on the part
-const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
+const drift=(t0,t1,s=1,k=1.025,e="sine.inOut")=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:e},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:e,immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const R=$("camR"),LL=$("camL"),Q=$("camQ"),zR=2.2,zL=1.9,VR={x:1010-862*zR,y:46-56*zR,scale:zR},VL={x:44-24*zL,y:318-345*zL,scale:zL},zQ=2.7,VQ={x:806-858*zQ,y:105-118*zQ,scale:zQ};
-put(R,V(963,197,6.25,960,500));put(LL,{...VL,x:VL.x-1000});put(Q,{...VQ,y:VQ.y+1100});
-const lR=light("lR",{x:869,y:184.5,w:187,h:24.3},{z:6.25}).now(),lL=light("lL",{x:8,y:154,w:416,h:30},{z:zL}),lQ=light("lQ",{x:74,y:8,w:318,h:78},{z:zQ});lR.clear(T(72.95));lR.to(T(72.92),{z:zR},.72);
-tl.fromTo($("bR"),{clipPath:"inset(0px 0px 0px 0px round 0px)"},{clipPath:"inset(56px 24px 215px 862px round 8px)",duration:.62,ease:"power3.inOut"},T(72.92));tl.fromTo($("sh"),{opacity:0},{opacity:1,duration:.2},T(73.4));
-cam(R,T(72.92),VR,.72);
+const R=$("camR"),LL=$("camL"),Q=$("camQ"),zR=2.1,zL=1.9,VR={x:1006-848*zR,y:46-56*zR,scale:zR},VL={x:44-24*zL,y:318-345*zL,scale:zL},zQ=2.7,VQ={x:806-858*zQ,y:105-118*zQ,scale:zQ};
+put(R,V(1059,122.7,4.4));put(LL,{...VL,x:VL.x-1000});put(Q,{...VQ,y:VQ.y+1100});
+const lR=light("lR",{x:869,y:184.5,w:187,h:24.3},{z:4.4}).now(),lL=light("lL",{x:8,y:154,w:416,h:30},{z:zL}),lQ=light("lQ",{x:74,y:8,w:318,h:78},{z:zQ});lR.clear(T(73.3));lR.to(T(73.5),{z:zR},.72);
+tl.fromTo($("bR"),{clipPath:"inset(0px 0px 0px 0px round 0px)"},{clipPath:"inset(56px 16px 215px 848px round 8px)",duration:.62,ease:"power3.inOut"},T(73.5));tl.fromTo($("sh"),{opacity:0},{opacity:1,duration:.2},T(73.98));print("tag",T(73.95),.34);
+tl.fromTo($("lens"),{scale:1,transformOrigin:"50% 50%"},{scale:1.02,duration:1,ease:"sine.inOut"},T(72.5));tl.to($("lens"),{scale:1,duration:.72,ease:"power3.inOut"},T(73.5));cam(R,T(73.5),VR,.72);
 tl.to(LL,{x:VL.x,duration:.56,ease:"back.out(1.12)"},T(74.95));
 const xa=X=>VL.x+X*zL,ya=Y=>VL.y+Y*zL,xb=X=>VR.x+X*zR,yb=Y=>VR.y+Y*zR,y1=ya(514),y2=yb(197),x1=xa(448),x2=xb(869);
 const t1=trace("tr",[[x1,y1],[930,y1],[962,y1-32],[962,y2+32],[994,y2],[x2,y2]],{w:6});t1.draw(T(75.62),.5,0,1,"power2.inOut");
-lL.on(T(75.4),.36);lR.dim(T(76.0));lL.clear(T(77.3));lR.clear(T(77.3));hold(T(73.8),T(78.8),1.02);
+lL.on(T(75.4),.36);lR.dim(T(76.0));lL.clear(T(77.3));lR.clear(T(77.3));hold(T(74.3),T(78.8),1.02);
 print("a1",T(75.6),.36);print("a2",T(77.0),.36);
 // scrolls down the chat to the confirm message
 const t=T(78.86);lL.off(t,.2);lR.off(t,.2);rest(t,.5);wipe("a1",t,.2);wipe("a2",t,.2);t1.erase(t,.26);
 tl.to(LL,{x:VL.x-1000,duration:.4,ease:"power3.in"},t);tl.to(R,{y:"-=1200",duration:.55,ease:"power3.inOut"},t+.08);tl.to(Q,{y:VQ.y,duration:.55,ease:"power3.inOut"},t+.08);smear("lens",t+.08,.55,0,26);
 lQ.on(T(79.6),.36).clear(T(80.7));lQ.to(T(81.3),{x:14,y:126,w:368,h:98},.36);lQ.dim(T(81.4)).clear(T(82.8));lQ.to(T(83.3),{x:13,y:234,w:122,h:26},.36);lQ.dim(T(83.4)).clear(T(84.5));hold(T(79.7),T(84.9),1.03);
-print("w1",T(83.36),.4);
+print("w0",T(81.42),.42);wipe("w0",T(83.12),.2);print("w1",T(83.36),.4);
 tl.to($("slide"),{x:-2100,duration:.42,ease:"power3.in"},T(84.96));
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["u8"] = tl;

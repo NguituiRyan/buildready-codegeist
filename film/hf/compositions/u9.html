@@ -33,7 +33,7 @@
 <div class="stage" id="u9-stage" style="overflow:visible"><div id="u9-slide" style="position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;box-shadow:0 0 90px rgba(4,16,12,.8)">
 <div class="ground"><div class="vg" id="u9-gnd"><div class="vg"><img class="pl" id="u9-plate" src="assets/plates/board.jpg" alt=""></div></div><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="rig" id="u9-rig"><svg width="0" height="0" style="position:absolute"><filter id="u9-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u9-lens"><div class="cam" id="u9-cam" data-layout-allow-overflow><div class="sheet" style="left:0;top:0;width:1280px;height:720px"><img src="assets/shots/f40.jpg" width="1280" height="720" alt=""><div id="u9-l1"></div></div></div>
-<div class="cut" id="u9-cell"><img src="assets/shots/f40.jpg" width="1280" height="720" alt="" style="left:-745px;top:-294px"></div></div></div>
+<div class="cut" id="u9-cell"><img src="assets/shots/f40.jpg" width="1280" height="720" alt="" style="left:-745px;top:-294px"></div></div><svg class="ov" id="u9-ov" viewBox="0 0 1920 1080"></svg></div>
 </div></div>
 </div>
 <script>
@@ -63,6 +63,8 @@ const light=(id,r,{z=3,a=.58}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssTe
     on:(t,d=.42)=>{me.dim(t+.06);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.03);return me},
     now:()=>{tl.set(D,{opacity:1},0);tl.set([K,G],{strokeDashoffset:0},0);tl.set(o,{k:1},0);return me},
     off:(t,d=.24)=>{me.clear(t,d);tl.to([K,G],{strokeDashoffset:-1020,duration:d,ease:"power2.in"},t);tl.to(o,{k:0,duration:.14},t+d-.1);return me},
+    // leaves one row and draws new round the next; the veil stays
+    hop:(t,q,d=.3)=>{tl.to([K,G],{strokeDashoffset:-1020,duration:.14,ease:"power2.in"},t);tl.to(o,{k:0,duration:.1},t+.04);tl.set(o,q,t+.15);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t+.24);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.27);return me},
     to:(t,q,d=.36)=>(tl.to(o,{...q,duration:d,ease:"power3.inOut"},t),me)};return me};
 // holds are never frozen: a slow push on the whole rig, taken back inside the next camera move
 const hold=(t0,t1,k=1.025)=>tl.to($("rig"),{scale:k,duration:t1-t0,ease:"sine.inOut"},t0);
@@ -91,13 +93,13 @@ const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{o
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
 // a slow push on the clip and its callouts together, so the via rings stay on the part
-const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
+const drift=(t0,t1,s=1,k=1.025,e="sine.inOut")=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:e},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:e,immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 const C=$("cam"),Z=2.3,A=V(436,400,Z);put(C,A);tl.fromTo($("slide"),{y:-1140},{y:0,duration:.56,ease:"back.out(1.06)"},0);
 const L=light("l1",{x:32,y:320,w:806,h:26},{z:Z});L.on(T(88.7),.4).clear(T(89.5));L.to(T(89.62),{y:348},.3);L.dim(T(89.7)).clear(T(90.6));hold(T(88.8),T(91.0),1.025);
-const H=$("cell"),x0=A.x+745*Z,y0=A.y+294*Z,k=10.4,x1=960-49*k,y1=560-25.5*k;tl.set(H,{opacity:0},0);gsap.set(H,{x:x0,y:y0,scale:Z});
-L.off(T(90.94),.2);tl.set(H,{opacity:1},T(91.04));rest(T(91.0),.4);tl.to(H,{x:x1,y:y1,scale:k,duration:.6,ease:"back.out(1.1)"},T(91.06));tl.set(L.o,{w:0,h:0},T(91.06));L.dim(T(91.1)).clear(T(92.3));tl.to(H,{x:x1-49*k*.03,y:y1-25*k*.03,scale:k*1.03,duration:1.3,ease:"sine.inOut"},T(91.7));
+const H=$("cell"),x0=A.x+745*Z,y0=A.y+294*Z,k=7.2,x1=1846-98*k,y1=1016-51*k;tl.set(H,{opacity:0},0);gsap.set(H,{x:x0,y:y0,scale:Z});
+L.to(T(90.86),{x:741,y:292,w:97,h:52},.3);const tr=trace("ov",[[A.x+790*Z,A.y+344*Z],[A.x+790*Z,y1-20]],{w:6});tr.draw(T(91.2),.3);tl.set(H,{opacity:1},T(91.04));rest(T(91.0),.4);tl.to(H,{x:x1,y:y1,scale:k,duration:.6,ease:"back.out(1.06)"},T(91.06));tl.to(H,{x:x1-49*k*.03,y:y1-25*k*.03,scale:k*1.03,duration:1.3,ease:"sine.inOut"},T(91.7));
 tl.to($("slide"),{y:-1200,duration:.42,ease:"power3.in"},T(93.0));
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["u9"] = tl;

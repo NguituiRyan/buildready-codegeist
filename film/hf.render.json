@@ -1,28 +1,11 @@
 {
- "project": "film/hf",
- "duration": 114.4,
- "cuts": [
-  0,
-  22.4,
-  49.0,
-  68.2,
-  93.1,
-  114.4
- ],
- "only": [
-  2
- ],
- "reuse": 51089976921,
- "fps": 30,
- "crf": 16,
- "audio": "film/audio/mix.flac",
- "name": "buildready",
- "note": "full 1, sane sizes, try 2",
- "assets": [
-  {
-   "run": 51089976921,
-   "artifact": "prepped",
-   "to": "film"
-  }
- ]
+  "project": "film/hf",
+  "duration": 114.4,
+  "cuts": [0, 22.4, 49.0, 68.2, 93.1, 114.4],
+  "fps": 30,
+  "crf": 22,
+  "audio": "film/audio/mix.flac",
+  "name": "buildready",
+  "note": "full 2, critic round 1 fixes",
+  "assets": [{"run": 51089976921, "artifact": "prepped", "to": "film"}]
 }

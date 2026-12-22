@@ -195,9 +195,9 @@ if os.path.exists("cues.json"):
 # accents: (name, time of the impact, clip, seconds the clip starts before it, loudest 400 ms in dBFS)
 acc = [("push", t, push(), 1.0, -15.5) for t in E["push"]]
 acc += [("relay", e, relay(), 0, -23) for s, e in E["needle"]]
-acc += [("layer", t, stack(k), .12, -30.5 + 1.6 * k) for k, t in enumerate(E["layer"])]
+acc += [("layer", t, stack(k), .12, -32 + 1.6 * k) for k, t in enumerate(E["layer"])]
 acc += [("lid", t, lid(), 0, -22) for t in E["lid"]]
-acc += [("part", t, part(), 0, -22) for t in E["part"]]
+acc += [("part", t, part(), 0, -27) for t in E["part"]]
 acc += [("led", t, power_on(), 0, -25) for t in E["led"]]
 HIT = hit()
 

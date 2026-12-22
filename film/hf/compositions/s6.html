@@ -25,6 +25,7 @@
 .push{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
 .push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 .shade{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#s6-ls{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .s6-l{position:absolute;left:1180px}
 .s6-l .d{font-size:78px}.s6-l .t{font-size:36px;margin-top:6px;color:#F2EFE4}
 #s6-z{position:absolute;left:1172px;top:340px;font-size:176px;line-height:.98}
@@ -67,6 +68,8 @@ const light=(id,r,{z=3,a=.58}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssTe
     on:(t,d=.42)=>{me.dim(t+.06);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.03);return me},
     now:()=>{tl.set(D,{opacity:1},0);tl.set([K,G],{strokeDashoffset:0},0);tl.set(o,{k:1},0);return me},
     off:(t,d=.24)=>{me.clear(t,d);tl.to([K,G],{strokeDashoffset:-1020,duration:d,ease:"power2.in"},t);tl.to(o,{k:0,duration:.14},t+d-.1);return me},
+    // leaves one row and draws new round the next; the veil stays
+    hop:(t,q,d=.3)=>{tl.to([K,G],{strokeDashoffset:-1020,duration:.14,ease:"power2.in"},t);tl.to(o,{k:0,duration:.1},t+.04);tl.set(o,q,t+.15);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t+.24);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.27);return me},
     to:(t,q,d=.36)=>(tl.to(o,{...q,duration:d,ease:"power3.inOut"},t),me)};return me};
 // holds are never frozen: a slow push on the whole rig, taken back inside the next camera move
 const hold=(t0,t1,k=1.025)=>tl.to($("rig"),{scale:k,duration:t1-t0,ease:"sine.inOut"},t0);
@@ -95,7 +98,7 @@ const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{o
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
 // a slow push on the clip and its callouts together, so the via rings stay on the part
-const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
+const drift=(t0,t1,s=1,k=1.025,e="sine.inOut")=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:e},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:e,immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 const TK={"19": {"layer 1": [928.6, 819.1, 51.228], "layer 2": [928.7, 821.5, 51.238], "layer 3": [928.7, 823.9, 51.249], "layer 4": [928.7, 826.1, 51.259], "layer 5": [928.7, 827.9, 51.266], "lid": [994.3, -458.8, 46.494]}, "31": {"layer 1": [928.4, 714.9, 50.777], "layer 2": [928.4, 717.3, 50.787], "layer 3": [928.4, 719.8, 50.798], "layer 4": [928.4, 722.1, 50.807], "layer 5": [928.4, 723.8, 50.815], "lid": [994.3, -458.8, 46.494]}, "86": {"layer 1": [928.0, 576.6, 50.19], "layer 2": [928.4, 717.3, 50.787], "layer 3": [928.4, 719.8, 50.798], "layer 4": [928.4, 722.1, 50.807], "layer 5": [928.4, 723.8, 50.815], "lid": [994.3, -458.8, 46.494]}, "161": {"layer 1": [927.6, 435.1, 49.604], "layer 2": [928.0, 579.1, 50.201], "layer 3": [928.4, 719.8, 50.798], "layer 4": [928.4, 722.1, 50.807], "layer 5": [928.4, 723.8, 50.815], "lid": [994.3, -458.8, 46.494]}, "211": {"layer 1": [927.2, 290.2, 49.018], "layer 2": [927.6, 437.6, 49.614], "layer 3": [928.0, 581.6, 50.211], "layer 4": [928.4, 722.1, 50.807], "layer 5": [928.4, 723.8, 50.815], "lid": [994.3, -458.8, 46.494]}, "276": {"layer 1": [926.8, 141.7, 48.431], "layer 2": [927.2, 292.8, 49.028], "layer 3": [927.6, 440.2, 49.625], "layer 4": [928.0, 584.0, 50.221], "layer 5": [928.4, 723.8, 50.815], "lid": [994.3, -458.8, 46.494]}, "354": {"layer 1": [928.6, 819.1, 51.228], "layer 2": [928.7, 821.5, 51.238], "layer 3": [928.7, 823.9, 51.249], "layer 4": [928.7, 826.1, 51.259], "layer 5": [928.7, 827.9, 51.266], "lid": [991.3, 691.6, 51.004]}},D=[[95.03,31,"UI Kit panels",""],[96.32,86,"Jira REST API","as the signed-in user"],[99.17,161,"Forge storage","storage:app"],[100.31,211,"Rovo agent","4 actions"],[102.44,276,"Tested engine","13 rules, 68 tests"]];
@@ -109,7 +112,7 @@ D.forEach(([t,f,a,b],i)=>{const e=document.createElement("div");e.className="s6-
   tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},T(t)-.02);tr.draw(T(t)+.02,.32);print("l"+i,T(t)+.2,.28);
   for(let k=i+1;k<5;k++){const q=at(k);tl.to(o,{x:q[0],y:q[1],duration:[.43,.4,.4,.4,.4][k],ease:"power2.inOut"},T(D[k][0])-.4)}
   const u=T(103.9)+i*.03;wipe("l"+i,u,.18,"r");tr.erase(u,.2);tl.to(o,{k:0,duration:.16},u+.06)});
-drift(T(96.8),T(103.8),1,1.02);
+tl.fromTo([$("push"),$("ov"),$("ls")],{scale:1},{scale:1.06,duration:T(103.8)-T(94.2),ease:"none"},T(94.2));
 print("z",T(104.24),.42,"d","power2.inOut");
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["s6"] = tl;

@@ -5,12 +5,12 @@
 <div class="stage" id="stage" style="overflow:visible"><div id="slide" style="position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;box-shadow:0 0 90px rgba(4,16,12,.8)">
 <ground/>
 <div class="rig" id="rig"><lens id="lens"><div class="cam" id="cam" data-layout-allow-overflow><div class="sheet" style="left:0;top:0;width:1280px;height:720px"><img src="assets/shots/f40.jpg" width="1280" height="720" alt=""><div id="l1"></div></div></div>
-<div class="cut" id="cell"><img src="assets/shots/f40.jpg" width="1280" height="720" alt="" style="left:-745px;top:-294px"></div></lens></div>
+<div class="cut" id="cell"><img src="assets/shots/f40.jpg" width="1280" height="720" alt="" style="left:-745px;top:-294px"></div></lens><svg class="ov" id="ov" viewBox="0 0 1920 1080"></svg></div>
 </div></div>
 <script>
 const C=$("cam"),Z=2.3,A=V(436,400,Z);put(C,A);tl.fromTo($("slide"),{y:-1140},{y:0,duration:.56,ease:"back.out(1.06)"},0);
 const L=light("l1",{x:32,y:320,w:806,h:26},{z:Z});L.on(T(88.7),.4).clear(T(89.5));L.to(T(89.62),{y:348},.3);L.dim(T(89.7)).clear(T(90.6));hold(T(88.8),T(91.0),1.025);
-const H=$("cell"),x0=A.x+745*Z,y0=A.y+294*Z,k=10.4,x1=960-49*k,y1=560-25.5*k;tl.set(H,{opacity:0},0);gsap.set(H,{x:x0,y:y0,scale:Z});
-L.off(T(90.94),.2);tl.set(H,{opacity:1},T(91.04));rest(T(91.0),.4);tl.to(H,{x:x1,y:y1,scale:k,duration:.6,ease:"back.out(1.1)"},T(91.06));tl.set(L.o,{w:0,h:0},T(91.06));L.dim(T(91.1)).clear(T(92.3));tl.to(H,{x:x1-49*k*.03,y:y1-25*k*.03,scale:k*1.03,duration:1.3,ease:"sine.inOut"},T(91.7));
+const H=$("cell"),x0=A.x+745*Z,y0=A.y+294*Z,k=7.2,x1=1846-98*k,y1=1016-51*k;tl.set(H,{opacity:0},0);gsap.set(H,{x:x0,y:y0,scale:Z});
+L.to(T(90.86),{x:741,y:292,w:97,h:52},.3);const tr=trace("ov",[[A.x+790*Z,A.y+344*Z],[A.x+790*Z,y1-20]],{w:6});tr.draw(T(91.2),.3);tl.set(H,{opacity:1},T(91.04));rest(T(91.0),.4);tl.to(H,{x:x1,y:y1,scale:k,duration:.6,ease:"back.out(1.06)"},T(91.06));tl.to(H,{x:x1-49*k*.03,y:y1-25*k*.03,scale:k*1.03,duration:1.3,ease:"sine.inOut"},T(91.7));
 tl.to($("slide"),{y:-1200,duration:.42,ease:"power3.in"},T(93.0));
 </script>

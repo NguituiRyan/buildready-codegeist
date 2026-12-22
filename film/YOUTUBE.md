@@ -1,6 +1,6 @@
 # YouTube text
 
-**Title:** BuildReady: know your hardware build is ready before build day (Jira + Rovo, Atlassian Codegeist 2026)
+**Title:** BuildReady: know your hardware build is ready before build day | Jira + Rovo, Codegeist 2026
 
 **Description:**
 

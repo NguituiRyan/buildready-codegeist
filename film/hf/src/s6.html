@@ -1,5 +1,6 @@
 <!-- S6: the board comes apart into the five things BuildReady is made of; then the lid closes. -->
 <style>
+#s6-ls{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .s6-l{position:absolute;left:1180px}
 .s6-l .d{font-size:78px}.s6-l .t{font-size:36px;margin-top:6px;color:#F2EFE4}
 #s6-z{position:absolute;left:1172px;top:340px;font-size:176px;line-height:.98}
@@ -23,6 +24,6 @@ D.forEach(([t,f,a,b],i)=>{const e=document.createElement("div");e.className="s6-
   tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},T(t)-.02);tr.draw(T(t)+.02,.32);print("l"+i,T(t)+.2,.28);
   for(let k=i+1;k<5;k++){const q=at(k);tl.to(o,{x:q[0],y:q[1],duration:[.43,.4,.4,.4,.4][k],ease:"power2.inOut"},T(D[k][0])-.4)}
   const u=T(103.9)+i*.03;wipe("l"+i,u,.18,"r");tr.erase(u,.2);tl.to(o,{k:0,duration:.16},u+.06)});
-drift(T(96.8),T(103.8),1,1.02);
+tl.fromTo([$("push"),$("ov"),$("ls")],{scale:1},{scale:1.06,duration:T(103.8)-T(94.2),ease:"none"},T(94.2));
 print("z",T(104.24),.42,"d","power2.inOut");
 </script>
