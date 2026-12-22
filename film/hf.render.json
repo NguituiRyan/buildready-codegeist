@@ -1,1 +1,55 @@
-{"project":"film/test_hf","duration":12,"parts":3,"fps":30,"name":"test","audio":"film/test_hf/tone.wav","assets":[{"run":51018586039,"artifact":"clip-smoke","to":"film/test_hf/assets/3d"}],"note":"audio and assets test"}
+{
+ "project": "film/hf",
+ "duration": 114.4,
+ "cuts": [
+  0,
+  22.4,
+  49.0,
+  68.2,
+  93.1,
+  114.4
+ ],
+ "fps": 30,
+ "crf": 16,
+ "audio": "film/audio/mix.flac",
+ "name": "buildready",
+ "note": "full 1",
+ "prep": "python3 film/hf/final_clips.py gauge stack reveal",
+ "assets": [
+  {
+   "run": 51074447689,
+   "artifact": "clip-revA",
+   "to": "dl/world"
+  },
+  {
+   "run": 51074447689,
+   "artifact": "clip-revB",
+   "to": "dl/world"
+  },
+  {
+   "run": 51074447689,
+   "artifact": "clip-gau",
+   "to": "dl/world"
+  },
+  {
+   "run": 51074447689,
+   "artifact": "clip-stk",
+   "to": "dl/world"
+  },
+  {
+   "run": 51074447689,
+   "artifact": "clip-holdgau",
+   "to": "dl/world"
+  },
+  {
+   "run": 51074447689,
+   "artifact": "clip-holdstk",
+   "to": "dl/world"
+  },
+  {
+   "run": 51074447689,
+   "artifact": "clip-holdrev",
+   "to": "dl/world"
+  }
+ ]
+}
