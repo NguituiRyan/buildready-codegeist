@@ -17,7 +17,7 @@
  "crf": 16,
  "audio": "film/audio/mix.flac",
  "name": "buildready",
- "note": "full 1, sane sizes",
+ "note": "full 1, sane sizes, try 2",
  "assets": [
   {
    "run": 51089976921,
