@@ -1,0 +1,136 @@
+1
+00:00:00,700 --> 00:00:04,651
+One long-lead part, found late,
+can stall a whole hardware build.
+
+2
+00:00:05,100 --> 00:00:09,685
+BuildReady checks the bill of materials
+inside Jira, where the build is planned.
+
+3
+00:00:09,900 --> 00:00:13,700
+This issue plans a pilot build of
+twenty-five flood sensor nodes.
+
+4
+00:00:14,090 --> 00:00:19,400
+The due date is the build date, and the
+BOM is the CSV the team already exported.
+
+5
+00:00:19,860 --> 00:00:22,312
+Its sourcing figures are illustrative.
+
+6
+00:00:22,500 --> 00:00:25,800
+Open BuildReady,
+enter twenty-five units, and check.
+
+7
+00:00:26,300 --> 00:00:29,354
+Thirteen explainable
+rules run on every part.
+
+8
+00:00:29,600 --> 00:00:33,483
+Blocked. Fifty-three out of a hundred,
+with five critical parts.
+
+9
+00:00:34,000 --> 00:00:36,378
+Every risk has a reason and a date.
+
+10
+00:00:36,500 --> 00:00:39,120
+The SHT21 is obsolete.
+
+11
+00:00:39,200 --> 00:00:43,400
+The BME280 has a twenty-six
+week lead time and no stock.
+
+12
+00:00:43,790 --> 00:00:46,120
+Its order-by date passed in August.
+
+13
+00:00:46,200 --> 00:00:48,813
+And the antenna has no supplier at all.
+
+14
+00:00:49,200 --> 00:00:52,850
+Next steps turn that into a plan:
+replace the obsolete part,
+
+15
+00:00:53,060 --> 00:00:57,205
+move the build date or find stock,
+and qualify second sources.
+
+16
+00:00:57,300 --> 00:01:00,850
+One click tracks the nine
+risky parts as Jira sub-tasks,
+
+17
+00:01:01,150 --> 00:01:05,420
+each with its sourcing facts,
+an order-by date and a definition of done.
+
+18
+00:01:05,500 --> 00:01:08,197
+Run it again, and nothing is duplicated.
+
+19
+00:01:08,400 --> 00:01:12,563
+Post the check as a comment,
+and the whole team sees the same answer.
+
+20
+00:01:12,700 --> 00:01:15,010
+BuildReady is also a Rovo agent.
+
+21
+00:01:15,330 --> 00:01:19,011
+It calls the same engine,
+so its answer matches the panel.
+
+22
+00:01:19,100 --> 00:01:21,030
+Before it changes anything in Jira,
+
+23
+00:01:21,310 --> 00:01:25,000
+it says exactly what it will
+create, and waits for a yes.
+
+24
+00:01:25,300 --> 00:01:29,530
+The project page shows every build
+at once: the sensor node blocked,
+
+25
+00:01:29,630 --> 00:01:33,179
+the LoRa gateway ready,
+and the earliest order-by date.
+
+26
+00:01:33,400 --> 00:01:38,970
+It's built on Forge: UI Kit panels,
+Jira's REST API as the signed-in user,
+
+27
+00:01:39,140 --> 00:01:44,120
+Forge storage, a Rovo agent with
+four actions, and one tested engine.
+
+28
+00:01:44,200 --> 00:01:46,158
+No data leaves Atlassian.
+
+29
+00:01:46,900 --> 00:01:50,789
+BuildReady. Know your hardware
+build is ready, before build day.
+
