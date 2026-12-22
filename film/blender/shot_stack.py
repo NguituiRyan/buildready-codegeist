@@ -6,7 +6,7 @@ from kit import *
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import world as W
 W.build_world(key=1.05)
-for n in ("reel", "tweezers", "wire_coil", "iron_stand"):
+for n in ("reel", "tweezers", "wire_coil", "iron_stand", "spool_0", "spool_1", "spool_2"):
     for o in [bpy.data.objects[n]] + list(bpy.data.objects[n].children_recursive): o.hide_render = True
 import board as B
 import board_layout as L
@@ -30,7 +30,7 @@ def weave(N, f=9.0):
 NODE, GATE = "film/blender/tex/node.png", "film/blender/tex/gateway.png"
 def m_copper():
     m = bpy.data.materials.new("layer copper"); N = Nodes(m); cu, _, op = rgb(N, TEX(N, NODE)); n = N.noise(scale=.9, detail=5); s = N.noise(scale=1, detail=3, stretch=(1.2, 40, 1))
-    N.set(Base_Color=N.mix(cu, srgb("#14130c"), N.mix(n.smooth(.3, .7), srgb("#c9763f"), srgb("#e59a5e"))), Metallic=cu, Roughness=n.smooth(.3, .7, .2, .36) + s * .06, Normal=N.bump(cu + s * .05, .8, .006)); return m
+    N.set(Base_Color=N.mix(cu, srgb("#14130c"), N.mix(n.smooth(.3, .7), srgb("#c9763f"), srgb("#e59a5e"))), Metallic=cu * .9, Roughness=n.smooth(.3, .7, .3, .44) + s * .06, Normal=N.bump(cu + s * .05, .8, .006)); return m
 def m_core():
     m = bpy.data.materials.new("layer core"); N = Nodes(m); w, par = weave(N); _, _, op = rgb(N, TEX(N, NODE)); n = N.noise(scale=.7, detail=4)
     c = N.mix(w, srgb("#6f6a35"), N.mix(par, srgb("#c8bd7c"), srgb("#b3a964"))); c = N.mix(n.smooth(.35, .7) * .3, c, srgb("#8c8a48")); c = N.mix(op, c, srgb("#d98d54"))
@@ -41,7 +41,7 @@ def m_signal():
 def m_ground():
     m = bpy.data.materials.new("layer ground"); N = Nodes(m); x, y, z = N.xyz(N.obj()); _, _, op = rgb(N, TEX(N, NODE)); f = 3.4
     h = (((x + y) * f).frac() - .5).abs().gt(.36).max((((x - y) * f).frac() - .5).abs().gt(.36)); rim = (x.abs() - 4.28).max(y.abs() - 2.78).gt(0); island = N.noise(scale=.42, detail=0).gt(.56); g = h.max(rim).max(island).max(op); n = N.noise(scale=1.2, detail=4)
-    N.set(Base_Color=N.mix(g, srgb("#0a1f1a"), N.mix(n.smooth(.3, .7), srgb("#d9a648"), srgb("#eec473"))), Metallic=g, Roughness=n.smooth(.3, .7, .2, .34) * g + (1 - g) * .4, Normal=N.bump(g, .8, .006)); return m
+    N.set(Base_Color=N.mix(g, srgb("#0a1f1a"), N.mix(n.smooth(.3, .7), srgb("#d9a648"), srgb("#eec473"))), Metallic=g * .9, Roughness=n.smooth(.3, .7, .3, .42) * g + (1 - g) * .4, Normal=N.bump(g, .8, .006)); return m
 rim = {1: material("rim copper", "#a8683c", .35, metal=1), 2: material("rim core", "#a59a5c", .5), 3: material("rim mask", "#0e4532", .35, coat=.3), 4: material("rim ground", "#b98a3c", .35, metal=1)}
 roots = [node]; z = 0
 for i, mk in enumerate((m_copper, m_core, m_signal, m_ground), 1):
@@ -63,6 +63,9 @@ def lid(f):                                               # out of frame until 3
     return .07 * math.sin(math.pi * min(1, (f - 350) / 4)) * (1 - (f - 350) / 8) if f < 354 else 0.0
 for i, r in enumerate(roots): bake(r, "location", lambda f, i=i: height(i, f), 1, 399, 2)
 bake(enc["lid"], "location", lid, 1, 399, 2)
+
+# --- a soft card where the copper mirrors it back to the camera, so the metal sheets glow instead of reflecting a dark room
+card = W.area("sheet_card", (32, 66, 38), (0, 0, 5), (80, 34), 15000, srgb("#ffe2bd")); card.visible_camera = False
 
 # --- static camera: stack on the left, right 40% free
 az, el, dist = math.radians(-24), math.radians(23), 50; d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))); right = Vector((math.cos(az), math.sin(az), 0))

@@ -5,5 +5,7 @@
 - gauge: static camera, render [3,36] = 34. Hold 3 for 1-3, 36 to 138. Track: needle tip, lamp.
 - stack: static camera, render [19,31] [75,86] [150,161] [200,211] [265,276] [315,354] = 101. Each range ends on a held pose; hold 19 for 1-18. Track: layer 1..5 (right edges), lid. U3 stays empty and red (it is fitted in shot_end).
 - plates: `plates.py`, still 1 (board macro); still 2 (bench) is optional.
-- Looked at so far (24 samples, 50%): reveal and gauge at an earlier camera/colour pass. NOT rendered yet: stack, plates, and the edits after 12:38 (calmer drawers, no red props, deeper lamp red, static gauge camera). Poses were checked by projection only.
-- `preview.py`: tiny local look, only with 1.6 GB free and no other Blender. No GitHub run without the director's word. Next: preview stack 276, 354, gauge 36, plate 1; fix; then finals.
+- Seen as pictures: reveal 1, 24, 40, 70, 112, 144 and gauge 14, 60, 138 (runner, earlier colours and gauge camera); stack 276 (tiny local). Checked only by projection: static gauge camera, stack closing and lid, later colour edits (calm drawers, no red props, deeper lamp red, card light on the copper). Never rendered: plates.
+- Runner time at 24 samples, 960x540: reveal 19-32 s a frame, gauge 34-48 s; stack not measured. 1440x810 is 2.25 times the pixels.
+- Proposed finals (NOT started, director decides): samples 20, scale 75, noise 0.06, jobs 5; scenes reveal_a [1,58], reveal_b [85,138], gauge [3,36], stack_0 [19,31], stack_1 [75,86], stack_2 [150,161], stack_3 [200,211], stack_4 [265,276], stack_5 [315,354]; plate stills [1]. First spend: stills reveal 58, gauge 36, stack 276 and 354, plate 1 at scale 50.
+- `preview.py`: tiny local look, only with 1.6 GB free and no other Blender. No GitHub run without the director's word.

@@ -143,7 +143,7 @@ def build_background():
 
 def build_world(key=1.0, rim=1.0, fill=1.0, tools=True, background=True):
     sc = C.scene; sc.render.engine = "CYCLES"; cy = sc.cycles; photo_look(sc); sc.unit_settings.scale_length = .01
-    cy.max_bounces = 5; cy.diffuse_bounces = 2; cy.glossy_bounces = 3; cy.transmission_bounces = 4; cy.transparent_max_bounces = 6; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 3; cy.sample_clamp_direct = 12; cy.blur_glossy = 1
+    cy.max_bounces = 4; cy.adaptive_min_samples = 8; cy.diffuse_bounces = 2; cy.glossy_bounces = 2; cy.transmission_bounces = 2; cy.transparent_max_bounces = 6; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 3; cy.sample_clamp_direct = 12; cy.blur_glossy = 1
     sc.render.fps = 30; build_lights(key, rim, fill); build_bench()
     if tools: build_tools()
     if background: build_background()
