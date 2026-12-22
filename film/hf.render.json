@@ -1,1 +1,1 @@
-{"project":"film/hf","duration":12,"parts":3,"fps":30,"name":"test","note":"smoke 1"}
+{"project":"film/test_hf","duration":12,"parts":3,"fps":30,"name":"test","audio":"film/test_hf/tone.wav","assets":[{"run":51018586039,"artifact":"clip-smoke","to":"film/test_hf/assets/3d"}],"note":"audio and assets test"}
