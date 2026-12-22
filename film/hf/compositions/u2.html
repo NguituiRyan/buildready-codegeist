@@ -1,0 +1,112 @@
+<template>
+<style>
+@font-face{font-family:"Saira Semi Condensed";font-weight:600;src:url("assets/fonts/SairaSemiCondensed-SemiBold.woff2") format("woff2")}
+@font-face{font-family:"Saira Semi Condensed";font-weight:700;src:url("assets/fonts/SairaSemiCondensed-Bold.woff2") format("woff2")}
+@font-face{font-family:"Saira";font-weight:500;src:url("assets/fonts/Saira-Medium.woff2") format("woff2")}
+@font-face{font-family:"B612 Mono";font-weight:400;src:url("assets/fonts/B612Mono-Regular.woff2") format("woff2")}
+@font-face{font-family:"B612 Mono";font-weight:700;src:url("assets/fonts/B612Mono-Bold.woff2") format("woff2")}
+#root{position:absolute;inset:0;overflow:hidden;color:#F2EFE4;font-family:"Saira",sans-serif;font-weight:500}
+.stage,.ground,.lens,.ov{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.stage,.lens{overflow:hidden}
+.ground img{position:absolute;left:-96px;top:-54px;width:2112px;height:1188px}
+.cam{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.sheet{position:absolute;overflow:hidden;background:#fff;border-radius:9px;box-shadow:0 26px 80px rgba(4,16,12,.55),0 3px 10px rgba(4,16,12,.35)}
+.sheet img,.cut img{position:absolute;left:0;top:0;max-width:none}
+.cut{position:absolute;overflow:hidden}
+.dim{position:absolute;pointer-events:none}
+.d{font-family:"Saira Semi Condensed",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:.96;white-space:nowrap}
+.m{font-family:"B612 Mono",monospace;font-weight:400;white-space:nowrap}
+.t{font-family:"Saira",sans-serif;font-weight:500;white-space:nowrap}
+.gold{color:#E0AE4F}.abs{position:absolute}
+.chip{position:absolute;background:#0C3B2C;padding:20px 34px 24px 34px;clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
+.cursor{position:absolute;left:0;top:0;width:46px;height:62px}
+#u2-world{position:absolute;left:0;top:0;width:1920px;height:3240px}
+#u2-rows .m{position:absolute;left:908px;font-size:38px;line-height:46px}
+#u2-bus{position:absolute;left:0;top:0;width:1920px;height:3240px;overflow:visible}
+</style>
+<div id="root" data-composition-id="u2" data-start="0" data-duration="6.9" data-width="1920" data-height="1080">
+<!-- U2: open BuildReady, 25 units, check; the click sends a trace past 13 rules. Rule codes are the engine's own (src/core/riskEngine.js). -->
+
+<div class="stage">
+<div class="ground" id="u2-gnd"><img src="assets/plates/b.jpg" alt=""></div>
+<svg width="0" height="0" style="position:absolute"><filter id="u2-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u2-lens"><div id="u2-world" data-layout-allow-overflow>
+<div class="cam" id="u2-cam"><div class="sheet" style="left:0;top:0;width:1280px;height:720px;box-shadow:none"><img src="assets/shots/f01.jpg" width="1280" height="720" alt=""><img id="u2-menu" src="assets/shots/f02.jpg" width="1280" height="720" alt=""><div class="abs" id="u2-hit1" style="left:77px;top:158px;width:30px;height:31px;border-radius:4px;background:#0b2a55;opacity:0"></div><div class="abs" id="u2-hit2" style="left:76px;top:205px;width:222px;height:36px;background:#0b2a55;opacity:0"></div></div></div>
+<div class="cam" id="u2-cam2"><div class="sheet" style="left:20px;top:148px;width:482px;height:106px;border-radius:6px"><img src="assets/shots/f10.jpg" width="1280" height="720" alt="" style="left:-20px;top:-148px"><div class="dim" id="u2-l1"></div><div class="abs" id="u2-hit3" style="left:336px;top:66px;width:124px;height:32px;border-radius:3px;background:#061a3a;opacity:0"></div></div></div>
+<svg id="u2-bus"></svg>
+<div class="d" id="u2-n13" style="position:absolute;left:112px;top:2380px;font-size:640px;line-height:.8;letter-spacing:-.03em">13</div>
+<div class="d" id="u2-n13b" style="position:absolute;left:138px;top:2944px;font-size:98px">explainable <span class="gold">rules</span></div>
+<div id="u2-rows"></div>
+</div></div>
+<svg id="u2-cur" class="cursor" viewBox="0 0 46 62"><path d="M3 2 L3 47 L14 37 L21.500 55 L30 51.500 L22.500 34 L38 34 Z" fill="#111" stroke="#fff" stroke-width="3.500" stroke-linejoin="round"/></svg>
+</div>
+</div>
+<script>
+(() => {
+const P = "u2", DUR = 6.9, AT = 22.4, T = abs => +(abs - AT).toFixed(4);
+// Shared helpers. P is the scene's id prefix; every state is a function of timeline time.
+const $=s=>document.getElementById(P+"-"+s), tl=gsap.timeline({paused:true}), NS="http://www.w3.org/2000/svg";
+// camera: put shot point (cx,cy) on frame point (ax,ay) at zoom z
+const V=(cx,cy,z,ax=960,ay=540)=>({x:ax-cx*z,y:ay-cy*z,scale:z});
+const put=(el,v)=>gsap.set(el,v);
+const cam=(el,t,v,dur=.55,ease="power3.inOut")=>tl.to(el,{...v,duration:dur,ease},t);
+const mk=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e};
+// a number that writes itself somewhere; safe to seek because the setter does the work, not a callback
+const cell=(v,fn)=>{let x=v;fn(v);return{get v(){return x},set v(n){x=n;fn(n)}}};
+// directional shutter smear on the lens, only while something moves fast
+const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id+"-f").firstElementChild;
+  const c=cell(0,n=>{el.style.filter=n<.02?"none":`url(#${P}-${id}-f)`;f.setAttribute("stdDeviation",`${(sx*n).toFixed(2)} ${(sy*n).toFixed(2)}`)});
+  tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
+// soft light: a hole in a dark layer. rect is in the parent's units
+const light=(id,r,{a=.6,soft=16,big=1300}={})=>{const el=$(id),s={...r};
+  const draw=()=>{el.style.left=s.x-big+"px";el.style.top=s.y-big+"px";el.style.width=s.w+2*big+"px";el.style.height=s.h+2*big+"px"};
+  el.style.boxShadow=`inset 0 0 ${soft}px ${big}px rgba(4,16,12,${a})`;el.style.boxSizing="border-box";gsap.set(el,{opacity:0});draw();
+  const o={};for(const k of["x","y","w","h"])Object.defineProperty(o,k,{get:()=>s[k],set:v=>{s[k]=v;draw()},enumerable:true});
+  return{on:(t,d=.3)=>tl.to(el,{opacity:1,duration:d,ease:"power2.out"},t),off:(t,d=.22)=>tl.to(el,{opacity:0,duration:d,ease:"power2.in"},t),
+    to:(t,q,d=.34)=>tl.to(o,{...q,duration:d,ease:"power3.inOut"},t)}};
+// PCB trace: mask-green casing, gold line; pts are corners, w is the gold width in the parent's units
+const trace=(svg,pts,{w=4,via=[],casing=true}={})=>{const g=mk("g",{fill:"none","stroke-linejoin":"round","stroke-linecap":"round"},$(svg));
+  const d="M"+pts.map(p=>p.join(" ")).join("L"),ps=[];
+  if(casing)ps.push(mk("path",{d,stroke:"#0C3B2C","stroke-width":w*2.7,pathLength:1,"stroke-dasharray":"1 2","stroke-dashoffset":1.02},g));
+  ps.push(mk("path",{d,stroke:"#E0AE4F","stroke-width":w,pathLength:1,"stroke-dasharray":"1 2","stroke-dashoffset":1.02},g));
+  let L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  return{g,ps,at:i=>L[i]/L[L.length-1],draw(t,dur=.36,from=0,to=1,ease="power3.inOut"){tl.fromTo(ps,{strokeDashoffset:from?1-from:1.02},{strokeDashoffset:1-to,duration:dur,ease,immediateRender:false},t);return this},
+    erase(t,dur=.3){tl.to(ps,{strokeDashoffset:-1.02,duration:dur,ease:"power2.in"},t);return this}}};
+// via ring: gold annulus with a dark centre
+const via=(svg,x,y,r=13)=>{const g=mk("g",{},$(svg));mk("circle",{cx:x,cy:y,r:r*1.42,fill:"#0C3B2C"},g);mk("circle",{cx:x,cy:y,r,fill:"#E0AE4F"},g);mk("circle",{cx:x,cy:y,r:r*.5,fill:"#07110D"},g);
+  gsap.set(g,{scale:0,svgOrigin:x+" "+y});return{g,pop:(t,d=.24)=>tl.to(g,{scale:1,duration:d,ease:"back.out(1.7)"},t),out:(t,d=.16)=>tl.to(g,{scale:0,duration:d,ease:"power2.in"},t)}};
+// silkscreen print: a hard-edged squeegee pass
+const INS={r:"inset(-12% 101% -12% -2%)",l:"inset(-12% -2% -12% 101%)",d:"inset(-12% -2% 112% -2%)",u:"inset(112% -2% -12% -2%)"};
+const print=(id,t,dur=.32,dir="r",ease="power2.inOut")=>tl.fromTo($(id),{clipPath:INS[dir]},{clipPath:"inset(-12% -2% -12% -2%)",duration:dur,ease},t);
+const wipe=(id,t,dur=.22,dir="l")=>tl.to($(id),{clipPath:INS[dir],duration:dur,ease:"power2.in"},t);
+const chip=(id,t,dur=.3)=>tl.fromTo($(id),{scaleX:0,transformOrigin:"0% 50%"},{scaleX:1,duration:dur,ease:"power4.out"},t);
+const swap=(id,t,on=1)=>tl.set($(id),{opacity:on},t);
+// cursor: tip at (x,y) in the parent's units
+const cursor=(id,x,y,s=1)=>{const el=$(id);gsap.set(el,{x,y,scale:s,transformOrigin:"0 0",opacity:0});return{show:(t,d=.12)=>tl.to(el,{opacity:1,duration:d},t),hide:(t,d=.12)=>tl.to(el,{opacity:0,duration:d},t),
+  go:(t,x,y,d=.45)=>tl.to(el,{x,y,duration:d,ease:"power2.inOut"},t),press:t=>{tl.to(el,{scale:s*.82,duration:.07,ease:"power2.in"},t-.07);tl.to(el,{scale:s,duration:.2,ease:"power2.out"},t+.03)}}};
+const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{opacity:0,duration:.22},t+.08)};
+
+const W=$("world"),C=$("cam"),C2=$("cam2");put(C,V(205,200,4));put(C2,V(261,201,3.5,960,1080+540));swap("menu",0,0);
+const K=cursor("cur",1290,980,1.25),fx=(x,y)=>[960+(x-205)*4,540+(y-200)*4],f2=(x,y)=>[960+(x-261)*3.5,540+(y-201)*3.5];
+// click the apps button, then BuildReady
+K.show(T(22.4));K.go(T(22.42),...fx(93,176),.4);K.press(T(22.92));press("hit1",T(22.92));swap("menu",T(22.97));
+K.go(T(23.0),...fx(210,226),.3);K.press(T(23.42));press("hit2",T(23.42));
+// the page scrolls to the panel
+tl.to(W,{y:-1080,duration:.5,ease:"power3.inOut"},T(23.5));smear("lens",T(23.5),.5,0,26);K.go(T(23.55),...f2(88,236),.45);
+const L=light("l1",{x:12,y:34,w:118,h:68},{a:.5,soft:8});L.on(T(24.05));L.to(T(24.95),{x:330,y:58,w:136,h:46},.36);
+K.go(T(24.9),...f2(424,234),.42);K.press(T(25.52));press("hit3",T(25.52));
+// the click becomes a trace: down past every rule, then off the frame
+const bx=f2(418,246)[0],by=1080+f2(418,246)[1],X=846,Y0=2160+128,DY=68,pts=[[bx,by],[bx,2010],[bx-70,2080],[X+110,2080],[X,2190],[X,Y0+12*DY],[X,Y0+12*DY+46],[X+46,Y0+12*DY+92],[2010,Y0+12*DY+92]];
+const v0=via("bus",bx,by,17),B=trace("bus",pts,{w:7});v0.pop(T(25.56),.2);
+B.draw(T(25.62),.66,0,B.at(4),"power2.in");
+tl.to(W,{y:-2160,duration:.56,ease:"power3.inOut"},T(25.76));smear("lens",T(25.76),.56,0,26);K.hide(T(25.76));
+const R=["MISSING_MPN","NO_SOURCE","SINGLE_SOURCE","LIFECYCLE_OBSOLETE","LIFECYCLE_EOL","LIFECYCLE_NRND","LIFECYCLE_PREVIEW","STOCK_SHORT","STOCK_THIN","LONG_LEAD","MISSES_BUILD_DATE","ORDER_NOW","UNKNOWN_AVAILABILITY"];
+const t0=T(26.34),t1=T(28.42);B.draw(t0-.04,t1-t0+.04,B.at(4),B.at(5),"none");
+R.forEach((r,i)=>{const y=Y0+i*DY,tt=t0+(t1-t0)*(y-2190)/(12*DY+Y0-2190),e=document.createElement("div");e.className="m";e.id=P+"-r"+i;e.style.top=y-24+"px";e.textContent=r;$("rows").appendChild(e);
+  via("bus",X,y,12).pop(tt,.16);print("r"+i,tt+.02,.2)});
+print("n13",T(26.3),.34,"d","power3.out");print("n13b",T(26.62),.34);
+B.draw(T(28.78),.42,B.at(5),1,"power2.in");
+tl.fromTo($("gnd"),{y:36},{y:0,duration:.5,ease:"power3.inOut"},T(23.5)).to($("gnd"),{y:-36,duration:.56,ease:"power3.inOut"},T(25.76));
+window.__timelines = window.__timelines || {}; window.__timelines["u2"] = tl;
+})();
+</script>
+</template>

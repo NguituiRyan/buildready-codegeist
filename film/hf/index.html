@@ -1,5 +1,19 @@
-<!doctype html><html><head><meta charset="utf-8"><script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
-<style>body{margin:0;background:#101418}#root{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Inter}#bar{position:absolute;left:0;top:500px;width:200px;height:80px;background:#1868db}#t{position:absolute;left:120px;top:200px;font-size:160px;color:#fff;font-weight:900}</style></head>
-<body><div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1920" data-height="1080" data-fps="30">
-<div id="t" class="clip" data-start="0" data-duration="12"><span id="n">0</span></div><div id="bar" class="clip" data-start="0" data-duration="12"><div></div></div></div>
-<script>const tl=gsap.timeline({paused:true});const o={v:0};tl.fromTo("#t",{x:0},{x:900,duration:12,ease:"none"},0);tl.to(o,{v:360,duration:12,ease:"none",onUpdate:()=>{document.getElementById("n").textContent=Math.round(o.v)}},0);window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>BuildReady launch film</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>body{margin:0;background:#0A1A14}#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0A1A14}
+#finish{position:absolute;inset:0;z-index:90;pointer-events:none;overflow:hidden}
+#grain{position:absolute;left:-512px;top:-512px;width:2944px;height:2104px;background:url("assets/grain.png")}
+#vig{position:absolute;left:0;top:0;width:1920px;height:1080px}</style></head>
+<body><div id="root" data-composition-id="main" data-start="0" data-duration="114.4" data-width="1920" data-height="1080" data-fps="30">
+<div id="u1" data-composition-id="u1" data-composition-src="compositions/u1.html" data-start="9.8" data-duration="12.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:10"></div>
+<div id="u2" data-composition-id="u2" data-composition-src="compositions/u2.html" data-start="22.4" data-duration="6.9" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:10"></div>
+<div id="u3" data-composition-id="u3" data-composition-src="compositions/u3.html" data-start="33.9" data-duration="2.4" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:10"></div>
+<div id="finish"><div id="grain" data-layout-ignore></div><img id="vig" src="assets/vignette.png" alt=""></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true }), G = document.getElementById("grain");
+let f = 0; const grain = { get f() { return f }, set f(v) { f = v; const k = Math.floor((v + .01) / 2), h = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return Math.floor((s - Math.floor(s)) * 512) }; G.style.transform = "translate(" + h(k) + "px," + h(k + 9000) + "px)" } };
+tl.fromTo(grain, { f: 0 }, { f: 3432, duration: 114.4, ease: "none" }, 0);
+window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl;
+</script></body></html>

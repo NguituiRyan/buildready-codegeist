@@ -1,0 +1,522 @@
+[
+{
+"t": 3.1,
+"what": "fault glow comes on at the empty site",
+"kind": "hit"
+},
+{
+"t": 5.4,
+"what": "BuildReady title prints",
+"kind": "print"
+},
+{
+"t": 10.0,
+"what": "push to the title",
+"kind": "whoosh"
+},
+{
+"t": 11.05,
+"what": "trace starts under 25 units",
+"kind": "tick"
+},
+{
+"t": 13.72,
+"what": "camera follows the trace to the due date",
+"kind": "whoosh"
+},
+{
+"t": 14.3,
+"what": "via ring on the due date",
+"kind": "land"
+},
+{
+"t": 15.12,
+"what": "Build date",
+"kind": "print"
+},
+{
+"t": 15.85,
+"what": "camera follows the trace to the CSV",
+"kind": "whoosh"
+},
+{
+"t": 16.5,
+"what": "via ring on the CSV",
+"kind": "land"
+},
+{
+"t": 16.78,
+"what": "BOM",
+"kind": "print"
+},
+{
+"t": 17.75,
+"what": "file name",
+"kind": "print"
+},
+{
+"t": 19.98,
+"what": "sample BOM note",
+"kind": "print"
+},
+{
+"t": 21.92,
+"what": "back to the toolbar",
+"kind": "whoosh"
+},
+{
+"t": 22.92,
+"what": "apps button",
+"kind": "click"
+},
+{
+"t": 23.42,
+"what": "BuildReady BOM check",
+"kind": "click"
+},
+{
+"t": 23.5,
+"what": "page scrolls to the panel",
+"kind": "whoosh"
+},
+{
+"t": 25.52,
+"what": "Re-check BOM",
+"kind": "click"
+},
+{
+"t": 25.76,
+"what": "drop to the rules",
+"kind": "whoosh"
+},
+{
+"t": 26.3,
+"what": "13",
+"kind": "hit"
+},
+{
+"t": 26.56,
+"what": "rule 1 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 26.72,
+"what": "rule 2 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 26.87,
+"what": "rule 3 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 27.03,
+"what": "rule 4 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 27.18,
+"what": "rule 5 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 27.34,
+"what": "rule 6 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 27.49,
+"what": "rule 7 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 27.65,
+"what": "rule 8 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 27.8,
+"what": "rule 9 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 27.96,
+"what": "rule 10 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 28.11,
+"what": "rule 11 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 28.27,
+"what": "rule 12 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 28.42,
+"what": "rule 13 of 13 prints",
+"kind": "tick"
+},
+{
+"t": 28.78,
+"what": "trace leaves the frame",
+"kind": "whoosh"
+},
+{
+"t": 29.6,
+"what": "needle starts, Blocked",
+"kind": "hit"
+},
+{
+"t": 31.4,
+"what": "needle settles on 53",
+"kind": "land"
+},
+{
+"t": 31.9,
+"what": "5 critical parts",
+"kind": "print"
+},
+{
+"t": 33.9,
+"what": "table scrolls",
+"kind": "whoosh"
+},
+{
+"t": 34.74,
+"what": "reason column lit",
+"kind": "tick"
+},
+{
+"t": 35.34,
+"what": "order-by column lit",
+"kind": "tick"
+},
+{
+"t": 36.3,
+"what": "table closes to the SHT21 row",
+"kind": "whoosh"
+},
+{
+"t": 36.6,
+"what": "SHT21 obsolete",
+"kind": "print"
+},
+{
+"t": 38.8,
+"what": "travel to the empty BME280 site",
+"kind": "whoosh"
+},
+{
+"t": 39.7,
+"what": "BME280",
+"kind": "print"
+},
+{
+"t": 41.0,
+"what": "26 weeks",
+"kind": "hit"
+},
+{
+"t": 42.6,
+"what": "0 in stock",
+"kind": "tick"
+},
+{
+"t": 44.0,
+"what": "order by 2026-08-11",
+"kind": "print"
+},
+{
+"t": 45.8,
+"what": "travel to the antenna pad",
+"kind": "whoosh"
+},
+{
+"t": 46.9,
+"what": "no supplier",
+"kind": "print"
+},
+{
+"t": 48.8,
+"what": "trace leaves for the plan",
+"kind": "whoosh"
+},
+{
+"t": 49.4,
+"what": "next steps tab lit",
+"kind": "tick"
+},
+{
+"t": 51.44,
+"what": "step 1 lit",
+"kind": "tick"
+},
+{
+"t": 53.12,
+"what": "step 2 lit",
+"kind": "tick"
+},
+{
+"t": 55.18,
+"what": "step 5 lit",
+"kind": "tick"
+},
+{
+"t": 57.52,
+"what": "Track risky parts as sub-tasks",
+"kind": "click"
+},
+{
+"t": 58.1,
+"what": "sheet moves to the sub-tasks",
+"kind": "whoosh"
+},
+{
+"t": 58.45,
+"what": "BUILD-3 lands",
+"kind": "land"
+},
+{
+"t": 58.61,
+"what": "BUILD-4 lands",
+"kind": "land"
+},
+{
+"t": 58.77,
+"what": "BUILD-5 lands",
+"kind": "land"
+},
+{
+"t": 58.93,
+"what": "BUILD-6 lands",
+"kind": "land"
+},
+{
+"t": 59.09,
+"what": "BUILD-7 lands",
+"kind": "land"
+},
+{
+"t": 59.25,
+"what": "BUILD-8 lands",
+"kind": "land"
+},
+{
+"t": 59.41,
+"what": "BUILD-9 lands",
+"kind": "land"
+},
+{
+"t": 59.57,
+"what": "BUILD-10 lands",
+"kind": "land"
+},
+{
+"t": 59.73,
+"what": "BUILD-11 lands",
+"kind": "land"
+},
+{
+"t": 60.98,
+"what": "BUILD-4",
+"kind": "click"
+},
+{
+"t": 61.05,
+"what": "into BUILD-4",
+"kind": "whoosh"
+},
+{
+"t": 61.8,
+"what": "page scrolls to the facts",
+"kind": "whoosh"
+},
+{
+"t": 62.88,
+"what": "order-by row lit",
+"kind": "tick"
+},
+{
+"t": 63.91,
+"what": "done-when list lit",
+"kind": "tick"
+},
+{
+"t": 65.4,
+"what": "back to the panel",
+"kind": "whoosh"
+},
+{
+"t": 65.86,
+"what": "Track risky parts again",
+"kind": "click"
+},
+{
+"t": 66.1,
+"what": "up to the banner",
+"kind": "whoosh"
+},
+{
+"t": 66.5,
+"what": "0 part sub-tasks created",
+"kind": "land"
+},
+{
+"t": 68.62,
+"what": "down to Post readiness check",
+"kind": "whoosh"
+},
+{
+"t": 69.05,
+"what": "Post readiness check",
+"kind": "click"
+},
+{
+"t": 69.45,
+"what": "page moves to the comment",
+"kind": "whoosh"
+},
+{
+"t": 70.1,
+"what": "comment verdict lit",
+"kind": "land"
+},
+{
+"t": 72.05,
+"what": "push into 53/100",
+"kind": "whoosh"
+},
+{
+"t": 72.5,
+"what": "match cut to Rovo",
+"kind": "hit"
+},
+{
+"t": 73.0,
+"what": "pull back to the Rovo answer",
+"kind": "whoosh"
+},
+{
+"t": 74.95,
+"what": "panel board slides in",
+"kind": "land"
+},
+{
+"t": 75.45,
+"what": "trace joins the two scores",
+"kind": "tick"
+},
+{
+"t": 76.0,
+"what": "same engine",
+"kind": "print"
+},
+{
+"t": 78.95,
+"what": "to the confirm message",
+"kind": "whoosh"
+},
+{
+"t": 81.37,
+"what": "what it will create lit",
+"kind": "tick"
+},
+{
+"t": 83.35,
+"what": "push to Shall I proceed",
+"kind": "whoosh"
+},
+{
+"t": 83.75,
+"what": "Shall I proceed holds",
+"kind": "land"
+},
+{
+"t": 85.0,
+"what": "sheet slides away, two boards",
+"kind": "whoosh"
+},
+{
+"t": 85.7,
+"what": "two labels",
+"kind": "print"
+},
+{
+"t": 88.2,
+"what": "project page",
+"kind": "whoosh"
+},
+{
+"t": 89.69,
+"what": "gateway row lit",
+"kind": "tick"
+},
+{
+"t": 91.1,
+"what": "push to first order-by",
+"kind": "whoosh"
+},
+{
+"t": 93.1,
+"what": "sheet leaves, the stack",
+"kind": "whoosh"
+},
+{
+"t": 95.03,
+"what": "layer 1 UI Kit panels",
+"kind": "land"
+},
+{
+"t": 96.32,
+"what": "layer 2 Jira REST API",
+"kind": "land"
+},
+{
+"t": 99.17,
+"what": "layer 3 Forge storage",
+"kind": "land"
+},
+{
+"t": 100.31,
+"what": "layer 4 Rovo agent",
+"kind": "land"
+},
+{
+"t": 102.44,
+"what": "layer 5 engine",
+"kind": "land"
+},
+{
+"t": 104.22,
+"what": "No data leaves Atlassian",
+"kind": "print"
+},
+{
+"t": 105.4,
+"what": "enclosure lid closes",
+"kind": "hit"
+},
+{
+"t": 106.9,
+"what": "BME280 seats, light turns green",
+"kind": "land"
+},
+{
+"t": 107.0,
+"what": "BuildReady",
+"kind": "print"
+},
+{
+"t": 107.9,
+"what": "tagline",
+"kind": "print"
+},
+{
+"t": 110.6,
+"what": "address and credits",
+"kind": "print"
+}
+]

@@ -1,0 +1,41 @@
+<!-- U2: open BuildReady, 25 units, check; the click sends a trace past 13 rules. Rule codes are the engine's own (src/core/riskEngine.js). -->
+<style>
+#u2-world{position:absolute;left:0;top:0;width:1920px;height:3240px}
+#u2-rows .m{position:absolute;left:908px;font-size:38px;line-height:46px}
+#u2-bus{position:absolute;left:0;top:0;width:1920px;height:3240px;overflow:visible}
+</style>
+<div class="stage">
+<div class="ground" id="gnd"><img src="assets/plates/b.jpg" alt=""></div>
+<lens id="lens"><div id="world" data-layout-allow-overflow>
+<div class="cam" id="cam"><div class="sheet" style="left:0;top:0;width:1280px;height:720px;box-shadow:none"><img src="assets/shots/f01.jpg" width="1280" height="720" alt=""><img id="menu" src="assets/shots/f02.jpg" width="1280" height="720" alt=""><div class="abs" id="hit1" style="left:77px;top:158px;width:30px;height:31px;border-radius:4px;background:#0b2a55;opacity:0"></div><div class="abs" id="hit2" style="left:76px;top:205px;width:222px;height:36px;background:#0b2a55;opacity:0"></div></div></div>
+<div class="cam" id="cam2"><div class="sheet" style="left:20px;top:148px;width:482px;height:106px;border-radius:6px"><img src="assets/shots/f10.jpg" width="1280" height="720" alt="" style="left:-20px;top:-148px"><div class="dim" id="l1"></div><div class="abs" id="hit3" style="left:336px;top:66px;width:124px;height:32px;border-radius:3px;background:#061a3a;opacity:0"></div></div></div>
+<svg id="bus"></svg>
+<div class="d" id="n13" style="position:absolute;left:112px;top:2380px;font-size:640px;line-height:.8;letter-spacing:-.03em">13</div>
+<div class="d" id="n13b" style="position:absolute;left:138px;top:2944px;font-size:98px">explainable <span class="gold">rules</span></div>
+<div id="rows"></div>
+</div></lens>
+<cursor id="cur"/>
+</div>
+<script>
+const W=$("world"),C=$("cam"),C2=$("cam2");put(C,V(205,200,4));put(C2,V(261,201,3.5,960,1080+540));swap("menu",0,0);
+const K=cursor("cur",1290,980,1.25),fx=(x,y)=>[960+(x-205)*4,540+(y-200)*4],f2=(x,y)=>[960+(x-261)*3.5,540+(y-201)*3.5];
+// click the apps button, then BuildReady
+K.show(T(22.4));K.go(T(22.42),...fx(93,176),.4);K.press(T(22.92));press("hit1",T(22.92));swap("menu",T(22.97));
+K.go(T(23.0),...fx(210,226),.3);K.press(T(23.42));press("hit2",T(23.42));
+// the page scrolls to the panel
+tl.to(W,{y:-1080,duration:.5,ease:"power3.inOut"},T(23.5));smear("lens",T(23.5),.5,0,26);K.go(T(23.55),...f2(88,236),.45);
+const L=light("l1",{x:12,y:34,w:118,h:68},{a:.5,soft:8});L.on(T(24.05));L.to(T(24.95),{x:330,y:58,w:136,h:46},.36);
+K.go(T(24.9),...f2(424,234),.42);K.press(T(25.52));press("hit3",T(25.52));
+// the click becomes a trace: down past every rule, then off the frame
+const bx=f2(418,246)[0],by=1080+f2(418,246)[1],X=846,Y0=2160+128,DY=68,pts=[[bx,by],[bx,2010],[bx-70,2080],[X+110,2080],[X,2190],[X,Y0+12*DY],[X,Y0+12*DY+46],[X+46,Y0+12*DY+92],[2010,Y0+12*DY+92]];
+const v0=via("bus",bx,by,17),B=trace("bus",pts,{w:7});v0.pop(T(25.56),.2);
+B.draw(T(25.62),.66,0,B.at(4),"power2.in");
+tl.to(W,{y:-2160,duration:.56,ease:"power3.inOut"},T(25.76));smear("lens",T(25.76),.56,0,26);K.hide(T(25.76));
+const R=["MISSING_MPN","NO_SOURCE","SINGLE_SOURCE","LIFECYCLE_OBSOLETE","LIFECYCLE_EOL","LIFECYCLE_NRND","LIFECYCLE_PREVIEW","STOCK_SHORT","STOCK_THIN","LONG_LEAD","MISSES_BUILD_DATE","ORDER_NOW","UNKNOWN_AVAILABILITY"];
+const t0=T(26.34),t1=T(28.42);B.draw(t0-.04,t1-t0+.04,B.at(4),B.at(5),"none");
+R.forEach((r,i)=>{const y=Y0+i*DY,tt=t0+(t1-t0)*(y-2190)/(12*DY+Y0-2190),e=document.createElement("div");e.className="m";e.id=P+"-r"+i;e.style.top=y-24+"px";e.textContent=r;$("rows").appendChild(e);
+  via("bus",X,y,12).pop(tt,.16);print("r"+i,tt+.02,.2)});
+print("n13",T(26.3),.34,"d","power3.out");print("n13b",T(26.62),.34);
+B.draw(T(28.78),.42,B.at(5),1,"power2.in");
+tl.fromTo($("gnd"),{y:36},{y:0,duration:.5,ease:"power3.inOut"},T(23.5)).to($("gnd"),{y:-36,duration:.56,ease:"power3.inOut"},T(25.76));
+</script>

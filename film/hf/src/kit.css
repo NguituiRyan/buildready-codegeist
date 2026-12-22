@@ -1,0 +1,20 @@
+@font-face{font-family:"Saira Semi Condensed";font-weight:600;src:url("assets/fonts/SairaSemiCondensed-SemiBold.woff2") format("woff2")}
+@font-face{font-family:"Saira Semi Condensed";font-weight:700;src:url("assets/fonts/SairaSemiCondensed-Bold.woff2") format("woff2")}
+@font-face{font-family:"Saira";font-weight:500;src:url("assets/fonts/Saira-Medium.woff2") format("woff2")}
+@font-face{font-family:"B612 Mono";font-weight:400;src:url("assets/fonts/B612Mono-Regular.woff2") format("woff2")}
+@font-face{font-family:"B612 Mono";font-weight:700;src:url("assets/fonts/B612Mono-Bold.woff2") format("woff2")}
+#root{position:absolute;inset:0;overflow:hidden;color:#F2EFE4;font-family:"Saira",sans-serif;font-weight:500}
+.stage,.ground,.lens,.ov{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.stage,.lens{overflow:hidden}
+.ground img{position:absolute;left:-96px;top:-54px;width:2112px;height:1188px}
+.cam{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.sheet{position:absolute;overflow:hidden;background:#fff;border-radius:9px;box-shadow:0 26px 80px rgba(4,16,12,.55),0 3px 10px rgba(4,16,12,.35)}
+.sheet img,.cut img{position:absolute;left:0;top:0;max-width:none}
+.cut{position:absolute;overflow:hidden}
+.dim{position:absolute;pointer-events:none}
+.d{font-family:"Saira Semi Condensed",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:.96;white-space:nowrap}
+.m{font-family:"B612 Mono",monospace;font-weight:400;white-space:nowrap}
+.t{font-family:"Saira",sans-serif;font-weight:500;white-space:nowrap}
+.gold{color:#E0AE4F}.abs{position:absolute}
+.chip{position:absolute;background:#0C3B2C;padding:20px 34px 24px 34px;clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
+.cursor{position:absolute;left:0;top:0;width:46px;height:62px}
