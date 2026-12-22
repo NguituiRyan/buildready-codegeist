@@ -7,18 +7,18 @@ O = lambda n: bpy.data.objects[n]
 def scene_setup(world=True, **kw):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     import world as W
-    W.build_world(**kw); r = bpy.context.scene.render; r.use_motion_blur = True; r.motion_blur_shutter = .5; return W
+    W.build_world(**kw); r = bpy.context.scene.render; r.use_motion_blur = True; r.motion_blur_shutter = .3; return W
 
 def show(o, f):
     o.hide_render = True; o.keyframe_insert("hide_render", frame=min(-5, f - 1)); o.hide_render = False; o.keyframe_insert("hide_render", frame=f)
 
-def drop(ref, land, h=2.6, dur=8, hop=.05, tilt=.35, seed=0, solder=True, soft=False):
+def drop(ref, land, h=1.6, dur=14, hop=.05, tilt=.35, seed=0, solder=True, soft=False):
     """The part comes from h above and touches down on frame `land`, then two or three small bounces. soft = placed by hand-like ease instead of a fall."""
     o = O(ref); base = o.location.copy(); rz = o.rotation_euler[2]; rn = random.Random(ref + str(seed)); ax, ay, az = (rn.uniform(-1, 1) * tilt for _ in range(3)); sx, sy = rn.uniform(-.12, .12), rn.uniform(-.12, .12)
     B = [0, .75, 1, .6, 0, .28, .22, 0]; wob = [0, .5, .35, -.15, 0, .06, 0, 0]
     for f in range(land - dur, land + len(B)):
         if f < land:
-            u = (f - land + dur) / dur; k = 1 - (ease(u, "smoother") if soft else u ** 1.55); z = h * k; t = k ** .8
+            u = (f - land + dur) / dur; k = 1 - (ease(u, "smoother") if soft else u ** 1.9); z = h * k; t = k ** .8
         else: z = hop * B[f - land]; t = wob[f - land] * .12 if not soft else 0; k = 0
         o.location = base + Vector((sx * k, sy * k, z)); o.rotation_euler = (ax * t, ay * t, rz + az * t * .6)
         o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
