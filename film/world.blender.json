@@ -1,1 +1,81 @@
-{"samples":24,"scale":50,"jobs":5,"scenes":[{"name":"reveal","file":"film/blender/shot_reveal.py","stills":[1,24,40,70,112]},{"name":"gauge","file":"film/blender/shot_gauge.py","stills":[1,14,60,138],"jobs":4}],"note":"try 2"}
+{
+ "samples": 16,
+ "scale": 50,
+ "noise": 0.06,
+ "scenes": [
+  {
+   "name": "stack",
+   "file": "film/blender/shot_stack.py",
+   "stills": [
+    19,
+    86,
+    276,
+    354
+   ],
+   "jobs": 3
+  },
+  {
+   "name": "reveal",
+   "file": "film/blender/shot_reveal.py",
+   "stills": [
+    58,
+    138
+   ],
+   "jobs": 1
+  },
+  {
+   "name": "plate",
+   "file": "film/blender/plates.py",
+   "stills": [
+    1
+   ],
+   "jobs": 1
+  },
+  {
+   "name": "t-reveal",
+   "file": "film/blender/shot_reveal.py",
+   "stills": [
+    30,
+    31,
+    32
+   ],
+   "samples": 16,
+   "width": 1440,
+   "height": 810,
+   "scale": 100,
+   "noise": 0.06,
+   "jobs": 1
+  },
+  {
+   "name": "t-gauge",
+   "file": "film/blender/shot_gauge.py",
+   "stills": [
+    20,
+    21,
+    22
+   ],
+   "samples": 16,
+   "width": 1440,
+   "height": 810,
+   "scale": 100,
+   "noise": 0.06,
+   "jobs": 1
+  },
+  {
+   "name": "t-stack",
+   "file": "film/blender/shot_stack.py",
+   "stills": [
+    270,
+    271,
+    272
+   ],
+   "samples": 16,
+   "width": 1440,
+   "height": 810,
+   "scale": 100,
+   "noise": 0.06,
+   "jobs": 1
+  }
+ ],
+ "note": "preview 3: 5 jobs, 7 stills"
+}
