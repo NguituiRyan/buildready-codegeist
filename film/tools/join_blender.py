@@ -1,5 +1,7 @@
 import json, os, pathlib, subprocess
-s = json.loads(os.environ["SCENE"]); out = pathlib.Path("out"); out.mkdir(exist_ok=True); fr = sorted(pathlib.Path("frames").glob("*.*"))
+s = json.loads(os.environ["SCENE"]); out = pathlib.Path("out"); out.mkdir(exist_ok=True); fr = sorted(p for p in pathlib.Path("frames").glob("*.*") if p.suffix != ".json")
+tr = sorted(pathlib.Path("frames").glob("*.json"))
+if tr: json.dump({int(p.stem): json.load(open(p)) for p in tr}, open(out / f"{s['name']}-track.json", "w"))
 ext = fr[0].suffix; run = lambda *a: subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *map(str, a)], check=True)
 want = len(s["stills"]) if "stills" in s else len(range(s["frames"][0], s["frames"][1] + 1, s.get("step", 1)))
 print(s["name"], len(fr), "of", want, "frames")

@@ -1,10 +1,10 @@
 # Renders Blender scenes on GitHub's free Linux runners: every scene split over N jobs, frames joined into one clip per scene.
-# Start it by pushing a change to film/blender.render.json on the `film` branch.
+# Start it by pushing a new or changed film/<name>.blender.json to the `film` branch.
 name: film-blender
 on:
   push:
     branches: [film]
-    paths: [film/blender.render.json]
+    paths: ['film/*.blender.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,8 +19,12 @@ jobs:
       cfg: ${{ steps.p.outputs.cfg }}
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 25 }
       - id: p
-        run: python3 film/tools/plan.py blender film/blender.render.json >> "$GITHUB_OUTPUT"
+        run: |
+          B="${{ github.event.before }}"; git cat-file -e "$B^{commit}" 2>/dev/null || B=HEAD~1
+          F=$(git diff --name-only --diff-filter=AM "$B" HEAD -- 'film/*.blender.json'); echo "$F"
+          python3 film/tools/plan.py blender $F >> "$GITHUB_OUTPUT"
   blender:                                   # one job downloads Blender, checks it, and caches it for all the others
     needs: plan
     runs-on: ubuntu-24.04

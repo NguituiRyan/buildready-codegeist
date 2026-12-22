@@ -1,7 +1,9 @@
-"""Turns film/hf.render.json or film/blender.render.json into GitHub matrix outputs."""
+"""Turns film/hf.render.json or film/<name>.blender.json into GitHub matrix outputs."""
 import json, math, sys
-kind, path = sys.argv[1:3]
-c = json.load(open(path, encoding="utf-8"))
+kind = sys.argv[1]; c = {}
+for path in sys.argv[2:]:                         # several changed configs in one push are rendered together
+    d = json.load(open(path, encoding="utf-8")); top = {k: v for k, v in d.items() if k != "scenes"}
+    c = {**top, "scenes": c.get("scenes", []) + [{**top, **s} for s in d["scenes"]]} if "scenes" in d else d
 if kind == "hf":
     cfg = {"project": "film/hf", "fps": 30, "crf": 14, "workers": 3, "hyperframes": "0.10.60", "parts": 8, "audio": "",
            "duration": 0, "assets": [], "final_crf": 0, "name": "film"} | c
@@ -16,7 +18,7 @@ if kind == "hf":
 else:
     base = {"blender": "5.0.1", "sha256": "8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09", "engine": "CYCLES", "samples": 48, "scale": 100, "fps": 30, "jobs": 8, "format": "PNG",
             "width": 1920, "height": 1080, "denoise": True, "alpha": False}
-    cfg = base | {k: v for k, v in c.items() if k != "scenes"}
+    cfg = base
     parts, scenes = [], []
     for s in c["scenes"]:
         if s.get("skip"): continue
