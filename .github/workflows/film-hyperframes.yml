@@ -28,7 +28,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
-      max-parallel: 5   # Ryan's limit, 22 Dec
       fail-fast: false
       max-parallel: 5
       matrix:
