@@ -137,6 +137,49 @@ def paper(): return norm(filt(shape(pitch(key, 1.9), .045), "highpass", 2600))
 def land(): return norm(room(filt(shape(pitch(soft, .95), .08), "lowpass", 3500), .18, .12))
 def swish(): return norm(air(.7, 2200))
 
+def loud(x, win=.4):  # loudest window of a clip, dBFS rms
+    w = int(win * SR); p = np.r_[0, np.cumsum(np.mean(np.square(x), axis=1))]
+    if len(x) <= w: return 10 * np.log10(p[-1] / w + 1e-18)
+    return 10 * np.log10(np.max(p[w:] - p[:-w]) / w + 1e-18)
+
+def soft_clip(x, ceil=db(-3)): return np.float32(ceil * np.tanh(x / ceil))
+
+# ---------------- where the voice speaks (pauses over 0.35 s count as gaps) ----------------
+CR = 100; tc = np.arange(int(C["duration"] * CR) + 1) / CR  # envelopes are drawn 100 times a second
+q = np.array([rms(voice[int(a * SR):int((a + .02) * SR)]) > -42 for a in tc[:-2]])
+segs = []
+for a in tc[:-2][q]:
+    if segs and a - segs[-1][1] < .35: segs[-1][1] = a + .02
+    else: segs.append([a, a + .02])
+segs = [(float(a), float(b), float(rms(voice[int(a * SR):int(b * SR)]))) for a, b in segs]
+
+def env(points): p = np.array(points, float); return np.interp(tc, p[:, 0], p[:, 1])
+def full(curve): return np.interp(np.arange(N) / SR, tc, curve).astype(np.float32)[:, None]
+
+# ---------------- accents (may come within a few dB of the voice) ----------------
+def hit():  # the burning hole: low hit, a saturated body that small speakers can play, a hard contact
+    y = np.zeros((int(.9 * SR), 2)); add(y, low_hit()[:len(y)], 0)
+    body = np.tanh(4 * norm(filt(shape(pitch(imp, 1.0), .6, .002, 1.6), "lowpass", 1400))); add(y, body, 0, .8)
+    add(y, norm(shape(pitch(click, .7), .08)), 0, .5); return np.float32(np.tanh(2.2 * norm(room(y, .3, .12))[:int(.9 * SR)]))
+
+def push():  # into the screen: air rising to the cut, then a soft thud
+    x = filt(filt(cine, "lowpass", 5000), "highpass", 150); pk = int(np.argmax(uniform_filter1d(np.abs(x).max(1), SR // 10)))
+    a = x[max(pk - int(1.0 * SR), 0):pk].copy(); a *= (np.linspace(0, 1, len(a)) ** 2)[:, None]
+    y = np.zeros((int(1.6 * SR), 2)); add(y, norm(a), 1.0 - len(a) / SR, .8)
+    add(y, norm(filt(shape(pitch(imp, 1.2), .45, .003, 2), "lowpass", 900)), 1.0); add(y, norm(shape(pitch(click, .9), .07)), 1.0, .5)
+    return norm(y)
+
+def power_on():  # the green LED: contact and a short rising electric tone
+    n = int(.35 * SR); u = np.linspace(0, 1, n)
+    y = np.repeat((np.sin(2 * np.pi * np.cumsum(330 + 660 * u ** .5) / SR) * np.minimum(1, u / .08) * (1 - u) ** 1.5)[:, None], 2, 1) * .5
+    add(y, norm(shape(pitch(soft, 1.3), .09)), 0); add(y, norm(filt(shape(pitch(key, .8), .1), "lowpass", 1500)), 0, .7); return norm(room(y, .3, .15))
+
+def stack(k):  # exploded layers: each one higher and louder than the last
+    r = 1.19 ** k
+    y = np.zeros((int(.6 * SR), 2)); add(y, norm(shape(filt(pitch(whoosh, .75 * r), "lowpass", 4500), .3, .06, 1.3)), 0, .5)
+    add(y, norm(filt(shape(pitch(key, .6 * r), .16), "lowpass", 3000)), .12); add(y, norm(shape(pitch(soft, .8 * r), .1)), .12, .8)
+    return norm(room(y, .3, .15))
+
 # cues.json (the picture): [{"t", "kind": hit|print|click|whoosh|tick|land, "what"}]. Without it, clock.json events alone.
 E = dict(C["events"]); Q = []
 if os.path.exists("cues.json"):
@@ -149,165 +192,132 @@ if os.path.exists("cues.json"):
     if layers: E["layer"] = layers
     E["ui_click"] = [c["t"] for c in Q if c["kind"] == "click"]
 
-# (name, time, clip, peak dBFS before mastering)
+# accents: (name, time of the impact, clip, seconds the clip starts before it, loudest 400 ms in dBFS)
+acc = [("push", t, push(), 1.0, -15.5) for t in E["push"]]
+acc += [("relay", e, relay(), 0, -23) for s, e in E["needle"]]
+acc += [("layer", t, stack(k), .12, -30.5 + 1.6 * k) for k, t in enumerate(E["layer"])]
+acc += [("lid", t, lid(), 0, -22) for t in E["lid"]]
+acc += [("part", t, part(), 0, -22) for t in E["part"]]
+acc += [("led", t, power_on(), 0, -25) for t in E["led"]]
+HIT = hit()
+
+# the rest stays 14 dB under any speech it overlaps: (name, time, clip, peak dBFS)
 fx = []
 a, b = E["tick_span"]; n = E["tick_count"]
-times = np.sort(np.linspace(a, b, n) + rng.uniform(-.07, .07, n)).clip(a, b)
-fx += [("drop", float(t), tick(), -17 + rng.uniform(-4, 2)) for t in times]
-fx += [("glow", t, low_hit(), -8) for t in E["glow"]]
-fx += [("air", t, air(2.4 if k == 0 else 1.6), -26 if k == 0 else -33) for k, t in enumerate(E["air"])]
-fx += [("click", t, norm(shape(soft, .12)), -24) for t in E["ui_click"]]
-for s, e in E["needle"]:
-    fx += [("needle", s, needle(e - s), -22), ("relay", e, relay(), -11)]
-fx += [("layer", t, layer(k), -21) for k, t in enumerate(E["layer"])]
-fx += [("lid", t, lid(), -12) for t in E["lid"]]
-fx += [("part", t, part(), -15) for t in E["part"]]
-fx += [("led", t, led(), -22) for t in E["led"]]
-own = {round(t, 2) for k in ("lid", "part", "led", "layer") for t in E[k]}  # cues already voiced above
+times = np.sort(np.linspace(a, b, n) + rng.uniform(-.07, .07, n)).clip(a, b); times[0] = 0.02
+fx += [("drop", float(t), tick(), -15 + rng.uniform(-4, 2)) for t in times]
+fx += [("air", t, air(2.4 if k == 0 else 1.6), -24) for k, t in enumerate(E["air"][:1])]
+fx += [("click", t, norm(shape(soft, .12)), -22) for t in E["ui_click"]]
+fx += [("needle", s, needle(e - s), -18) for s, e in E["needle"]]
+own = {round(t, 2) for k in ("lid", "part", "led", "layer", "push") for t in E[k]}
 for c in Q:
     t, k, w = c["t"], c["kind"], c["what"]
     if round(t, 2) in own or k == "click" or "needle" in w or "fault glow" in w or "53 prints" in w: continue
-    if k == "whoosh": fx.append(("whoosh", max(t - .05, 0), swish(), -33))
-    elif k == "tick": fx.append(("tick", t, paper(), -30 + rng.uniform(-2, 1)))
-    elif k == "print": fx.append(("print", t, paper(), -32))
-    elif k == "land": fx.append(("land", t, land(), -25))
-    elif k == "hit": fx.append(("hit", t, norm(shape(low_hit(), 1.1, .005, 1.5)), -20))
-HUM = []
+    if k == "whoosh": fx.append(("whoosh", max(t - .05, 0), swish(), -27))
+    elif k in ("tick", "print") and t < 3: fx.append(("hookprint", t, paper(), -16))
+    elif k == "tick": fx.append(("tick", t, paper(), -27 + rng.uniform(-2, 1)))
+    elif k == "print": fx.append(("print", t, paper(), -28))
+    elif k == "land": fx.append(("land", t, land(), -22))
+    elif k == "hit": fx.append(("hit", t, norm(shape(low_hit(), 1.1, .005, 1.5)), -17))
+
+fxbus = np.zeros((N, 2), np.float32)
+for name, t, x, level in fx:
+    x = np.float32(x * db(level))
+    over = [lv for s, e, lv in segs if s < t + min(len(x) / SR, .6) and e > t]
+    if over: x *= db(min(0, min(over) - (10 if name == "needle" else 14) - loud(x)))
+    add(fxbus, x, t)
+for name, t, x, pre, level in acc:
+    add(fxbus, soft_clip(x * db(level - loud(x))), t - pre)
 for s, e, level in E["hum"]:
     dead = e == "part"; e = E["part"][0] if dead else e
-    x = hum(e - s, dead); HUM.append((s, x * db(level - rms(x))))
-
-def loud(x, win=.4):  # loudest window of a clip, dBFS rms
-    w = int(win * SR); p = np.r_[0, np.cumsum(np.mean(np.square(x), axis=1))]
-    if len(x) <= w: return 10 * np.log10(p[-1] / w + 1e-18)
-    return 10 * np.log10(np.max(p[w:] - p[:-w]) / w + 1e-18)
-
-# the glow is the strongest effect: everything else stays at least 3 dB below it
-fxbus = np.zeros((N, 2), np.float32); placed = []
-fx = [(name, t, x.astype(np.float32), level) for name, t, x, level in fx]
-top = max(loud(x * db(level)) for name, t, x, level in fx if name == "glow")
-for name, t, x, level in fx:
-    x = x * db(level)
-    if name != "glow": x = x * db(min(0, top - 3 - loud(x)))
-    add(fxbus, x, t); placed.append((name, t, x))
-for s, x in HUM: add(fxbus, x, s)
-del fx, x, times
-HUM = [(s, x.astype(np.float32)) for s, x in HUM]
+    x = hum(e - s, dead); add(fxbus, np.float32(x * db(level - rms(x))), s)
+n_fx = len(fx) + len(acc) + 1; del fx, x
 
 # ---------------- music bed ----------------
-M = C["music"]; bed = np.zeros((N, 2), np.float32); XF = M.get("xfade", 1.2)
-for k, (s, t0, t1) in enumerate(M["segments"]):  # [source second, timeline start, timeline end]
-    lead = XF / 2 if k else 0; tail = XF / 2 if k < len(M["segments"]) - 1 else 0
-    x = load(M["file"], "highpass=f=35", s - lead, t1 - t0 + lead + tail)
-    for n_, end in ((int(2 * lead * SR), 0), (int(2 * tail * SR), 1)):
-        if n_:
-            r = np.sin(np.linspace(0, np.pi / 2, n_))[:, None]
-            if end: x[-n_:] *= r[::-1]
-            else: x[:n_] *= r
-    add(bed, x, t0 - lead)
-t = np.arange(N, dtype=np.float32) / SR
-
-def ramp(points):  # [(time, dB)] with smooth steps
-    p = np.array(points, float); return db(uniform_filter1d(np.interp(t, p[:, 0], p[:, 1]).astype(np.float32), int(.15 * SR)))
-
-# ducking: under each line the bed sits DUCK dB below that line, and comes up in the gaps
-DUCK, GAP = 16.0, -26.0  # GAP = bed level (dBFS rms) between lines
-bed *= db(GAP - rms(bed))
-gain_db = np.zeros(N, np.float32); talk = np.zeros(N, np.float32)
-groups = []
-for i, s, e, lv in spans:
-    if groups and s - groups[-1][1] < 1.0: groups[-1][1] = e; groups[-1][2].append((s, e, lv))
-    else: groups.append([s, e, [(s, e, lv)]])
-for i, s, e, lv in spans:
-    seg = bed[int(s * SR):int(e * SR)]
-    g = min(lv - DUCK - rms(seg), 8.0)
-    w = np.interp(t, [s - .45, s - .05, e + .1, e + .75], [0, 1, 1, 0]); up = w > talk; gain_db[up] = g * w[up]; np.maximum(talk, w, out=talk); del w, up
-for s, e, items in groups:  # no pumping in short gaps
-    hold = np.interp(t, [s - .05, s, e, e + .05], [0, 1, 1, 0]) > .5
-    g = float(np.mean([min(lv - DUCK - rms(bed[int(a * SR):int(b * SR)]), 8) for a, b, lv in items]))
-    gap = hold & (talk < 1); gain_db[gap] = np.minimum(gain_db[gap], g); talk[gap] = 1
-gain_db = uniform_filter1d(gain_db, int(.12 * SR)); talk = uniform_filter1d(talk, int(.12 * SR))
+M = C["music"]; s, t0, t1 = M["segments"][0]; D = C["duration"]; Z = M["end_at"]; g0 = E["glow"][0]
+bed = np.zeros((N, 2), np.float32); add(bed, load(M["file"], "highpass=f=35", s, t1 - t0), t0)
+# leveller: even out the track's own quiet bars (2 s window), so the levels below mean what they say
+e2 = np.array([np.mean(np.square(bed[int(a * SR):int((a + .1) * SR)]), dtype=np.float64) if a < D else 0 for a in tc])
+slow = 10 * np.log10(uniform_filter1d(e2, 200) + 1e-12)
+bed *= full(db(np.clip(np.median(slow) - slow, -6, 10) - np.median(slow)))
+UNDER, GAP = M.get("under_db", 13.0), M.get("gap_dbfs", -21.0)
+curve = np.full(len(tc), GAP); talk = np.zeros(len(tc))
+for a, b, lv in segs:  # gentle way down before speech, fast way up after it
+    w = env([(0, 0), (a - .22, 0), (a + .02, 1), (b, 1), (b + .1, 0), (D + 1, 0)])
+    curve = np.minimum(curve, GAP + w * (lv - UNDER - GAP)); talk = np.maximum(talk, w)
+for name, t, x, pre, level in acc:  # the bed steps back for each accent
+    curve += env([(0, 0), (t - .22, 0), (t - .04, -5), (t + .12, -5), (t + .35, 0), (D + 1, 0)])
+curve += env([(0, 5), (.35, 5), (.6, 0), (D + 1, 0)])
+curve += env([(0, 0), (g0 - .22, 0), (g0 - .06, -45), (g0 + 1.15, -45), (g0 + 1.9, 0), (D + 1, 0)])
+curve += env([(0, 0), (M["lift_at"], 0), (M["lift_at"] + 2, M["lift_db"]), (D + 1, M["lift_db"])]) * (1 - talk)
+curve += env([(0, 0), (Z + .03, 0), (Z + .35, -80), (D + 1, -80)])
 dipped = peaking(peaking(bed, 2000, -5, .8), 3400, -2, 1.2)
-dipped -= bed; dipped *= talk[:, None]; bed += dipped; del dipped
-bed *= db(gain_db)[:, None]; del gain_db
-g0 = E["glow"][0]; D = C["duration"]
-bed *= db(np.interp(t, [0, g0 - .2, g0 - .03, g0 + .42, g0 + .7, g0 + 1.9, D], [0, 0, -45, -45, -12, 0, 0]))[:, None]
-L = M.get("lift_at", 106.4)
-bed *= (ramp([(0, 0), (L, 0), (L + 2, M.get("lift_db", 3)), (D, M.get("lift_db", 3))]) ** (1 - talk))[:, None]
-Z = M["end_at"]  # a downbeat: the track stops there and a final chord resolves and rings out
-bed *= np.interp(t, [0, .6, Z + .05, Z + .4, D], [0, 1, 1, 0, 0])[:, None]
+dipped -= bed; dipped *= full(talk); bed += dipped; del dipped
+bed *= full(db(curve)); bed[:480] *= np.linspace(0, 1, 480)[:, None]
 
-if "pad_at" in M:  # the warm lift: a soft open chord (A-E-B-E, no third, sits with the track's A minor), synthesized here
-    p0 = M["pad_at"]; u = t[int(p0 * SR):] - p0; pad = np.zeros((len(u), 2))
-    for f in M["pad_hz"]:
-        for c, det in ((0, -.6), (1, .6)):
-            pad[:, c] += sum(np.sin(2 * np.pi * (f + det) * h * u + rng.uniform(0, 6.28)) / h ** 2.2 for h in (1, 2, 3, 4))
-    pad = filt(pad, "lowpass", 1400) * np.interp(u, [0, 2.6, Z - p0, Z - p0 + .25], [0, 1, 1, 0])[:, None]
-    add(bed, pad * db(-31 - rms(pad[int(2.6 * SR):int(5 * SR)])) * db(-9 * talk[int(p0 * SR):][:len(pad)])[:, None], p0)
-
-u = t[int(Z * SR):] - Z; end = np.zeros((len(u), 2))
+# the warm chord, then the final chord that resolves and keeps ringing to the last frame
+p0 = M["pad_at"]; u = np.arange(N - int(p0 * SR)) / SR; pad = np.zeros((len(u), 2), np.float32)
+for f in M["pad_hz"]:
+    for c, det in ((0, -.6), (1, .6)):
+        pad[:, c] += sum(np.sin(2 * np.pi * (f + det) * h * u + rng.uniform(0, 6.28)) / h ** 2.2 for h in (1, 2, 3, 4))
+pad = filt(pad, "lowpass", 1400) * np.float32(np.interp(u, [0, 2.6, Z - p0, Z - p0 + .25], [0, 1, 1, 0]))[:, None]
+add(bed, pad * db(-29 - rms(pad[int(2.6 * SR):int(5 * SR)])) * full(db(-8 * talk))[int(p0 * SR):], p0); del pad
+u = np.arange(N - int(Z * SR)) / SR; end = np.zeros((len(u), 2), np.float32)
 for k, f in enumerate(M["end_hz"]):
     for c, det in ((0, -.25), (1, .25)):
-        end[:, c] += sum(np.sin(2 * np.pi * (f + det) * h * u) / h ** 2 * np.exp(-u * (1.1 + .5 * h)) for h in (1, 2, 3, 4)) / (1 + .25 * k)
-end *= (np.minimum(1, u / .012) * np.minimum(1, (D - Z - u) / .25).clip(0))[:, None]
-add(bed, end * db(-20 - rms(end[:int(.4 * SR)])), Z)
-add(bed, norm(shape(low_hit(), D - Z, .004, 2)) * db(-17), Z)
-
-# ---------------- the voice stays 12 dB above everything while it speaks (400 ms windows) ----------------
-W, HOP = int(.4 * SR), int(.1 * SR)
-def windows(x, y=None):  # 400 ms window levels of x (+ y), summed 100 ms at a time
-    e = np.array([np.mean(np.square(x[a:a + HOP] + (0 if y is None else y[a:a + HOP])), dtype=np.float64) for a in range(0, len(x) - HOP + 1, HOP)])
-    return 10 * np.log10(np.convolve(e, np.ones(W // HOP) / (W // HOP), "valid") + 1e-18)
-vw = windows(voice); speaking = vw >= -28; need = np.zeros(len(vw))
-ow = windows(bed, fxbus); need[speaking] = np.minimum(0, vw[speaking] - 12.3 - ow[speaking])
-centre = np.arange(len(vw)) * HOP + W // 2
-g_ = np.interp(np.arange(N), centre, minimum_filter1d(need, 3)).astype(np.float32)
-guard = db(uniform_filter1d(g_, HOP)).astype(np.float32)[:, None]; del g_
-bed *= guard; fxbus *= guard
-for _ in range(2):
-    ow = windows(bed, fxbus); excess = np.where(speaking, np.minimum(0, vw - 12.05 - ow), 0)
-    if excess.min() > -.01: break
-    guard2 = db(uniform_filter1d(np.interp(np.arange(N), centre, minimum_filter1d(excess, 5)).astype(np.float32), HOP))[:, None]
-    bed *= guard2; fxbus *= guard2; guard *= guard2
+        end[:, c] += sum(np.sin(2 * np.pi * (f + det) * h * u) / h ** 2 * np.exp(-u * (.2 + .25 * h)) for h in (1, 2, 3, 4)) / (1 + .25 * k)
+end *= np.float32(np.minimum(1, u / .012) * np.clip((D - Z - u) / .4, 0, 1))[:, None]
+add(bed, end * db(-20 - rms(end[:SR])), Z); del end
+add(bed, np.float32(norm(shape(low_hit(), D - Z, .004, 2)) * db(-18)), Z)
 
 # ---------------- master ----------------
-bed += fxbus; del fxbus, t, talk  # bed is now everything but the voice
-mix = voice + bed
+bg = bed + fxbus; del bed, fxbus
+mix = voice + bg
 
 def measure(path):
     r = subprocess.run(["ffmpeg", "-nostats", "-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
     s = r[r.rindex("Summary:"):]
-    return float(re.search(r"I:\s+(-?[\d.]+)", s)[1]), float(re.search(r"Peak:\s+(-?[\d.]+)", s)[1])
+    return tuple(float(re.search(p, s)[1]) for p in (r"I:\s+(-?[\d.]+)", r"Peak:\s+(-?[\d.]+)", r"LRA:\s+(-?[\d.]+)"))
 
-gain = 0.0
-for it in range(4):
-    out = None; out, gr = limit(mix * np.float32(db(gain)), db(-1.5))
-    sf.write("mix.wav", out, SR, subtype="PCM_16"); I, TP = measure("mix.wav")
-    if abs(I + 15) < .15: break
-    gain += -15 - I
-big = os.path.getsize("mix.wav") > 20e6
-if big: sf.write("mix.flac", out, SR, subtype="PCM_16")
+def momentary(x):  # BS.1770 K-weighted 400 ms loudness every 100 ms
+    k = sos(np.array([[1.53512485958697, -2.69169618940638, 1.19839281085285, 1, -1.69065929318241, .73248077421585],
+                      [1, -2, 1, 1, -1.99004745483398, .99007225036621]]), x)
+    h = SR // 10
+    e = np.array([np.sum(np.mean(np.square(k[a:a + h]), axis=0, dtype=np.float64)) for a in range(0, len(k) - h + 1, h)])
+    return -.691 + 10 * np.log10(np.convolve(e, np.ones(4) / 4, "valid") + 1e-12)  # index i = window starting at i/10 s
 
-del mix
+# the film's arc (dB on the whole mix): quieter through the screens, up for the machine moments and the end
+ARC = [(0, -2.5), (2.85, -2.5), (3.05, 0), (3.7, 0), (4.4, -2.5), (9.3, -2.5), (9.6, 0), (10.4, -1.5), (28, -1.5), (29.4, 1), (33.4, 1), (35, -2),
+       (49, -2), (51, -3.5), (68, -3.5), (72.5, -1.5), (80, -3), (85, -.5), (93, -.5), (95.5, .5), (102, 1.5), (105.4, 2), (107.4, 2), (D, 2)]
+gain = 0.0; depth = 1.0; hit_db = -9.0
+for it in range(9):
+    g = full(db(env(ARC) * depth))
+    pre = mix * g
+    add(pre, np.float32(HIT * db(hit_db - loud(HIT))), g0, float(g[int(g0 * SR), 0]))
+    pre *= np.float32(db(gain)); del g
+    out = None; out, gr = limit(pre, db(-2.0)); del pre
+    sf.write("mix.wav", out, SR, subtype="PCM_16"); I, TP, LRA = measure("mix.wav")
+    m = momentary(out)
+    hook = m[28:36].max(); rest = max(m[:25].max(), m[40:97].max()); delta = hook - rest
+    print(f"  pass {it}: {I} LUFS, peak {TP}, LRA {LRA}, hook +{delta:.1f} dB over the rest of the first 10 s", flush=True)
+    ok = -15.0 <= I <= -14.5 and LRA >= 4.2 and 4.3 <= delta <= 6
+    if ok: break
+    if LRA < 4.2: depth = min(depth + .2, 1.8)
+    if not 4.3 <= delta <= 6: hit_db = float(np.clip(hit_db + .9 * (5.0 - delta), -20, -2))
+    gain += -14.75 - I
+sf.write("mix.flac", out, SR, subtype="PCM_16")
+
 # ---------------- report ----------------
-print(f"mix.wav {len(out)/SR:.3f} s, {I} LUFS integrated, true peak {TP} dBTP, max limiting {gr:.1f} dB" + (", mix.flac written" if big else ""))
-print("line  start   end   voice above everything dB")
-dist = []
-for i, s, e, lv in spans:
-    d = rms(voice[int(s * SR):int(e * SR)]) - rms(bed[int(s * SR):int(e * SR)]); dist.append(d)
-    print(f"{i:4} {s:6.2f} {e:6.2f}   {d:5.1f}")
-print(f"mean {np.mean(dist):.1f} dB (min {min(dist):.1f}, max {max(dist):.1f})")
-ow = windows(bed); d_ = (vw - ow)[speaking]
-print(f"voice above music+effects+hum while speaking (400 ms windows): min {d_.min():.1f} dB, median {np.median(d_):.1f} dB")
-print(f"guard turned everything down at most {-20*np.log10(guard.min()):.1f} dB")
-after = {}
-for name, t0, x in placed:
-    i0 = int(t0 * SR); y = x[:N - i0] * guard[i0:i0 + len(x)]; after.setdefault(name, []).append((loud(y), round(t0, 2)))
-print(f"{len(placed)} effects ({'with' if Q else 'WITHOUT'} cues.json); loudest 400 ms of each kind, dBFS before mastering:",
-      ", ".join(f"{k} {max(v)[0]:.1f}@{max(v)[1]}" for k, v in sorted(after.items(), key=lambda kv: -max(kv[1])[0])[:7]))
-for s, x in HUM: print(f"hum {s}-{s + len(x) / SR:.2f} s")
-F = lambda a, b: rms(out[int(a * SR):int(b * SR)])
-print("finished mix rms: before glow %.1f, glow %.1f | ending: %s" % (F(2.6, 3.0), F(3.1, 3.5), " ".join("%.0f" % F(a, a + .3) for a in (111.5, 111.8, 112.15, 112.6, 113.1, 113.6, 114.1))))
+print(f"mix.wav {len(out)/SR:.3f} s | {I} LUFS | true peak {TP} dBTP | LRA {LRA} LU | max limiting {gr:.1f} dB | arc x{depth:.1f}, hit {hit_db:.1f} | {n_fx} effects ({'with' if Q else 'WITHOUT'} cues.json)")
+marg = [lv - rms(bg[int(a * SR):int(b * SR)]) for a, b, lv in segs if b - a > .3]
+W = int(.4 * SR); allw = [rms(voice[a:a + W]) - rms(bg[a:a + W]) for a in range(0, N - W, SR // 10) if rms(voice[a:a + W]) >= -28 and not 2.8 * SR < a < 3.7 * SR]
+print(f"voice over music+effects: per phrase median {np.median(marg):.1f} dB, min {min(marg):.1f}; per 400 ms outside the hook median {np.median(allw):.1f}, 5th percentile {np.percentile(allw, 5):.1f}, min {min(allw):.1f}")
+gaps = [(a[1] + .16, b[0] - .25) for a, b in zip(segs, segs[1:]) if b[0] - a[1] > .6 and not 2 < a[1] < 6]
+gl = [m[int(a * 10):max(int(b * 10) - 3, int(a * 10) + 1)].max() for a, b in gaps]
+print(f"gaps: momentary median {np.median(gl):.1f} LUFS, quietest {min(gl):.1f} at {gaps[int(np.argmin(gl))][0]:.1f} s | start 0.0 s {m[0]:.1f} LUFS | 9.5 s {m[94]:.1f}")
+pk = lambda t: m[max(int(t * 10) - 3, 0):int(t * 10) + 2].max()
+print("peaks (momentary LUFS): " + ", ".join(f"{n} {t:.1f}s {pk(t):.1f}" for n, t in [("hit", g0 + .1)] + [(n, t) for n, t, x, p, l in acc]))
+print("last 2.2 s: " + " ".join(f"{t}s {m[int(t * 10)]:.1f}" for t in (112.2, 112.8, 113.4, 113.8)) + f" | last 0.1 s rms {rms(out[-SR // 10:]):.0f} dBFS")
 import ctypes
 from ctypes import wintypes
 class PMC(ctypes.Structure): _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD)] + [(n, ctypes.c_size_t) for n in "peak ws a b c d e f".split()]
