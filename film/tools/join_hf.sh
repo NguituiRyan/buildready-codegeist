@@ -20,3 +20,8 @@ ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_fr
 # contact sheets: one frame every 2 s, 5 across
 ffmpeg -y -loglevel error -i "out/$NAME.mp4" -vf "fps=1/2,scale=640:-1,tile=5x6:padding=6:color=white" -q:v 3 "out/$NAME-sheet-%02d.jpg"
 ffmpeg -y -loglevel error -i "out/$NAME.mp4" -vf scale=1280:-2 -c:v libx264 -preset veryfast -crf 25 -c:a aac -b:a 128k -movflags +faststart "out/$NAME-preview.mp4"
+# a copy for email: two passes aimed at 9.1 MB, 720p
+VB=$(python3 -c "print(int(9.1e6*8/float('$DUR')/1000-84))")
+ffmpeg -y -loglevel error -i "out/$NAME.mp4" -vf scale=1280:-2 -c:v libx264 -preset slow -b:v ${VB}k -pass 1 -an -f null /dev/null
+ffmpeg -y -loglevel error -i "out/$NAME.mp4" -vf scale=1280:-2 -c:v libx264 -preset slow -b:v ${VB}k -maxrate $((VB*4))k -bufsize $((VB*8))k -pass 2 -c:a aac -b:a 80k -movflags +faststart "out/$NAME-small.mp4"
+ls -l out | tee -a "$GITHUB_STEP_SUMMARY"
