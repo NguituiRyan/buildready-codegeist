@@ -14,6 +14,7 @@
 .sheet img,.cut img{position:absolute;left:0;top:0;max-width:none}
 .cut{position:absolute;overflow:hidden}
 .rig{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+.ground{overflow:hidden}
 .vg{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .d{font-family:"Saira Semi Condensed",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:.96;white-space:nowrap}
 .m{font-family:"B612 Mono",monospace;font-weight:400;white-space:nowrap}
@@ -25,21 +26,21 @@
 .push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 .shade{position:absolute;left:0;top:0;width:1920px;height:1080px}
 #u4-tr{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible}
-.u4-l{position:absolute;left:1152px;font-size:104px}
-.u4-b{position:absolute;left:1146px;top:402px;font-size:250px}
-.u4-s{position:absolute;left:1152px;top:704px;font-size:46px}
+.u4-l{position:absolute;left:1294px;font-size:96px}
+.u4-b{position:absolute;left:1290px;top:442px;font-size:200px}
+.u4-s{position:absolute;left:1294px;top:700px;font-size:44px}
 </style>
 <div id="root" data-composition-id="u4" data-start="0" data-duration="8.1" data-width="1920" data-height="1080">
 <!-- U4: Next steps. The real list becomes a sheet on the left; each spoken step is printed large on the board, joined to its own row by the trace. -->
 
-<div class="stage"><div class="ground" id="u4-gnd"><div class="vg"><img class="pl" id="u4-plate" src="assets/plates/board.jpg" alt=""></div><img class="vg" src="assets/vignette.png" alt=""></div>
+<div class="stage"><div class="ground"><div class="vg" id="u4-gnd"><div class="vg"><img class="pl" id="u4-plate" src="assets/plates/board.jpg" alt=""></div></div><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="rig" id="u4-rig"><svg width="0" height="0" style="position:absolute"><filter id="u4-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u4-lens"><div class="cam" id="u4-cam" data-layout-allow-overflow>
-<div class="sheet" style="left:22px;top:314px;width:722px;height:388px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt="" style="left:-22px;top:-314px"><div id="u4-l1"></div></div>
+<div class="sheet" style="left:22px;top:314px;width:722px;height:362px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt="" style="left:-22px;top:-314px"><div id="u4-l1"></div></div>
 <svg id="u4-tr"></svg></div></div></div>
 <svg class="ov" id="u4-ov" viewBox="0 0 1920 1080"></svg>
-<div class="d u4-l" id="u4-a1" style="top:304px">Replace</div><div class="d u4-b" id="u4-a2">SHT21</div><div class="t u4-s" id="u4-a3">obsolete</div>
-<div class="d u4-l" id="u4-b1" style="top:190px">Move the date</div><div class="d u4-l" id="u4-b2" style="top:304px">or find stock</div><div class="d u4-b" id="u4-b3"><span class="gold">4</span> parts</div><div class="t u4-s" id="u4-b4">can no longer arrive in time</div>
-<div class="d u4-l" id="u4-c1" style="top:272px;font-size:140px">2nd source</div><div class="d u4-b" id="u4-c2"><span class="gold">6</span> parts</div><div class="t u4-s" id="u4-c3">single-source</div>
+<div class="d u4-l" id="u4-a1" style="top:352px">Replace</div><div class="d u4-b" id="u4-a2">SHT21</div><div class="t u4-s" id="u4-a3">obsolete</div>
+<div class="d u4-l" id="u4-b1" style="top:252px">Move the date</div><div class="d u4-l" id="u4-b2" style="top:352px">or find stock</div><div class="d u4-b" id="u4-b3"><span class="gold">4</span> parts</div><div class="t u4-s" id="u4-b4">can no longer arrive in time</div>
+<div class="d u4-l" id="u4-c1" style="top:322px;font-size:126px">2nd source</div><div class="d u4-b" id="u4-c2"><span class="gold">6</span> parts</div><div class="t u4-s" id="u4-c3">single-source</div>
 </div>
 </div>
 <script>
@@ -58,9 +59,9 @@ const cell=(v,fn)=>{let x=v;fn(v);return{get v(){return x},set v(n){x=n;fn(n)}}}
 const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id+"-f").firstElementChild;
   const c=cell(0,n=>{el.style.filter=n<.02?"none":`url(#${P}-${id}-f)`;f.setAttribute("stdDeviation",`${(sx*n).toFixed(2)} ${(sy*n).toFixed(2)}`)});
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
-// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); the rest dims by a third at most, and only while pointed at
-const light=(id,r,{z=3,a=.33}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
-  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
+// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); a white veil lets everything else fade back into the paper, only while pointed at
+const light=(id,r,{z=3,a=.58}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
+  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"#fff","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
     dash={pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},K=mk("path",{stroke:"#0C3B2C",...dash},sv),G=mk("path",{stroke:"#E0AE4F",...dash},sv),O=["#0C3B2C","#E0AE4F","#07110D"].map(f=>mk("circle",{fill:f},sv));
   const draw=()=>{const{x,y,w,h,z,k}=s,c=Math.min(16/z,h*.3),q=`M${x} ${y}L${x+w-c} ${y}L${x+w} ${y+c}L${x+w} ${y+h-c}L${x+w-c} ${y+h}L${x+c} ${y+h}L${x} ${y+h-c}Z`;
     D.setAttribute("d","M-3000 -3000H6000V6000H-3000Z"+q);K.setAttribute("d",q);G.setAttribute("d",q);K.setAttribute("stroke-width",9/z);G.setAttribute("stroke-width",4.4/z);[17,12.5,6].forEach((r,i)=>{O[i].setAttribute("cx",x);O[i].setAttribute("cy",y);O[i].setAttribute("r",Math.max(0,r*k/z))})};draw();
@@ -100,7 +101,7 @@ const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s
 const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const C=$("cam"),A=V(383,508,2.42),Z=1.44,F=V(383,508,Z,549.84,540),YU=676,sx=x=>F.x+x*Z,sy=y=>F.y+y*Z;put(C,{...A,x:A.x+2050});
+const C=$("cam"),A=V(383,495,2.42),Z=1.65,F=V(383,495,Z,619.65,540),YU=668,sx=x=>F.x+x*Z,sy=y=>F.y+y*Z;put(C,{...A,x:A.x+2050});
 // the whole list, large, while the voice says "a plan"
 cam(C,0,A,.62,"back.out(1.12)");smear("lens",0,.42,36,0);
 const i=trace("tr",[[-60,374],[-6,374],[12,392],[22,402],[28,402]],{w:1.9}),iv=via("tr",28,402,5.4);i.draw(T(49.66),.42);iv.pop(T(50.05));hold(T(49.66),T(50.78),1.015);
@@ -108,8 +109,8 @@ const i=trace("tr",[[-60,374],[-6,374],[12,392],[22,402],[28,402]],{w:1.9}),iv=v
 rest(T(50.8),.5);cam(C,T(50.8),F,.6);smear("lens",T(50.8),.5,26,0);
 const L=light("l1",{x:6,y:88,w:346,h:26},{z:Z});L.on(T(51.36),.36);i.erase(T(51.3),.14);iv.out(T(51.34));
 // row -> gutter -> underline of the printed word
-const join=(w,y,end)=>{const r=sy(y),g=Math.sign(YU-r);return trace("ov",[[sx(28+w),r],[1090,r],[1108,r+18*g],[1108,YU-18*g],[1126,YU],[end,YU]],{w:6})};
-const ja=join(346,415,1760),jb=join(704,464,1856),jc=join(366,615,1856);
+const join=(w,y,end)=>{const r=sy(y),g=Math.sign(YU-r);return trace("ov",[[sx(28+w),r],[1230,r],[1248,r+18*g],[1248,YU-18*g],[1266,YU],[end,YU]],{w:6})};
+const ja=join(346,415,1800),jb=join(704,464,1856),jc=join(366,615,1856);
 const off=(t,j,ids)=>{ids.forEach(e=>wipe(e,t,.15,"l"));j.erase(t,.18)};
 print("a1",T(51.44),.24);ja.draw(T(51.56),.4,0,1,"power2.inOut");print("a2",T(51.9),.24,"d","power3.out");print("a3",T(52.2),.22);
 off(T(52.84),ja,["a1","a2","a3"]);

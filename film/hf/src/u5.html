@@ -7,7 +7,7 @@
 </style>
 <div class="stage"><ground/>
 <div class="rig" id="rig"><lens id="lens">
-<div class="cam" id="cam" data-layout-allow-overflow><div class="sheet" style="left:22px;top:314px;width:722px;height:388px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt="" style="left:-22px;top:-314px"><img id="f20" src="assets/shots/f20.jpg" width="1280" height="720" alt="" style="left:-22px;top:-314px"><div class="abs" id="hit1" style="left:14px;top:10px;width:226px;height:32px;border-radius:4px;background:#0b1f1a;opacity:0"></div></div></div>
+<div class="cam" id="cam" data-layout-allow-overflow><div class="sheet" style="left:22px;top:314px;width:722px;height:362px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt="" style="left:-22px;top:-314px"><img id="f20" src="assets/shots/f20.jpg" width="1280" height="720" alt="" style="left:-22px;top:-314px"><div class="abs" id="hit1" style="left:14px;top:10px;width:226px;height:32px;border-radius:4px;background:#0b1f1a;opacity:0"></div></div></div>
 <div class="cam" id="cam2" data-layout-allow-overflow><div class="sheet" id="tab" style="left:36px;top:107px;width:425px;height:413px"><div id="rows"></div><div id="l1"></div></div></div>
 <div class="cam" id="cam3" data-layout-allow-overflow><div class="sheet" style="left:0;top:56px;width:782px;height:1164px"><img src="assets/shots/sub.jpg" width="782" height="1220" alt="" style="top:-56px"><div id="l2"></div></div><svg id="tr"></svg></div>
 </lens>
@@ -15,10 +15,10 @@
 <div class="d" id="n9">9</div><div class="d" id="n9b">Jira <span class="gold">sub-tasks</span></div><div class="m" id="n9c">BUILD-3 to BUILD-11</div>
 </div>
 <script>
-const C=$("cam"),C2=$("cam2"),C3=$("cam3"),B=V(383,508,2.5);put(C,V(383,508,1.44,549.84,540));put($("gnd"),{x:-36});swap("f20",0,0);gsap.set(C3,{opacity:0});
+const C=$("cam"),C2=$("cam2"),C3=$("cam3"),B=V(383,495,2.5);put(C,V(383,495,1.65,619.65,540));put($("gnd"),{x:-36});swap("f20",0,0);gsap.set(C3,{opacity:0});
 const Z=2.3,TV={x:96-36*Z,y:65-107*Z,scale:Z};put(C2,{...TV,y:TV.y+2000});
 cam(C,0,B,.38);smear("lens",0,.36,18,0);
-const K=cursor("cur",1180,900,1.25);K.show(T(57.14));K.go(T(57.14),960+(160-383)*2.5,540+(344-508)*2.5,.34);K.press(T(57.5));press("hit1",T(57.5));swap("f20",T(57.55));K.hide(T(57.96));
+const K=cursor("cur",1180,900,1.25);K.show(T(57.14));K.go(T(57.14),960+(160-383)*2.5,540+(344-495)*2.5,.34);K.press(T(57.5));press("hit1",T(57.5));swap("f20",T(57.55));K.hide(T(57.96));
 // the whole parent sheet leaves the frame; the sub-tasks land beside a clean board
 tl.to(C,{y:"-=2000",duration:.5,ease:"power3.inOut"},T(58.0));tl.to(C2,{y:TV.y,duration:.56,ease:"back.out(1.04)"},T(58.06));smear("lens",T(58.0),.5,0,30);tl.set(C,{opacity:0},T(58.52));
 const E=[107,147,187.5,227.5,267.5,307.5,347.5,388,432,476,520];
@@ -34,7 +34,7 @@ K.go(T(60.3),1500,760,.02);K.show(T(60.46),.05);K.go(T(60.46),96+(258-36)*Z,65+(
 wipe("n9",T(61.0),.2,"r");wipe("n9b",T(61.0),.2,"r");wipe("n9c",T(61.0),.2,"r");L1.off(T(61.0),.2);
 rest(T(61.02),.36);cam(C2,T(61.02),V(244,208,4.59,960,470),.38,"power2.in");
 put(C3,V(219.5,132,2.7,960,470));tl.set(C3,{opacity:1},T(61.4));tl.set(C2,{opacity:0},T(61.4));cam(C3,T(61.4),V(219.5,132,2.84,960,470),.34,"power3.out");
-cam(C3,T(61.8),V(392,914,2.38),.64,"back.out(1.03)");smear("lens",T(61.8),.5,0,34);
+cam(C3,T(61.8),V(392,910,2.38),.64,"back.out(1.03)");smear("lens",T(61.8),.5,0,34);
 const L2=light("l2",{x:32,y:637,w:736,h:166},{z:2.38});L2.on(T(62.3),.36);L2.to(T(62.84),{y:761,h:42},.3);L2.clear(T(63.5));L2.to(T(63.86),{x:26,y:948,w:334,h:122},.36);L2.dim(T(63.95)).clear(T(64.7));hold(T(62.5),T(65.0),1.025);
 // the trace leaves the list and leads the camera back to the panel
 const u=trace("tr",[[360,1065],[520,1065],[560,1025],[1500,1025]],{w:1.8});u.draw(T(64.86),.5,0,1,"power2.in");rest(T(65.02),.36);tl.to(C3,{x:"-=1500",duration:.38,ease:"power3.in"},T(65.02));

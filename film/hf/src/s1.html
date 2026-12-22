@@ -1,8 +1,15 @@
 <!-- S1: the opener. No words: the hole is the whole idea. -->
-<style></style>
+<style>
+#s1-a{position:absolute;left:92px;top:738px;font-size:126px}
+#s1-b{position:absolute;left:92px;top:862px;font-size:126px}
+</style>
 <div class="stage">
 <clip name="open" dur="5"/>
+<div class="shade" id="sh" style="background:radial-gradient(92% 92% at 0% 100%,rgba(4,16,12,.82),rgba(4,16,12,.6) 42%,rgba(4,16,12,0) 76%)"></div>
+<div class="d" id="a">One part,</div><div class="d gold" id="b">found late.</div>
 </div>
 <script>
 push(T(3.3),1.03,1.5);
+// with the voice: "part," at 2.05, "found late" at 2.63
+tl.fromTo($("sh"),{opacity:0},{opacity:1,duration:.5,ease:"power1.out"},T(1.75));print("a",T(2.02),.28);print("b",T(2.63),.34);wipe("a",T(4.86),.12);wipe("b",T(4.86),.12);
 </script>

@@ -14,6 +14,7 @@
 .sheet img,.cut img{position:absolute;left:0;top:0;max-width:none}
 .cut{position:absolute;overflow:hidden}
 .rig{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+.ground{overflow:hidden}
 .vg{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .d{font-family:"Saira Semi Condensed",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:.96;white-space:nowrap}
 .m{font-family:"B612 Mono",monospace;font-weight:400;white-space:nowrap}
@@ -29,14 +30,14 @@
 <div id="root" data-composition-id="u1" data-start="0" data-duration="12.6" data-width="1920" data-height="1080">
 <!-- U1: the issue. One gold trace is routed through the page and leads the camera: 25 units, due date, the CSV. -->
 
-<div class="stage"><div class="ground" id="u1-gnd"><div class="vg"><img class="pl" id="u1-plate" src="assets/plates/board.jpg" alt=""></div><img class="vg" src="assets/vignette.png" alt=""></div>
+<div class="stage"><div class="ground"><div class="vg" id="u1-gnd"><div class="vg"><img class="pl" id="u1-plate" src="assets/plates/board.jpg" alt=""></div></div><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="rig" id="u1-rig">
 <svg width="0" height="0" style="position:absolute"><filter id="u1-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u1-lens"><div class="cam" id="u1-cam" data-layout-allow-overflow>
 <div class="sheet" id="u1-sheet" style="left:0;top:0;width:1280px;height:720px"><img src="assets/shots/f01.jpg" width="1280" height="720" alt=""><div id="u1-l1"></div></div>
 <svg id="u1-tr"></svg></div></div>
 <svg class="ov" id="u1-ov" viewBox="0 0 1920 1080"></svg>
 <div class="chip" id="u1-c1" style="left:1372px;top:337px;padding:16px 32px 20px"><div class="d" id="u1-c1t" style="font-size:106px">Build date</div></div>
-<div class="chip" id="u1-c2" style="left:960px;top:250px;padding:30px 44px 36px"><div class="d" id="u1-c2t" style="font-size:210px">BOM</div><div class="m gold" id="u1-c2s" style="font-size:38px;margin-top:22px">esp32-sensor-node-bom.csv</div></div>
+<div class="chip" id="u1-c2" style="left:960px;top:250px;padding:30px 44px 36px"><div class="d" id="u1-c2t" style="font-size:210px">BOM</div><div class="t gold" id="u1-c2s" style="font-size:40px;margin-top:22px">esp32-sensor-node-bom.csv</div></div>
 <div class="chip" id="u1-c3" style="left:960px;top:640px;padding:24px 44px 28px"><div class="t" id="u1-c3t" style="font-size:38px;line-height:1.3">Sample BOM. Lead times and<br>stock are illustrative.</div></div>
 </div></div>
 </div>
@@ -56,9 +57,9 @@ const cell=(v,fn)=>{let x=v;fn(v);return{get v(){return x},set v(n){x=n;fn(n)}}}
 const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id+"-f").firstElementChild;
   const c=cell(0,n=>{el.style.filter=n<.02?"none":`url(#${P}-${id}-f)`;f.setAttribute("stdDeviation",`${(sx*n).toFixed(2)} ${(sy*n).toFixed(2)}`)});
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
-// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); the rest dims by a third at most, and only while pointed at
-const light=(id,r,{z=3,a=.33}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
-  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
+// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); a white veil lets everything else fade back into the paper, only while pointed at
+const light=(id,r,{z=3,a=.58}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
+  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"#fff","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
     dash={pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},K=mk("path",{stroke:"#0C3B2C",...dash},sv),G=mk("path",{stroke:"#E0AE4F",...dash},sv),O=["#0C3B2C","#E0AE4F","#07110D"].map(f=>mk("circle",{fill:f},sv));
   const draw=()=>{const{x,y,w,h,z,k}=s,c=Math.min(16/z,h*.3),q=`M${x} ${y}L${x+w-c} ${y}L${x+w} ${y+c}L${x+w} ${y+h-c}L${x+w-c} ${y+h}L${x+c} ${y+h}L${x} ${y+h-c}Z`;
     D.setAttribute("d","M-3000 -3000H6000V6000H-3000Z"+q);K.setAttribute("d",q);G.setAttribute("d",q);K.setAttribute("stroke-width",9/z);G.setAttribute("stroke-width",4.4/z);[17,12.5,6].forEach((r,i)=>{O[i].setAttribute("cx",x);O[i].setAttribute("cy",y);O[i].setAttribute("r",Math.max(0,r*k/z))})};draw();
@@ -101,7 +102,7 @@ const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOu
 const C=$("cam"),Z1=2.5,L=light("l1",{x:28,y:113,w:534,h:38},{z:Z1});
 put(C,V(640,360,1.5));put($("sheet"),{borderRadius:0});
 // title
-cam(C,T(10.0),V(382,276,Z1),.66);tl.to($("sheet"),{borderRadius:9,duration:.4},T(10.0));smear("lens",T(10.0),.66,5,3);
+cam(C,T(10.0),V(386,276,Z1),.66);tl.to($("sheet"),{borderRadius:9,duration:.4},T(10.0));smear("lens",T(10.0),.66,5,3);
 L.on(T(10.72)).clear(T(12.5));hold(T(10.7),T(13.7),1.03);
 const b=trace("tr",[[562,132],[752,132],[796,176],[796,360],[818,382],[838,382]],{w:1.4}),c=trace("tr",[[838,414],[812,440],[812,484],[788,508],[230,508],[206,484]],{w:1.2});
 // due date: the trace runs ahead, the camera follows it
@@ -110,8 +111,8 @@ L.to(T(13.7),{x:838,y:380,w:285,h:33,z:3.6},.62);L.dim(T(14.2)).clear(T(15.5));
 const j=trace("ov",[[1280,407],[1378,407]],{w:4.5}),jv=via("ov",1280,407,12);jv.pop(T(14.92));j.draw(T(14.95),.24);chip("c1",T(15.08),.26);print("c1t",T(15.18),.32);hold(T(14.4),T(15.8));
 // the CSV
 j.erase(T(15.74),.14);jv.out(T(15.74));wipe("c1",T(15.74),.18);
-rest(T(15.88),.6);cam(C,T(15.9),V(218,441,4.3),.7);smear("lens",T(15.9),.7,28,3);c.draw(T(15.76),.7);L.to(T(15.9),{x:33,y:349,w:167,h:134,z:4.3},.62);L.dim(T(16.4)).clear(T(18.1));
-const k=trace("ov",[[883,520],[930,473],[966,473]],{w:4.5});k.draw(T(16.62),.2,0,1,"power2.inOut");
+rest(T(15.88),.6);cam(C,T(15.9),V(224,441,4.3),.7);smear("lens",T(15.9),.7,28,3);c.draw(T(15.76),.7);L.to(T(15.9),{x:33,y:349,w:167,h:134,z:4.3},.62);L.dim(T(16.4)).clear(T(18.1));
+const k=trace("ov",[[857,520],[904,473],[966,473]],{w:4.5});k.draw(T(16.62),.2,0,1,"power2.inOut");
 chip("c2",T(16.72),.28);print("c2t",T(16.84),.3);print("c2s",T(17.75),.55,"r","none");chip("c3",T(19.85),.28);print("c3t",T(19.98),.5);hold(T(16.7),T(21.7),1.035);
 // back to the toolbar, where BuildReady is opened
 wipe("c2",T(21.8),.2);wipe("c3",T(21.8),.2);k.erase(T(21.8),.14);b.erase(T(21.8),.1);c.erase(T(21.84),.26);L.off(T(21.84),.26);

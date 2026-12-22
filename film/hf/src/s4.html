@@ -17,7 +17,7 @@
 <div class="d s4-big" id="n1" style="top:92px;font-size:184px">No supplier</div>
 </div>
 <script>
-const TK=__TRACK_risks__,S=1.025,U=2.42,Z=2.9;
+const TK=__TRACK_risks__,S=1.025,U=2.32,Z=2.9;
 // name, badge and reason of one table row, cut from the stitched panel; y0..y1 is the reason block, n the name box, b the badge box (panel pixels)
 const row=(id,n,b,y0,y1)=>{const el=$(id),h=y1-y0,nh=n[3]-n[1],mk=(x0,Y0,x1,Y1)=>{const c=document.createElement("div");c.className="cut";c.style.width=x1-x0+"px";c.style.height=Y1-Y0+"px";c.innerHTML='<img src="assets/shots/panel.jpg" width="782" height="1620" alt="" style="left:'+-x0+'px;top:'+-Y0+'px">';return c};
   const bk=document.createElement("div");bk.className="back";bk.style.cssText="left:0;top:0;width:308px;height:"+(h+nh+20)+"px";const N=mk(...n),B=mk(...b),W=mk(484,y0,772,y1);[bk,N,B,W].forEach(x=>el.appendChild(x));el.style.width="308px";el.style.height=h+nh+20+"px";

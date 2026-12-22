@@ -14,6 +14,7 @@
 .sheet img,.cut img{position:absolute;left:0;top:0;max-width:none}
 .cut{position:absolute;overflow:hidden}
 .rig{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+.ground{overflow:hidden}
 .vg{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .d{font-family:"Saira Semi Condensed",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:.96;white-space:nowrap}
 .m{font-family:"B612 Mono",monospace;font-weight:400;white-space:nowrap}
@@ -36,7 +37,7 @@
 <!-- U8: the Rovo agent. Match cut on 53/100, then the panel board slides in and one trace joins both scores. Then it asks before it writes. -->
 
 <div class="stage" id="u8-stage" style="overflow:visible"><div id="u8-slide">
-<div class="ground" id="u8-gnd"><div class="vg" style="transform:scaleX(-1)"><img class="pl" id="u8-plate" src="assets/plates/board.jpg" alt=""></div><img class="vg" src="assets/vignette.png" alt=""></div>
+<div class="ground"><div class="vg" id="u8-gnd"><div class="vg" style="transform:scaleX(-1)"><img class="pl" id="u8-plate" src="assets/plates/board.jpg" alt=""></div></div><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="rig" id="u8-rig"><svg width="0" height="0" style="position:absolute"><filter id="u8-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u8-lens">
 <div class="cam" id="u8-camL" data-layout-allow-overflow><div class="sheet" style="left:24px;top:345px;width:458px;height:245px"><img src="assets/shots/f50.jpg" width="1280" height="720" alt="" style="left:-24px;top:-345px"><div id="u8-lL"></div></div></div>
 <div class="cam" id="u8-camR" data-layout-allow-overflow><div class="abs" id="u8-sh" style="left:862px;top:56px;width:394px;height:449px;border-radius:8px;box-shadow:0 26px 80px rgba(4,16,12,.55)"></div>
@@ -64,9 +65,9 @@ const cell=(v,fn)=>{let x=v;fn(v);return{get v(){return x},set v(n){x=n;fn(n)}}}
 const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id+"-f").firstElementChild;
   const c=cell(0,n=>{el.style.filter=n<.02?"none":`url(#${P}-${id}-f)`;f.setAttribute("stdDeviation",`${(sx*n).toFixed(2)} ${(sy*n).toFixed(2)}`)});
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
-// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); the rest dims by a third at most, and only while pointed at
-const light=(id,r,{z=3,a=.33}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
-  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
+// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); a white veil lets everything else fade back into the paper, only while pointed at
+const light=(id,r,{z=3,a=.58}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
+  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"#fff","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
     dash={pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},K=mk("path",{stroke:"#0C3B2C",...dash},sv),G=mk("path",{stroke:"#E0AE4F",...dash},sv),O=["#0C3B2C","#E0AE4F","#07110D"].map(f=>mk("circle",{fill:f},sv));
   const draw=()=>{const{x,y,w,h,z,k}=s,c=Math.min(16/z,h*.3),q=`M${x} ${y}L${x+w-c} ${y}L${x+w} ${y+c}L${x+w} ${y+h-c}L${x+w-c} ${y+h}L${x+c} ${y+h}L${x} ${y+h-c}Z`;
     D.setAttribute("d","M-3000 -3000H6000V6000H-3000Z"+q);K.setAttribute("d",q);G.setAttribute("d",q);K.setAttribute("stroke-width",9/z);G.setAttribute("stroke-width",4.4/z);[17,12.5,6].forEach((r,i)=>{O[i].setAttribute("cx",x);O[i].setAttribute("cy",y);O[i].setAttribute("r",Math.max(0,r*k/z))})};draw();

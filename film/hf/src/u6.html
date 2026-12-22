@@ -15,7 +15,7 @@ cam(C,0,W,.44,"power4.out");smear("lens",0,.3,34,0);
 const by=540+(660-636)*2.42,a=trace("ov",[[-20,820],[250,820],[340,730],[340,by+46]],{w:5.5}),v=via("ov",340,by+46,13);a.draw(T(65.44),.3,0,1,"power2.out");v.pop(T(65.7));
 const K=cursor("cur",1240,1000,1.25);K.show(T(65.5));K.go(T(65.48),960+(170-394)*2.42,by+8,.32);K.press(T(65.86));press("hit1",T(65.86));swap("f24",T(65.92));K.hide(T(66.02));a.erase(T(66.0),.16);v.out(T(66.0));
 tl.to(C,{y:"+=1000",duration:.5,ease:"power3.inOut"},T(66.06));tl.to(C2,{y:Q.y,duration:.54,ease:"back.out(1.08)"},T(66.1));smear("lens",T(66.06),.46,0,30);
-const L=light("l1",{x:206,y:34.3,w:175,h:19.5},{z:3.9,a:.2});L.on(T(66.56),.34);L.clear(T(67.3));L.off(T(67.98),.2);
+const L=light("l1",{x:208.2,y:34.3,w:172.8,h:19.5},{z:3.9,a:.5});L.on(T(66.56),.34);L.clear(T(67.3));L.off(T(67.98),.2);
 // print only what the banner says; the trace runs from its own words to the underline
 const j=trace("ov",[[1658,339],[1690,339],[1712,361],[1712,758],[1688,782],[172,782]],{w:7});j.draw(T(66.78),.5,0,1,"power2.inOut");print("n",T(66.72),.36,"r","power2.out");wipe("n",T(68.0),.18,"r");j.erase(T(68.0),.18);
 tl.to($("gnd"),{y:30,duration:.52,ease:"power3.inOut"},T(66.06));

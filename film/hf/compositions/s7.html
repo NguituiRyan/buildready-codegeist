@@ -14,6 +14,7 @@
 .sheet img,.cut img{position:absolute;left:0;top:0;max-width:none}
 .cut{position:absolute;overflow:hidden}
 .rig{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+.ground{overflow:hidden}
 .vg{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .d{font-family:"Saira Semi Condensed",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:.96;white-space:nowrap}
 .m{font-family:"B612 Mono",monospace;font-weight:400;white-space:nowrap}
@@ -24,11 +25,11 @@
 .push{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
 .push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 .shade{position:absolute;left:0;top:0;width:1920px;height:1080px}
-#s7-a{position:absolute;left:104px;top:196px;font-size:178px}
-#s7-b{position:absolute;left:108px;top:446px;font-size:72px;line-height:1.08;font-weight:600}
+#s7-a{position:absolute;left:100px;top:196px;font-size:162px}
+#s7-b{position:absolute;left:104px;top:424px;font-size:68px;line-height:1.08;font-weight:600}
 #s7-b2{display:inline-block}
-#s7-c{position:absolute;left:108px;top:680px;font-size:32px}
-#s7-d{position:absolute;left:108px;top:772px;font-size:38px;line-height:1.42}
+#s7-c{position:absolute;left:104px;top:636px;font-size:40px;line-height:1.28}
+#s7-d{position:absolute;left:104px;top:782px;font-size:38px;line-height:1.42}
 </style>
 <div id="root" data-composition-id="s7" data-start="0" data-duration="8" data-width="1920" data-height="1080">
 <!-- S7: the part lands, the light turns green, and the end card stands still. -->
@@ -39,7 +40,7 @@
 <svg class="ov" id="s7-ov" viewBox="0 0 1920 1080"></svg>
 <div class="d" id="s7-a">BuildReady</div>
 <div class="d" id="s7-b">Know your hardware build<br>is ready <span class="gold" id="s7-b2">before build day.</span></div>
-<div class="m" id="s7-c">github.com/NguituiRyan/buildready-codegeist</div>
+<div class="t" id="s7-c">github.com/NguituiRyan/<br>buildready-codegeist</div>
 <div class="t" id="s7-d">Ryan Nguitui and Gitahi Githinji<br>Atlassian Codegeist 2026</div>
 </div>
 </div>
@@ -59,9 +60,9 @@ const cell=(v,fn)=>{let x=v;fn(v);return{get v(){return x},set v(n){x=n;fn(n)}}}
 const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id+"-f").firstElementChild;
   const c=cell(0,n=>{el.style.filter=n<.02?"none":`url(#${P}-${id}-f)`;f.setAttribute("stdDeviation",`${(sx*n).toFixed(2)} ${(sy*n).toFixed(2)}`)});
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
-// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); the rest dims by a third at most, and only while pointed at
-const light=(id,r,{z=3,a=.33}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
-  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
+// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); a white veil lets everything else fade back into the paper, only while pointed at
+const light=(id,r,{z=3,a=.58}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
+  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"#fff","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
     dash={pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},K=mk("path",{stroke:"#0C3B2C",...dash},sv),G=mk("path",{stroke:"#E0AE4F",...dash},sv),O=["#0C3B2C","#E0AE4F","#07110D"].map(f=>mk("circle",{fill:f},sv));
   const draw=()=>{const{x,y,w,h,z,k}=s,c=Math.min(16/z,h*.3),q=`M${x} ${y}L${x+w-c} ${y}L${x+w} ${y+c}L${x+w} ${y+h-c}L${x+w-c} ${y+h}L${x+c} ${y+h}L${x} ${y+h-c}Z`;
     D.setAttribute("d","M-3000 -3000H6000V6000H-3000Z"+q);K.setAttribute("d",q);G.setAttribute("d",q);K.setAttribute("stroke-width",9/z);G.setAttribute("stroke-width",4.4/z);[17,12.5,6].forEach((r,i)=>{O[i].setAttribute("cx",x);O[i].setAttribute("cy",y);O[i].setAttribute("r",Math.max(0,r*k/z))})};draw();
@@ -102,7 +103,7 @@ const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 tl.fromTo($("sh"),{opacity:0},{opacity:1,duration:.9,ease:"power2.inOut"},T(107.3));
-const a=trace("ov",[[-20,440],[60,440],[84,416],[924,416]],{w:7}),v=via("ov",924,416,16);
+const a=trace("ov",[[-20,416],[56,416],[80,392],[832,392]],{w:7}),v=via("ov",832,392,16);
 a.draw(T(107.66),.6,0,1,"power2.inOut");v.pop(T(108.2));tl.to($("push"),{scale:1.03,duration:5.2,ease:"sine.inOut"},T(109.1));print("a",T(107.76),.46);
 print("b",T(108.5),.6);print("b2",T(109.56),.34);print("c",T(110.5),.55,"r","none");print("d",T(110.95),.45);
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);

@@ -14,6 +14,7 @@
 .sheet img,.cut img{position:absolute;left:0;top:0;max-width:none}
 .cut{position:absolute;overflow:hidden}
 .rig{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+.ground{overflow:hidden}
 .vg{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .d{font-family:"Saira Semi Condensed",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:.96;white-space:nowrap}
 .m{font-family:"B612 Mono",monospace;font-weight:400;white-space:nowrap}
@@ -32,7 +33,7 @@
 <div id="root" data-composition-id="s4" data-start="0" data-duration="12.7" data-width="1920" data-height="1080">
 <!-- S4: the row for each part leaves the table and stands beside the part it is about. Every card is cut from the real table. -->
 
-<div class="stage" id="s4-stage"><div class="ground" id="s4-gnd"><div class="vg"><img class="pl" id="s4-plate" src="assets/plates/board.jpg" alt=""></div><img class="vg" src="assets/vignette.png" alt=""></div>
+<div class="stage" id="s4-stage"><div class="ground"><div class="vg" id="s4-gnd"><div class="vg"><img class="pl" id="s4-plate" src="assets/plates/board.jpg" alt=""></div></div><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="push" id="s4-push"><video id="s4-vid" class="clip" muted playsinline data-start="0" data-duration="12.7" data-track-index="0" src="assets/3d/risks.mp4"></video></div><img class="vg" src="assets/vignette.png" alt="">
 <div class="shade" style="background:linear-gradient(270deg,rgba(4,16,12,.6),rgba(4,16,12,0) 56%)"></div>
 <svg class="ov" id="s4-ov" viewBox="0 0 1920 1080"></svg>
@@ -60,9 +61,9 @@ const cell=(v,fn)=>{let x=v;fn(v);return{get v(){return x},set v(n){x=n;fn(n)}}}
 const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id+"-f").firstElementChild;
   const c=cell(0,n=>{el.style.filter=n<.02?"none":`url(#${P}-${id}-f)`;f.setAttribute("stdDeviation",`${(sx*n).toFixed(2)} ${(sy*n).toFixed(2)}`)});
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
-// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); the rest dims by a third at most, and only while pointed at
-const light=(id,r,{z=3,a=.33}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
-  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
+// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); a white veil lets everything else fade back into the paper, only while pointed at
+const light=(id,r,{z=3,a=.58}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
+  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"#fff","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
     dash={pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},K=mk("path",{stroke:"#0C3B2C",...dash},sv),G=mk("path",{stroke:"#E0AE4F",...dash},sv),O=["#0C3B2C","#E0AE4F","#07110D"].map(f=>mk("circle",{fill:f},sv));
   const draw=()=>{const{x,y,w,h,z,k}=s,c=Math.min(16/z,h*.3),q=`M${x} ${y}L${x+w-c} ${y}L${x+w} ${y+c}L${x+w} ${y+h-c}L${x+w-c} ${y+h}L${x+c} ${y+h}L${x} ${y+h-c}Z`;
     D.setAttribute("d","M-3000 -3000H6000V6000H-3000Z"+q);K.setAttribute("d",q);G.setAttribute("d",q);K.setAttribute("stroke-width",9/z);G.setAttribute("stroke-width",4.4/z);[17,12.5,6].forEach((r,i)=>{O[i].setAttribute("cx",x);O[i].setAttribute("cy",y);O[i].setAttribute("r",Math.max(0,r*k/z))})};draw();
@@ -102,7 +103,7 @@ const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s
 const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const TK={"1": {"SHT21": [556.8, 583.2, 3.9], "BME280": [1985.4, -11.7, 5.096], "ANT1": [1564.4, -641.6, 6.917]}, "27": {"SHT21": [-2308.3, 1225.6, 3.056], "BME280": [556.8, 583.2, 3.7], "ANT1": [1128.7, -619.4, 5.3]}, "53": {"SHT21": [-7181.8, -45014.7, -0.222], "BME280": [4355.3, 4298.4, 1.359], "ANT1": [518.4, 604.8, 2.75]}},S=1.025,U=2.42,Z=2.9;
+const TK={"1": {"SHT21": [556.8, 583.2, 3.9], "BME280": [1985.4, -11.7, 5.096], "ANT1": [1564.4, -641.6, 6.917]}, "27": {"SHT21": [-2308.3, 1225.6, 3.056], "BME280": [556.8, 583.2, 3.7], "ANT1": [1128.7, -619.4, 5.3]}, "53": {"SHT21": [-7181.8, -45014.7, -0.222], "BME280": [4355.3, 4298.4, 1.359], "ANT1": [518.4, 604.8, 2.75]}},S=1.025,U=2.32,Z=2.9;
 // name, badge and reason of one table row, cut from the stitched panel; y0..y1 is the reason block, n the name box, b the badge box (panel pixels)
 const row=(id,n,b,y0,y1)=>{const el=$(id),h=y1-y0,nh=n[3]-n[1],mk=(x0,Y0,x1,Y1)=>{const c=document.createElement("div");c.className="cut";c.style.width=x1-x0+"px";c.style.height=Y1-Y0+"px";c.innerHTML='<img src="assets/shots/panel.jpg" width="782" height="1620" alt="" style="left:'+-x0+'px;top:'+-Y0+'px">';return c};
   const bk=document.createElement("div");bk.className="back";bk.style.cssText="left:0;top:0;width:308px;height:"+(h+nh+20)+"px";const N=mk(...n),B=mk(...b),W=mk(484,y0,772,y1);[bk,N,B,W].forEach(x=>el.appendChild(x));el.style.width="308px";el.style.height=h+nh+20+"px";
