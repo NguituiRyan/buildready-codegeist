@@ -34,7 +34,7 @@ const p1=pt(TK,1,"SHT21",[557,583],S),q1=[p1[0]+184,p1[1]-30],t1=trace("ov",link
 drift(T(37.1),T(38.6),S);drift(T(40.3),T(45.6),S,1.03);drift(T(47.2),T(48.7),S);for(const t of[38.95,46.0])tl.set($("ov"),{scale:1},T(t));
 print("o1",T(37.96),.3,"r","power3.out");
 // off to the BME280 site
-const leave=(t,ids,tr,v,r)=>{ids.forEach(i=>wipe(i,t,.2,"l"));tr.erase(t,.2);v.out(t);if(r)tl.to(r.el,{x:"-=1500",duration:.42,ease:"power3.in"},t-.06)};
+const leave=(t,ids,tr,v,r)=>{ids.forEach(i=>wipe(i,t,.2,"l"));tr.erase(t,.2);v.out(t);if(r)tl.to(r.el,{x:"-=2100",duration:.42,ease:"power3.in"},t-.06)};
 leave(T(38.66),["o1"],t1,v1);tl.to([R1.bk,R1.N,R1.B,R1.W],{x:"-=2000",duration:.44,ease:"power3.in"},T(38.6));push(T(38.7),1,.5);
 const show=(r,t)=>tl.fromTo(r.el,{clipPath:"inset(0px 100% 0px 0px)"},{clipPath:"inset(-40px -40px -40px -40px)",duration:.34,ease:"power3.out"},t);
 park(R2,X,690);tl.set(R2.el,{clipPath:"inset(0px 100% 0px 0px)"},0);push(T(39.62),S,.6);

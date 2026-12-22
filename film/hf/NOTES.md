@@ -20,3 +20,6 @@
 - Track json: `{"<render frame>": {"<label>": [x at 1920, y at 1080, depth]}}`. Keys read: risks 1 SHT21, 27 BME280, 53 ANT1; two 1 NODE and GATEWAY; stack 276 "layer 1" to "layer 5". Missing keys fall back to positions measured on the previews.
 ## The seven notes of 13:12
 1 count on the clean board, 2 crisp trace frame and 33% dim only while pointing, 3 vignette under the sheets and half the grain, 4 whole lines in held frames, 5 slow push on holds, weight on entries, three kinds of cut, 6 one plate file, 7 names above.
+## 17:10
+Overlays S1 to S7 sit on the final poses (risks, two, end from dl/board; stack, gauge, reveal from dl/w3). After any new `assets/3d/*-track.json` or plate, run `node film/hf/build.mjs` (the tracks are written into the scenes) and commit compositions/. U2 and U8 show the plate mirrored, so its bright spot is never behind their type. `thumbnail.html` is a plain 1280x720 page (no composition id): screenshot it with Chrome.
+Not seen in Chrome yet: everything since 13:12. Checked with a sketch made from the timelines (no shadows, gradients, blur).

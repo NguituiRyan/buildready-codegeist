@@ -94,7 +94,7 @@ const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s
 const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const TK=null,p=pt(TK,1,"NODE",[782,552],1.02),q=pt(TK,1,"GATEWAY",[1741,526],1.02);push(0,1.02,.9);
+const TK={"1": {"NODE": [781.8, 552.2, 47.633], "GATEWAY": [1741.2, 526.1, 47.91]}},p=pt(TK,1,"NODE",[782,552],1.02),q=pt(TK,1,"GATEWAY",[1741,526],1.02);push(0,1.02,.9);
 const u=trace("ov",[[p[0],p[1]-34],[p[0],344],[p[0]-88,256],[100,256]],{w:6}),v=via("ov",p[0],p[1]-34,13),w=trace("ov",[[q[0],q[1]-30],[q[0],330],[q[0]-74,256],[1184,256]],{w:6}),x=via("ov",q[0],q[1]-30,13);
 v.pop(T(85.5));u.draw(T(85.54),.4);print("a",T(85.74),.3);x.pop(T(86.5));w.draw(T(86.54),.4);print("b",T(86.74),.3);
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
