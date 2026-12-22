@@ -13,7 +13,7 @@
  "crf": 16,
  "audio": "film/audio/mix.flac",
  "name": "buildready",
- "note": "full 1 with thumbnail",
+ "note": "full 1, stack from its raw frames",
  "prep": "python3 film/hf/final_clips.py gauge stack reveal",
  "assets": [
   {
@@ -33,11 +33,6 @@
   },
   {
    "run": 51074447689,
-   "artifact": "clip-stk",
-   "to": "dl/world"
-  },
-  {
-   "run": 51074447689,
    "artifact": "clip-holdgau",
    "to": "dl/world"
   },
@@ -50,6 +45,26 @@
    "run": 51074447689,
    "artifact": "clip-holdrev",
    "to": "dl/world"
+  },
+  {
+   "run": 51074447689,
+   "artifact": "frames-stk-00",
+   "to": "dl/world/stk0"
+  },
+  {
+   "run": 51074447689,
+   "artifact": "frames-stk-01",
+   "to": "dl/world/stk1"
+  },
+  {
+   "run": 51074447689,
+   "artifact": "frames-stk-02",
+   "to": "dl/world/stk2"
+  },
+  {
+   "run": 51074447689,
+   "artifact": "frames-stk-03",
+   "to": "dl/world/stk3"
   }
  ]
 }

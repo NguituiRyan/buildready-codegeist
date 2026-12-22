@@ -63,7 +63,7 @@ jobs:
           key: blender-${{ fromJSON(needs.plan.outputs.cfg).blender }}-linux-x64
           fail-on-cache-miss: true
       - name: Libraries
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libice6 libgl1 libegl1 >/dev/null
+        run: bash film/tools/apt.sh libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libice6 libgl1 libegl1
       - name: Render ${{ matrix.part.id }}
         env:
           PART: ${{ toJSON(matrix.part) }}
@@ -89,7 +89,7 @@ jobs:
         scene: ${{ fromJSON(needs.plan.outputs.scenes) }}
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+      - run: bash film/tools/apt.sh ffmpeg
       - uses: actions/download-artifact@v4
         with: { pattern: "frames-${{ matrix.scene.name }}-[0-9][0-9]", path: frames, merge-multiple: true }
       - name: Join

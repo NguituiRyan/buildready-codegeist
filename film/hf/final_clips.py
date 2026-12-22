@@ -21,6 +21,10 @@ def lay(name, frames, holds, edge):          # frames rendered only left of `edg
     return out | holds
 S = json.load(open("film/world.blender.json")); st = {s["name"]: s for s in S["scenes"]}
 idx = lambda n: {f: f"{W3}/{n}-{i:03d}.png" for i, f in enumerate(st[n]["stills"])}
+def stk():                                   # straight from the frame artifacts (dl/world/stk*/00020.png ...), or from a finished clip-stk
+    r = {f: p for d in glob.glob(W3 + "/stk[0-9]") for f, p in raw(d).items()}
+    if r: assert sorted(r) == sorted(st["stk"]["stills"]), (len(r), "frames of", len(st["stk"]["stills"]))
+    return r or idx("stk")
 def go(k):
     if k == "open": n = raw("dl/open") | {96: B + "/open-hold-000.png", 120: B + "/open-hold-001.png"}
     if k == "risks": n = raw("dl/risks") | {1: B + "/risks-hold-000.png", 27: B + "/risks-hold-001.png", 53: B + "/risks-hold-002.png"}
@@ -28,6 +32,6 @@ def go(k):
     if k == "end": n = split(B + "/end.mp4", 1, T + "/end") | {70: B + "/end-hold-000.png"}
     if k == "reveal": n = split(W3 + "/revA.mp4", 1, T + "/revA") | split(W3 + "/revB.mp4", 85, T + "/revB") | idx("holdrev")
     if k == "gauge": n = lay("gau", idx("gau"), idx("holdgau"), .64)
-    if k == "stack": n = lay("stk", idx("stk"), idx("holdstk"), .60); [n.__setitem__(a, n[b]) for a, b in ((75, 31), (150, 86), (200, 161), (265, 211), (315, 276))]
+    if k == "stack": n = lay("stk", stk(), idx("holdstk"), .60); [n.__setitem__(a, n[b]) for a, b in ((75, 31), (150, 86), (200, 161), (265, 211), (315, 276))]
     clips.build(k, "", n, final=True)
 for k in sys.argv[1:]: go(k)
