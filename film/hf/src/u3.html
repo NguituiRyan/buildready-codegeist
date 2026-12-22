@@ -10,7 +10,9 @@
 <script>
 const C=$("cam");put(C,V(397,150,2.44,960,900));
 cam(C,0,V(397,892,2.44),.78,"power3.out");smear("lens",0,.6,0,34);
-const L=light("l1",{x:484,y:622,w:292,h:640},{a:.6,soft:12});L.on(T(34.74),.22);
+const L=light("l1",{x:484,y:622,w:292,h:640},{soft:7});L.on(T(34.74),.22);
 L.to(T(35.34),{x:380,w:100},.32);
+// on to the first part: S4 lifts this row out of the table
+cam(C,T(35.92),V(397,1187,2.44),.34);smear("lens",T(35.92),.34,0,30);L.to(T(35.92),{x:26,y:1043,w:752,h:86},.34);
 tl.fromTo($("gnd"),{y:44},{y:-40,duration:.78,ease:"power3.out"},0);
 </script>

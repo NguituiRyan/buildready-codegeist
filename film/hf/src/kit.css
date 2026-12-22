@@ -18,3 +18,6 @@
 .gold{color:#E0AE4F}.abs{position:absolute}
 .chip{position:absolute;background:#0C3B2C;padding:20px 34px 24px 34px;clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
 .cursor{position:absolute;left:0;top:0;width:46px;height:62px}
+.push{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+.push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+.shade{position:absolute;left:0;top:0;width:1920px;height:1080px}

@@ -1,0 +1,40 @@
+<!-- U5: one click, nine sub-tasks land, then into BUILD-4: facts, order-by date, done when. -->
+<style>
+#u5-n9{position:absolute;left:1216px;top:96px;font-size:760px;line-height:.8;letter-spacing:-.03em}
+#u5-n9b{position:absolute;left:1206px;top:742px;font-size:142px}
+#u5-n9c{position:absolute;left:1212px;top:902px;font-size:42px}
+</style>
+<div class="stage">
+<div class="ground" id="gnd"><img src="assets/plates/b.jpg" alt=""></div>
+<lens id="lens">
+<div class="cam" id="cam" data-layout-allow-overflow><div class="sheet" style="left:0;top:0;width:1280px;height:720px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt=""><img id="f20" src="assets/shots/f20.jpg" width="1280" height="720" alt=""><div class="abs" id="hit1" style="left:36px;top:324px;width:226px;height:32px;border-radius:4px;background:#0b1f1a;opacity:0"></div></div></div>
+<div class="cam" id="cam2" data-layout-allow-overflow><div class="sheet" id="tab" style="left:36px;top:107px;width:425px;height:413px"><div id="rows"></div><div class="dim" id="l1"></div></div></div>
+<div class="cam" id="cam3" data-layout-allow-overflow><div class="sheet" style="left:0;top:56px;width:782px;height:1164px"><img src="assets/shots/sub.jpg" width="782" height="1220" alt="" style="top:-56px"><div class="dim" id="l2"></div></div></div>
+</lens>
+<div class="d" id="n9">9</div><div class="d gold" id="n9b">sub-tasks</div><div class="m" id="n9c">BUILD-3 to BUILD-11</div>
+<cursor id="cur"/>
+</div>
+<script>
+const C=$("cam"),C2=$("cam2"),C3=$("cam3");put(C,V(212,596,3.7,960,560));swap("f20",0,0);gsap.set(C3,{opacity:0});
+const Z=2.3,TV={x:76-36*Z,y:65-107*Z,scale:Z};put(C2,{...TV,y:TV.y+1080});
+cam(C,0,V(250,352,3.5,960,500),.36,"power3.inOut");smear("lens",0,.36,2,18);
+const K=cursor("cur",1180,900,1.25);K.show(T(57.14));K.go(T(57.14),960+(160-250)*3.5,500+(343-352)*3.5,.34);K.press(T(57.5));press("hit1",T(57.5));swap("f20",T(57.55));K.hide(T(57.98));
+// the page scrolls to the sub-tasks
+tl.to(C,{y:"-=1080",duration:.5,ease:"power3.inOut"},T(58.02));tl.fromTo(C,{opacity:1},{opacity:0,duration:.01,immediateRender:false},T(58.5));tl.to(C,{y:"-=900",duration:.01},T(58.5));tl.to(C2,{y:TV.y,duration:.5,ease:"power3.inOut"},T(58.02));smear("lens",T(58.02),.5,0,24);
+const E=[107,147,187.5,227.5,267.5,307.5,347.5,388,432,476,520];
+E.slice(0,-1).forEach((y,i)=>{const e=document.createElement("div");e.className="cut";e.id=P+"-r"+i;Object.assign(e.style,{left:"0px",top:y-107+"px",width:"425px",height:E[i+1]-y+"px"});
+  e.innerHTML=`<img src="assets/shots/f21.jpg" width="1280" height="720" alt="" style="left:-36px;top:${-y}px">`;$("rows").appendChild(e);
+  if(i)tl.fromTo(e,{x:470},{x:0,duration:.3,ease:"power4.out"},T(58.33+.16*i))});
+const N=$("n9"),cnt=cell(0,v=>{N.textContent=Math.max(1,Math.round(v))});
+for(let i=1;i<=9;i++)tl.set(cnt,{v:i},T(58.45+.16*(i-1)));
+print("n9",T(58.42),.22,"d","power3.out");print("n9b",T(59.2),.34);print("n9c",T(59.95),.4,"r","none");
+// into BUILD-4: the row's own words become the sub-task's title
+const L1=light("l1",{x:4,y:82,w:417,h:37});L1.on(T(60.5),.25);
+gsap.set($("cur"),{});K.go(T(60.35),1500,700,.02);K.show(T(60.5),.05);K.go(T(60.5),76+(258-36)*Z,65+(212-107)*Z,.4);K.press(T(60.98));K.hide(T(61.04),.08);
+wipe("n9",T(61.0),.2,"r");wipe("n9b",T(61.0),.2,"r");wipe("n9c",T(61.0),.2,"r");L1.off(T(61.0),.2);
+cam(C2,T(61.02),V(244,208,4.59,960,470),.38,"power2.in");
+put(C3,V(219.5,132,2.7,960,470));tl.set(C3,{opacity:1},T(61.4));tl.set(C2,{opacity:0},T(61.4));tl.to(C3,{...V(219.5,132,2.82,960,470),duration:.3,ease:"power3.out"},T(61.4));
+cam(C3,T(61.8),V(392,914,2.4),.62);smear("lens",T(61.8),.62,0,34);
+const L2=light("l2",{x:36,y:639,w:728,h:164});L2.on(T(62.34),.25);L2.to(T(62.84),{y:762,h:41},.3);L2.to(T(63.86),{x:28,y:950,w:330,h:124},.36);
+tl.fromTo($("gnd"),{y:36},{y:0,duration:.5,ease:"power3.inOut"},T(58.02)).to($("gnd"),{y:-40,duration:.62,ease:"power3.inOut"},T(61.8));
+</script>

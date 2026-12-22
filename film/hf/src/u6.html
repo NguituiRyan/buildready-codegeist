@@ -1,0 +1,16 @@
+<!-- U6: run it again; the green banner says nothing new was created. -->
+<style>
+</style>
+<div class="stage">
+<div class="ground" id="gnd"><img src="assets/plates/b.jpg" alt=""></div>
+<lens id="lens"><div class="cam" id="cam" data-layout-allow-overflow><div class="sheet" style="left:0;top:0;width:1280px;height:720px"><img src="assets/shots/f10.jpg" width="1280" height="720" alt=""><img id="f24" src="assets/shots/f24.jpg" width="1280" height="720" alt=""><div class="dim" id="l1"></div><div class="abs" id="hit1" style="left:36px;top:644px;width:226px;height:32px;border-radius:4px;background:#0b1f1a;opacity:0"></div></div></div></lens>
+<cursor id="cur"/>
+</div>
+<script>
+const C=$("cam"),W=V(260,600,3.3);put(C,{...W,x:W.x-2300});swap("f24",0,0);
+cam(C,0,W,.4,"power3.out");smear("lens",0,.32,40,0);
+const K=cursor("cur",1240,1000,1.25);K.show(T(65.5));K.go(T(65.46),960+(160-260)*3.3,540+(663-600)*3.3,.34);K.press(T(65.86));press("hit1",T(65.86));swap("f24",T(65.92));K.hide(T(66.02));
+cam(C,T(66.06),V(240,132,4.3,960,520),.52);smear("lens",T(66.06),.52,0,34);
+const L=light("l1",{x:36,y:99,w:733,h:63});L.on(T(66.5),.25);
+tl.fromTo($("gnd"),{x:-50,y:-20},{x:0,duration:.4,ease:"power3.out"},0).to($("gnd"),{y:26,duration:.52,ease:"power3.inOut"},T(66.06));
+</script>

@@ -1,0 +1,41 @@
+<!-- U8: the Rovo agent. Match cut on 53/100, then the panel board slides in and one trace joins both scores. Then it asks before it writes. -->
+<style>
+#u8-tr{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible}
+.u8-board{position:absolute;left:0;top:0;width:1280px;height:720px}
+.u8-board img,.u8-board .hold{position:absolute;left:0;top:0}
+#u8-a1{position:absolute;left:62px;top:112px;font-size:148px}
+#u8-a2{position:absolute;left:62px;top:842px;font-size:148px}
+#u8-w1{position:absolute;left:72px;top:340px;font-size:190px}
+#u8-slide{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;box-shadow:0 0 90px rgba(4,16,12,.8)}
+</style>
+<div class="stage" id="stage" style="overflow:visible"><div id="slide">
+<div class="ground" id="gnd"><img src="assets/plates/c.jpg" alt=""></div>
+<lens id="lens">
+<div class="cam" id="camL" data-layout-allow-overflow><div class="sheet" style="left:24px;top:345px;width:458px;height:245px"><img src="assets/shots/f50.jpg" width="1280" height="720" alt="" style="left:-24px;top:-345px"><div class="dim" id="lL"></div></div></div>
+<div class="cam" id="camR" data-layout-allow-overflow><div class="abs" id="sh" style="left:862px;top:56px;width:394px;height:449px;border-radius:8px;box-shadow:0 26px 80px rgba(4,16,12,.55)"></div>
+<div class="u8-board" id="bR"><img src="assets/shots/f50.jpg" width="1280" height="720" alt=""><div class="abs" style="left:0;top:0;width:1280px;height:720px;overflow:hidden"><div class="dim" id="lR"></div></div></div></div>
+<div class="cam" id="camQ" data-layout-allow-overflow><div class="sheet" style="left:858px;top:118px;width:398px;height:322px"><img src="assets/shots/f52.jpg" width="1280" height="720" alt="" style="left:-858px;top:-118px"><div class="dim" id="lQ"></div></div></div>
+</lens>
+<svg id="tr"></svg>
+<div class="d" id="a1">Same engine</div><div class="d gold" id="a2">Same answer</div>
+<div class="d" id="w1">Waits<br>for a <span class="gold">yes</span></div>
+</div></div>
+<script>
+const R=$("camR"),LL=$("camL"),Q=$("camQ"),zR=2.2,zL=1.9,VR={x:1010-862*zR,y:46-56*zR,scale:zR},VL={x:44-24*zL,y:318-345*zL,scale:zL},zQ=2.7,VQ={x:806-858*zQ,y:105-118*zQ,scale:zQ};
+put(R,V(963,197,6.25,960,500));put(LL,{...VL,x:VL.x-1000});put(Q,{...VQ,y:VQ.y+1100});
+const lR=light("lR",{x:870,y:184,w:186,h:26}),lL=light("lL",{x:8,y:156,w:414,h:26}),lQ=light("lQ",{x:70,y:8,w:324,h:78});
+tl.set($("lR"),{opacity:1},0);lR.off(T(72.95),.3);
+tl.fromTo($("bR"),{clipPath:"inset(0px 0px 0px 0px round 0px)"},{clipPath:"inset(56px 24px 215px 862px round 8px)",duration:.62,ease:"power3.inOut"},T(72.92));tl.fromTo($("sh"),{opacity:0},{opacity:1,duration:.2},T(73.4));
+cam(R,T(72.92),VR,.72);
+tl.to(LL,{x:VL.x,duration:.5,ease:"power4.out"},T(74.95));
+const xa=X=>VL.x+X*zL,ya=Y=>VL.y+Y*zL,xb=X=>VR.x+X*zR,yb=Y=>VR.y+Y*zR,y1=ya(524),y2=yb(209);
+const v1=via("tr",xa(159),y1,12),t1=trace("tr",[[xa(159),y1],[912,y1],[962,y1-50],[962,y2+50],[1012,y2],[xb(1048),y2]],{w:6}),v2=via("tr",xb(1048),y2,12);
+$("tr").appendChild(v1.g);v1.pop(T(75.42));t1.draw(T(75.46),.72,0,1,"power2.inOut");v2.pop(T(76.12));lL.on(T(75.46),.3);lR.on(T(76.0),.3);
+print("a1",T(75.6),.36);print("a2",T(77.0),.36);
+// scrolls down the chat to the confirm message
+const t=T(78.86);wipe("a1",t,.2);wipe("a2",t,.2);t1.erase(t,.26);v1.out(t);v2.out(t);
+tl.to(LL,{x:VL.x-1000,duration:.4,ease:"power3.in"},t);tl.to(R,{y:"-=1200",duration:.55,ease:"power3.inOut"},t+.08);tl.to(Q,{y:VQ.y,duration:.55,ease:"power3.inOut"},t+.08);smear("lens",t+.08,.55,0,26);
+lQ.on(T(79.55),.3);lQ.to(T(81.3),{x:14,y:128,w:368,h:100},.36);lQ.to(T(83.3),{x:14,y:236,w:122,h:24},.36);
+print("w1",T(83.36),.4);
+tl.to($("slide"),{x:-2100,duration:.42,ease:"power3.in"},T(84.96));
+</script>

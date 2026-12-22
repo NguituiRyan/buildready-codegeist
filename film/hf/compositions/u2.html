@@ -20,6 +20,9 @@
 .gold{color:#E0AE4F}.abs{position:absolute}
 .chip{position:absolute;background:#0C3B2C;padding:20px 34px 24px 34px;clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
 .cursor{position:absolute;left:0;top:0;width:46px;height:62px}
+.push{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+.push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+.shade{position:absolute;left:0;top:0;width:1920px;height:1080px}
 #u2-world{position:absolute;left:0;top:0;width:1920px;height:3240px}
 #u2-rows .m{position:absolute;left:908px;font-size:38px;line-height:46px}
 #u2-bus{position:absolute;left:0;top:0;width:1920px;height:3240px;overflow:visible}
@@ -30,7 +33,7 @@
 <div class="stage">
 <div class="ground" id="u2-gnd"><img src="assets/plates/b.jpg" alt=""></div>
 <svg width="0" height="0" style="position:absolute"><filter id="u2-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u2-lens"><div id="u2-world" data-layout-allow-overflow>
-<div class="cam" id="u2-cam"><div class="sheet" style="left:0;top:0;width:1280px;height:720px;box-shadow:none"><img src="assets/shots/f01.jpg" width="1280" height="720" alt=""><img id="u2-menu" src="assets/shots/f02.jpg" width="1280" height="720" alt=""><div class="abs" id="u2-hit1" style="left:77px;top:158px;width:30px;height:31px;border-radius:4px;background:#0b2a55;opacity:0"></div><div class="abs" id="u2-hit2" style="left:76px;top:205px;width:222px;height:36px;background:#0b2a55;opacity:0"></div></div></div>
+<div class="cam" id="u2-cam"><div class="sheet" style="left:0;top:0;width:1280px;height:336px;box-shadow:none"><img src="assets/shots/f01.jpg" width="1280" height="720" alt=""><img id="u2-menu" src="assets/shots/f02.jpg" width="1280" height="720" alt=""><div class="abs" id="u2-hit1" style="left:77px;top:158px;width:30px;height:31px;border-radius:4px;background:#0b2a55;opacity:0"></div><div class="abs" id="u2-hit2" style="left:76px;top:205px;width:222px;height:36px;background:#0b2a55;opacity:0"></div></div></div>
 <div class="cam" id="u2-cam2"><div class="sheet" style="left:20px;top:148px;width:482px;height:106px;border-radius:6px"><img src="assets/shots/f10.jpg" width="1280" height="720" alt="" style="left:-20px;top:-148px"><div class="dim" id="u2-l1"></div><div class="abs" id="u2-hit3" style="left:336px;top:66px;width:124px;height:32px;border-radius:3px;background:#061a3a;opacity:0"></div></div></div>
 <svg id="u2-bus"></svg>
 <div class="d" id="u2-n13" style="position:absolute;left:112px;top:2380px;font-size:640px;line-height:.8;letter-spacing:-.03em">13</div>
@@ -57,20 +60,20 @@ const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id
   const c=cell(0,n=>{el.style.filter=n<.02?"none":`url(#${P}-${id}-f)`;f.setAttribute("stdDeviation",`${(sx*n).toFixed(2)} ${(sy*n).toFixed(2)}`)});
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
 // soft light: a hole in a dark layer. rect is in the parent's units
-const light=(id,r,{a=.6,soft=16,big=1300}={})=>{const el=$(id),s={...r};
+const light=(id,r,{a=.57,soft=9,big=1300}={})=>{const el=$(id),s={...r};
   const draw=()=>{el.style.left=s.x-big+"px";el.style.top=s.y-big+"px";el.style.width=s.w+2*big+"px";el.style.height=s.h+2*big+"px"};
-  el.style.boxShadow=`inset 0 0 ${soft}px ${big}px rgba(4,16,12,${a})`;el.style.boxSizing="border-box";gsap.set(el,{opacity:0});draw();
+  el.style.boxShadow=`inset 0 0 ${soft}px ${big}px rgba(5,32,24,${a})`;el.style.boxSizing="border-box";gsap.set(el,{opacity:0});draw();
   const o={};for(const k of["x","y","w","h"])Object.defineProperty(o,k,{get:()=>s[k],set:v=>{s[k]=v;draw()},enumerable:true});
   return{on:(t,d=.3)=>tl.to(el,{opacity:1,duration:d,ease:"power2.out"},t),off:(t,d=.22)=>tl.to(el,{opacity:0,duration:d,ease:"power2.in"},t),
     to:(t,q,d=.34)=>tl.to(o,{...q,duration:d,ease:"power3.inOut"},t)}};
 // PCB trace: mask-green casing, gold line; pts are corners, w is the gold width in the parent's units
 const trace=(svg,pts,{w=4,via=[],casing=true}={})=>{const g=mk("g",{fill:"none","stroke-linejoin":"round","stroke-linecap":"round"},$(svg));
   const d="M"+pts.map(p=>p.join(" ")).join("L"),ps=[];
-  if(casing)ps.push(mk("path",{d,stroke:"#0C3B2C","stroke-width":w*2.7,pathLength:1,"stroke-dasharray":"1 2","stroke-dashoffset":1.02},g));
-  ps.push(mk("path",{d,stroke:"#E0AE4F","stroke-width":w,pathLength:1,"stroke-dasharray":"1 2","stroke-dashoffset":1.02},g));
+  if(casing)ps.push(mk("path",{d,stroke:"#0C3B2C","stroke-width":w*2.7,pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},g));
+  ps.push(mk("path",{d,stroke:"#E0AE4F","stroke-width":w,pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},g));
   let L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
-  return{g,ps,at:i=>L[i]/L[L.length-1],draw(t,dur=.36,from=0,to=1,ease="power3.inOut"){tl.fromTo(ps,{strokeDashoffset:from?1-from:1.02},{strokeDashoffset:1-to,duration:dur,ease,immediateRender:false},t);return this},
-    erase(t,dur=.3){tl.to(ps,{strokeDashoffset:-1.02,duration:dur,ease:"power2.in"},t);return this}}};
+  return{g,ps,at:i=>L[i]/L[L.length-1],draw(t,dur=.36,from=0,to=1,ease="power3.inOut"){tl.fromTo(ps,{strokeDashoffset:from?1000*(1-from):1020},{strokeDashoffset:1000*(1-to),duration:dur,ease,immediateRender:false},t);return this},
+    erase(t,dur=.3){tl.to(ps,{strokeDashoffset:-1020,duration:dur,ease:"power2.in"},t);return this}}};
 // via ring: gold annulus with a dark centre
 const via=(svg,x,y,r=13)=>{const g=mk("g",{},$(svg));mk("circle",{cx:x,cy:y,r:r*1.42,fill:"#0C3B2C"},g);mk("circle",{cx:x,cy:y,r,fill:"#E0AE4F"},g);mk("circle",{cx:x,cy:y,r:r*.5,fill:"#07110D"},g);
   gsap.set(g,{scale:0,svgOrigin:x+" "+y});return{g,pop:(t,d=.24)=>tl.to(g,{scale:1,duration:d,ease:"back.out(1.7)"},t),out:(t,d=.16)=>tl.to(g,{scale:0,duration:d,ease:"power2.in"},t)}};
@@ -84,6 +87,9 @@ const swap=(id,t,on=1)=>tl.set($(id),{opacity:on},t);
 const cursor=(id,x,y,s=1)=>{const el=$(id);gsap.set(el,{x,y,scale:s,transformOrigin:"0 0",opacity:0});return{show:(t,d=.12)=>tl.to(el,{opacity:1,duration:d},t),hide:(t,d=.12)=>tl.to(el,{opacity:0,duration:d},t),
   go:(t,x,y,d=.45)=>tl.to(el,{x,y,duration:d,ease:"power2.inOut"},t),press:t=>{tl.to(el,{scale:s*.82,duration:.07,ease:"power2.in"},t-.07);tl.to(el,{scale:s,duration:.2,ease:"power2.out"},t+.03)}}};
 const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{opacity:0,duration:.22},t+.08)};
+// a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
+const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
+const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 const W=$("world"),C=$("cam"),C2=$("cam2");put(C,V(205,200,4));put(C2,V(261,201,3.5,960,1080+540));swap("menu",0,0);
 const K=cursor("cur",1290,980,1.25),fx=(x,y)=>[960+(x-205)*4,540+(y-200)*4],f2=(x,y)=>[960+(x-261)*3.5,540+(y-201)*3.5];
@@ -92,7 +98,7 @@ K.show(T(22.4));K.go(T(22.42),...fx(93,176),.4);K.press(T(22.92));press("hit1",T
 K.go(T(23.0),...fx(210,226),.3);K.press(T(23.42));press("hit2",T(23.42));
 // the page scrolls to the panel
 tl.to(W,{y:-1080,duration:.5,ease:"power3.inOut"},T(23.5));smear("lens",T(23.5),.5,0,26);K.go(T(23.55),...f2(88,236),.45);
-const L=light("l1",{x:12,y:34,w:118,h:68},{a:.5,soft:8});L.on(T(24.05));L.to(T(24.95),{x:330,y:58,w:136,h:46},.36);
+const L=light("l1",{x:12,y:34,w:118,h:68},{soft:7});L.on(T(24.05));L.to(T(24.95),{x:330,y:58,w:136,h:46},.36);
 K.go(T(24.9),...f2(424,234),.42);K.press(T(25.52));press("hit3",T(25.52));
 // the click becomes a trace: down past every rule, then off the frame
 const bx=f2(418,246)[0],by=1080+f2(418,246)[1],X=846,Y0=2160+128,DY=68,pts=[[bx,by],[bx,2010],[bx-70,2080],[X+110,2080],[X,2190],[X,Y0+12*DY],[X,Y0+12*DY+46],[X+46,Y0+12*DY+92],[2010,Y0+12*DY+92]];

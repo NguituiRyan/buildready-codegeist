@@ -1,0 +1,23 @@
+<!-- S7: the part lands, the light turns green, and the end card stands still. -->
+<style>
+#s7-a{position:absolute;left:110px;top:196px;font-size:200px}
+#s7-b{position:absolute;left:118px;top:462px;font-size:76px;line-height:1.08;font-weight:600}
+#s7-b2{display:inline-block}
+#s7-c{position:absolute;left:118px;top:700px;font-size:35px}
+#s7-d{position:absolute;left:118px;top:792px;font-size:38px;line-height:1.42}
+</style>
+<div class="stage">
+<div class="push" id="push"><video id="vid" class="clip" muted playsinline data-start="0" data-duration="8" data-track-index="0" src="assets/3d/end.mp4"></video></div>
+<div class="shade" id="sh" style="background:linear-gradient(90deg,rgba(4,16,12,.88),rgba(4,16,12,.72) 40%,rgba(4,16,12,0) 72%)"></div>
+<svg class="ov" id="ov" viewBox="0 0 1920 1080"></svg>
+<div class="d" id="a">BuildReady</div>
+<div class="d" id="b">Know your hardware build<br>is ready <span class="gold" id="b2">before build day.</span></div>
+<div class="m" id="c">github.com/NguituiRyan/buildready-codegeist</div>
+<div class="t" id="d">Ryan Nguitui and Gitahi Githinji<br>Atlassian Codegeist 2026</div>
+</div>
+<script>
+tl.fromTo($("sh"),{opacity:0},{opacity:1,duration:.9,ease:"power2.inOut"},T(107.3));
+const a=trace("ov",[[-20,440],[60,440],[84,416],[1010,416]],{w:7}),v=via("ov",1010,416,16);
+a.draw(T(107.66),.6,0,1,"power2.inOut");v.pop(T(108.2));print("a",T(107.76),.46);
+print("b",T(108.5),.6);print("b2",T(109.56),.34);print("c",T(110.5),.55,"r","none");print("d",T(110.95),.45);
+</script>

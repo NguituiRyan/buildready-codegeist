@@ -1,8 +1,8 @@
 """Writes cues.json: every visible action worth a sound, in film seconds."""
 import json, os
 C = """
-3.10 hit fault glow comes on at the empty site
-5.40 print BuildReady title prints
+3.17 hit fault glow comes on at the empty site
+5.46 print BuildReady title prints
 10.00 whoosh push to the title
 11.05 tick trace starts under 25 units
 13.72 whoosh camera follows the trace to the due date
@@ -21,21 +21,23 @@ C = """
 25.76 whoosh drop to the rules
 26.30 hit 13
 28.78 whoosh trace leaves the frame
-29.60 hit needle starts, Blocked
-31.40 land needle settles on 53
-31.90 print 5 critical parts
+29.62 print Blocked; the needle swings 29.4 to 30.5
+30.30 hit 53 prints
+30.50 land needle settles, lamp red
+31.80 print 5 critical parts
 33.90 whoosh table scrolls
 34.74 tick reason column lit
 35.34 tick order-by column lit
+35.92 whoosh on to the SHT21 row
 36.30 whoosh table closes to the SHT21 row
-36.60 print SHT21 obsolete
+37.96 print Obsolete
 38.80 whoosh travel to the empty BME280 site
-39.70 print BME280
-41.00 hit 26 weeks
-42.60 tick 0 in stock
-44.00 print order by 2026-08-11
+39.90 tick trace to the BME280 row
+40.72 hit 26 weeks
+42.60 print 0 in stock
+44.02 print order by 2026-08-11
 45.80 whoosh travel to the antenna pad
-46.90 print no supplier
+47.62 print No supplier
 48.80 whoosh trace leaves for the plan
 49.40 tick next steps tab lit
 51.44 tick step 1 lit
@@ -67,7 +69,8 @@ C = """
 83.35 whoosh push to Shall I proceed
 83.75 land Shall I proceed holds
 85.00 whoosh sheet slides away, two boards
-85.70 print two labels
+85.74 print Blocked
+86.74 print Ready
 88.20 whoosh project page
 89.69 tick gateway row lit
 91.10 whoosh push to first order-by
@@ -78,11 +81,15 @@ C = """
 100.31 land layer 4 Rovo agent
 102.44 land layer 5 engine
 104.22 print No data leaves Atlassian
-105.40 hit enclosure lid closes
-106.90 land BME280 seats, light turns green
-107.00 print BuildReady
-107.90 print tagline
-110.60 print address and credits
+105.40 hit enclosure lid shuts (starts to move 104.10)
+107.47 land BME280 seats
+107.80 tick red fault goes out
+108.07 land status LED turns green
+107.76 print BuildReady
+108.50 print tagline
+109.56 print before build day
+110.50 print address
+110.95 print credits
 """
 L = [l.split(" ", 2) for l in C.strip().splitlines()]
 L += [[f"{26.34 + 2.08 * (98 + 68 * i) / 914:.2f}", "tick", f"rule {i + 1} of 13 prints"] for i in range(13)]

@@ -9,8 +9,11 @@ hits = glob.glob(os.path.join(A, "shots4x", "f*")); K = 3 if hits else 2; Q = 90
 def src(k):
     p = [x for x in hits if os.path.basename(x).startswith(k)]
     p = p or glob.glob(os.path.join(S, k + "-*.png"))
-    im = Image.open(p[0]).convert("RGB")
-    return im.resize((1280 * K, 720 * K), Image.LANCZOS)
+    im = Image.open(p[0]).convert("RGB").resize((1280 * K, 720 * K), Image.LANCZOS)
+    if hits and k in ("f01", "f02"):       # the CSV thumbnail is too small to sharpen without making up letters: keep the original pixels
+        b = (42, 354, 191, 443); o = Image.open(glob.glob(os.path.join(S, k + "-*.png"))[0]).convert("RGB")
+        im.paste(o.resize((1280 * K, 720 * K), Image.LANCZOS).crop([v * K for v in b]), (b[0] * K, b[1] * K))
+    return im
 def off(a, b, y0, y1, x1=770):
     """scroll distance: where rows y0..y1 of b are found in a (searched on the originals, whole pixels)"""
     A_ = np.asarray(Image.open(glob.glob(os.path.join(S, a + "-*.png"))[0]).convert("L")).astype(np.int32)

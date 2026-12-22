@@ -1,0 +1,95 @@
+<template>
+<style>
+@font-face{font-family:"Saira Semi Condensed";font-weight:600;src:url("assets/fonts/SairaSemiCondensed-SemiBold.woff2") format("woff2")}
+@font-face{font-family:"Saira Semi Condensed";font-weight:700;src:url("assets/fonts/SairaSemiCondensed-Bold.woff2") format("woff2")}
+@font-face{font-family:"Saira";font-weight:500;src:url("assets/fonts/Saira-Medium.woff2") format("woff2")}
+@font-face{font-family:"B612 Mono";font-weight:400;src:url("assets/fonts/B612Mono-Regular.woff2") format("woff2")}
+@font-face{font-family:"B612 Mono";font-weight:700;src:url("assets/fonts/B612Mono-Bold.woff2") format("woff2")}
+#root{position:absolute;inset:0;overflow:hidden;color:#F2EFE4;font-family:"Saira",sans-serif;font-weight:500}
+.stage,.ground,.lens,.ov{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.stage,.lens{overflow:hidden}
+.ground img{position:absolute;left:-96px;top:-54px;width:2112px;height:1188px}
+.cam{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.sheet{position:absolute;overflow:hidden;background:#fff;border-radius:9px;box-shadow:0 26px 80px rgba(4,16,12,.55),0 3px 10px rgba(4,16,12,.35)}
+.sheet img,.cut img{position:absolute;left:0;top:0;max-width:none}
+.cut{position:absolute;overflow:hidden}
+.dim{position:absolute;pointer-events:none}
+.d{font-family:"Saira Semi Condensed",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:.96;white-space:nowrap}
+.m{font-family:"B612 Mono",monospace;font-weight:400;white-space:nowrap}
+.t{font-family:"Saira",sans-serif;font-weight:500;white-space:nowrap}
+.gold{color:#E0AE4F}.abs{position:absolute}
+.chip{position:absolute;background:#0C3B2C;padding:20px 34px 24px 34px;clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
+.cursor{position:absolute;left:0;top:0;width:46px;height:62px}
+.push{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+.push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+.shade{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#s3-a{position:absolute;left:1236px;top:150px;font-size:168px}
+#s3-b{position:absolute;left:1224px;top:330px;font-size:420px;line-height:.86;letter-spacing:-.03em}
+#s3-b2{position:absolute;left:1632px;top:590px;font-size:92px}
+#s3-c{position:absolute;left:1236px;top:826px;font-size:92px}
+</style>
+<div id="root" data-composition-id="s3" data-start="0" data-duration="4.6" data-width="1920" data-height="1080">
+<!-- S3: a real meter gives the verdict; the words stand beside it. -->
+
+<div class="stage">
+<div class="push" id="s3-push"><video id="s3-vid" class="clip" muted playsinline data-start="0" data-duration="4.6" data-track-index="0" src="assets/3d/gauge.mp4"></video></div>
+<div class="shade" style="background:linear-gradient(270deg,rgba(4,16,12,.5),rgba(4,16,12,0) 46%)"></div>
+<svg class="ov" id="s3-ov" viewBox="0 0 1920 1080"></svg>
+<div class="d" id="s3-a">Blocked</div><div class="d" id="s3-b">53</div><div class="d" id="s3-b2">/100</div><div class="d" id="s3-c"><span class="gold">5</span> critical parts</div>
+</div>
+</div>
+<script>
+(() => {
+const P = "s3", DUR = 4.6, AT = 29.3, T = abs => +(abs - AT).toFixed(4);
+// Shared helpers. P is the scene's id prefix; every state is a function of timeline time.
+const $=s=>document.getElementById(P+"-"+s), tl=gsap.timeline({paused:true}), NS="http://www.w3.org/2000/svg";
+// camera: put shot point (cx,cy) on frame point (ax,ay) at zoom z
+const V=(cx,cy,z,ax=960,ay=540)=>({x:ax-cx*z,y:ay-cy*z,scale:z});
+const put=(el,v)=>gsap.set(el,v);
+const cam=(el,t,v,dur=.55,ease="power3.inOut")=>tl.to(el,{...v,duration:dur,ease},t);
+const mk=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e};
+// a number that writes itself somewhere; safe to seek because the setter does the work, not a callback
+const cell=(v,fn)=>{let x=v;fn(v);return{get v(){return x},set v(n){x=n;fn(n)}}};
+// directional shutter smear on the lens, only while something moves fast
+const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id+"-f").firstElementChild;
+  const c=cell(0,n=>{el.style.filter=n<.02?"none":`url(#${P}-${id}-f)`;f.setAttribute("stdDeviation",`${(sx*n).toFixed(2)} ${(sy*n).toFixed(2)}`)});
+  tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
+// soft light: a hole in a dark layer. rect is in the parent's units
+const light=(id,r,{a=.57,soft=9,big=1300}={})=>{const el=$(id),s={...r};
+  const draw=()=>{el.style.left=s.x-big+"px";el.style.top=s.y-big+"px";el.style.width=s.w+2*big+"px";el.style.height=s.h+2*big+"px"};
+  el.style.boxShadow=`inset 0 0 ${soft}px ${big}px rgba(5,32,24,${a})`;el.style.boxSizing="border-box";gsap.set(el,{opacity:0});draw();
+  const o={};for(const k of["x","y","w","h"])Object.defineProperty(o,k,{get:()=>s[k],set:v=>{s[k]=v;draw()},enumerable:true});
+  return{on:(t,d=.3)=>tl.to(el,{opacity:1,duration:d,ease:"power2.out"},t),off:(t,d=.22)=>tl.to(el,{opacity:0,duration:d,ease:"power2.in"},t),
+    to:(t,q,d=.34)=>tl.to(o,{...q,duration:d,ease:"power3.inOut"},t)}};
+// PCB trace: mask-green casing, gold line; pts are corners, w is the gold width in the parent's units
+const trace=(svg,pts,{w=4,via=[],casing=true}={})=>{const g=mk("g",{fill:"none","stroke-linejoin":"round","stroke-linecap":"round"},$(svg));
+  const d="M"+pts.map(p=>p.join(" ")).join("L"),ps=[];
+  if(casing)ps.push(mk("path",{d,stroke:"#0C3B2C","stroke-width":w*2.7,pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},g));
+  ps.push(mk("path",{d,stroke:"#E0AE4F","stroke-width":w,pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},g));
+  let L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  return{g,ps,at:i=>L[i]/L[L.length-1],draw(t,dur=.36,from=0,to=1,ease="power3.inOut"){tl.fromTo(ps,{strokeDashoffset:from?1000*(1-from):1020},{strokeDashoffset:1000*(1-to),duration:dur,ease,immediateRender:false},t);return this},
+    erase(t,dur=.3){tl.to(ps,{strokeDashoffset:-1020,duration:dur,ease:"power2.in"},t);return this}}};
+// via ring: gold annulus with a dark centre
+const via=(svg,x,y,r=13)=>{const g=mk("g",{},$(svg));mk("circle",{cx:x,cy:y,r:r*1.42,fill:"#0C3B2C"},g);mk("circle",{cx:x,cy:y,r,fill:"#E0AE4F"},g);mk("circle",{cx:x,cy:y,r:r*.5,fill:"#07110D"},g);
+  gsap.set(g,{scale:0,svgOrigin:x+" "+y});return{g,pop:(t,d=.24)=>tl.to(g,{scale:1,duration:d,ease:"back.out(1.7)"},t),out:(t,d=.16)=>tl.to(g,{scale:0,duration:d,ease:"power2.in"},t)}};
+// silkscreen print: a hard-edged squeegee pass
+const INS={r:"inset(-12% 101% -12% -2%)",l:"inset(-12% -2% -12% 101%)",d:"inset(-12% -2% 112% -2%)",u:"inset(112% -2% -12% -2%)"};
+const print=(id,t,dur=.32,dir="r",ease="power2.inOut")=>tl.fromTo($(id),{clipPath:INS[dir]},{clipPath:"inset(-12% -2% -12% -2%)",duration:dur,ease},t);
+const wipe=(id,t,dur=.22,dir="l")=>tl.to($(id),{clipPath:INS[dir],duration:dur,ease:"power2.in"},t);
+const chip=(id,t,dur=.3)=>tl.fromTo($(id),{scaleX:0,transformOrigin:"0% 50%"},{scaleX:1,duration:dur,ease:"power4.out"},t);
+const swap=(id,t,on=1)=>tl.set($(id),{opacity:on},t);
+// cursor: tip at (x,y) in the parent's units
+const cursor=(id,x,y,s=1)=>{const el=$(id);gsap.set(el,{x,y,scale:s,transformOrigin:"0 0",opacity:0});return{show:(t,d=.12)=>tl.to(el,{opacity:1,duration:d},t),hide:(t,d=.12)=>tl.to(el,{opacity:0,duration:d},t),
+  go:(t,x,y,d=.45)=>tl.to(el,{x,y,duration:d,ease:"power2.inOut"},t),press:t=>{tl.to(el,{scale:s*.82,duration:.07,ease:"power2.in"},t-.07);tl.to(el,{scale:s,duration:.2,ease:"power2.out"},t+.03)}}};
+const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{opacity:0,duration:.22},t+.08)};
+// a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
+const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
+const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
+
+push(T(30.6),1.025,1);
+print("a",T(29.62),.22,"r","power3.out");print("b",T(30.3),.32,"d","power3.out");print("b2",T(30.95),.24);
+const a=trace("ov",[[1240,786],[1840,786]],{w:6});a.draw(T(31.66),.34);print("c",T(31.8),.34);
+window.__timelines = window.__timelines || {}; window.__timelines["s3"] = tl;
+})();
+</script>
+</template>

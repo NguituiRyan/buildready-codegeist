@@ -1,0 +1,22 @@
+<!-- U4: Next steps. The trace that left the antenna comes in from the left and runs down the plan, step by step. -->
+<style>
+#u4-tr{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible}
+</style>
+<div class="stage">
+<div class="ground" id="gnd"><img src="assets/plates/a.jpg" alt=""></div>
+<lens id="lens"><div class="cam" id="cam" data-layout-allow-overflow>
+<div class="sheet" style="left:0;top:0;width:1280px;height:720px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt=""><div class="dim" id="l1"></div></div>
+<svg id="tr"></svg></div></lens>
+</div>
+<script>
+const C=$("cam");put(C,V(384,504,2.5,3000,540));
+cam(C,0,V(384,504,2.5),.55,"power3.out");smear("lens",0,.42,40,0);
+const L=light("l1",{x:26,y:374,w:724,h:296});L.on(T(49.55),.35);
+const a=trace("tr",[[-30,378],[2,378],[15,391],[15,414],[15,464],[15,614]],{w:1.8}),y=[414,464,614].map(v=>via("tr",15,v,5));
+a.draw(T(49.6),.5,0,a.at(3));y[0].pop(T(50.0));
+L.to(T(51.36),{y:402,w:346,h:25},.34);
+a.draw(T(52.98),.3,a.at(3),a.at(4));y[1].pop(T(53.2));L.to(T(53.0),{y:442,w:706,h:44},.34);
+a.draw(T(55.0),.36,a.at(4),1);y[2].pop(T(55.28));L.to(T(55.02),{y:602,w:366,h:25},.36);
+cam(C,T(55.02),V(212,596,3.7,960,560),.6);smear("lens",T(55.02),.6,8,10);
+tl.fromTo($("gnd"),{x:60},{x:0,duration:.55,ease:"power3.out"},0).to($("gnd"),{x:16,y:-16,duration:.6,ease:"power3.inOut"},T(55.02));
+</script>

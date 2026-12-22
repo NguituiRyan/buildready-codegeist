@@ -1,0 +1,16 @@
+<!-- U9: the project page: one row blocked, one row ready, then the date that comes first. -->
+<style>
+#u9-tr{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible}
+</style>
+<div class="stage" id="stage" style="overflow:visible"><div id="slide" style="position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;box-shadow:0 0 90px rgba(4,16,12,.8)">
+<div class="ground" id="gnd"><img src="assets/plates/a.jpg" alt=""></div>
+<lens id="lens"><div class="cam" id="cam" data-layout-allow-overflow><div class="sheet" style="left:0;top:0;width:1280px;height:720px"><img src="assets/shots/f40.jpg" width="1280" height="720" alt=""><div class="dim" id="l1"></div></div>
+<svg id="tr"></svg></div></lens>
+</div></div>
+<script>
+const C=$("cam"),A=V(436,312,2.3);put(C,A);tl.fromTo($("slide"),{y:-1130},{y:0,duration:.46,ease:"power4.out"},0);
+const L=light("l1",{x:32,y:320,w:806,h:25});L.on(T(88.5),.25);L.to(T(89.62),{y:348},.3);
+cam(C,T(91.02),V(794,318,7.6,960,520),.62);smear("lens",T(91.02),.62,24,2);L.to(T(91.02),{x:748,y:322,w:90,h:22},.5);
+const u=trace("tr",[[754,346],[832,346]],{w:.9}),v=via("tr",754,346,2.4);$("tr").appendChild(v.g);v.pop(T(91.66));u.draw(T(91.7),.34);
+tl.to($("slide"),{y:-1200,duration:.42,ease:"power3.in"},T(93.0));
+</script>
