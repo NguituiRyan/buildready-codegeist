@@ -1,5 +1,15 @@
 [
 {
+"t": 2.02,
+"what": "One part",
+"kind": "print"
+},
+{
+"t": 2.63,
+"what": "found late",
+"kind": "print"
+},
+{
 "t": 3.17,
 "what": "fault glow comes on at the empty site",
 "kind": "hit"
@@ -35,12 +45,12 @@
 "kind": "print"
 },
 {
-"t": 15.85,
+"t": 15.96,
 "what": "camera follows the trace to the CSV",
 "kind": "whoosh"
 },
 {
-"t": 16.52,
+"t": 16.24,
 "what": "trace frame on the CSV",
 "kind": "land"
 },
@@ -85,7 +95,17 @@
 "kind": "tick"
 },
 {
-"t": 25.24,
+"t": 24.2,
+"what": "2 is typed",
+"kind": "tick"
+},
+{
+"t": 24.52,
+"what": "5 is typed",
+"kind": "tick"
+},
+{
+"t": 25.1,
 "what": "trace frame on Re-check BOM",
 "kind": "tick"
 },
@@ -105,67 +125,67 @@
 "kind": "hit"
 },
 {
-"t": 26.56,
+"t": 26.49,
 "what": "rule 1 of 13 prints",
 "kind": "tick"
 },
 {
-"t": 26.72,
+"t": 26.59,
 "what": "rule 2 of 13 prints",
 "kind": "tick"
 },
 {
-"t": 26.87,
+"t": 26.69,
 "what": "rule 3 of 13 prints",
 "kind": "tick"
 },
 {
-"t": 27.03,
+"t": 26.8,
 "what": "rule 4 of 13 prints",
 "kind": "tick"
 },
 {
-"t": 27.18,
+"t": 26.9,
 "what": "rule 5 of 13 prints",
 "kind": "tick"
 },
 {
-"t": 27.34,
+"t": 27.0,
 "what": "rule 6 of 13 prints",
 "kind": "tick"
 },
 {
-"t": 27.49,
+"t": 27.1,
 "what": "rule 7 of 13 prints",
 "kind": "tick"
 },
 {
-"t": 27.65,
+"t": 27.21,
 "what": "rule 8 of 13 prints",
 "kind": "tick"
 },
 {
-"t": 27.8,
+"t": 27.31,
 "what": "rule 9 of 13 prints",
 "kind": "tick"
 },
 {
-"t": 27.96,
+"t": 27.41,
 "what": "rule 10 of 13 prints",
 "kind": "tick"
 },
 {
-"t": 28.11,
+"t": 27.51,
 "what": "rule 11 of 13 prints",
 "kind": "tick"
 },
 {
-"t": 28.27,
+"t": 27.62,
 "what": "rule 12 of 13 prints",
 "kind": "tick"
 },
 {
-"t": 28.42,
+"t": 27.72,
 "what": "rule 13 of 13 prints",
 "kind": "tick"
 },
@@ -215,9 +235,14 @@
 "kind": "whoosh"
 },
 {
-"t": 36.3,
-"what": "table closes to the SHT21 row",
+"t": 36.32,
+"what": "the row wipes off the chip",
 "kind": "whoosh"
+},
+{
+"t": 36.56,
+"what": "SHT21 card",
+"kind": "land"
 },
 {
 "t": 37.96,
@@ -260,8 +285,8 @@
 "kind": "print"
 },
 {
-"t": 48.8,
-"what": "trace leaves for the plan",
+"t": 48.78,
+"what": "whip along the board to the plan",
 "kind": "whoosh"
 },
 {
@@ -270,8 +295,8 @@
 "kind": "tick"
 },
 {
-"t": 50.82,
-"what": "the list steps aside to the left",
+"t": 50.7,
+"what": "the list closes to a strip",
 "kind": "whoosh"
 },
 {
@@ -288,6 +313,11 @@
 "t": 51.92,
 "what": "SHT21",
 "kind": "print"
+},
+{
+"t": 52.86,
+"what": "list scrolls to step 2",
+"kind": "whoosh"
 },
 {
 "t": 53.14,
@@ -310,6 +340,11 @@
 "kind": "print"
 },
 {
+"t": 54.96,
+"what": "list scrolls to step 5",
+"kind": "whoosh"
+},
+{
 "t": 55.28,
 "what": "step 5 framed",
 "kind": "tick"
@@ -325,8 +360,8 @@
 "kind": "print"
 },
 {
-"t": 57.1,
-"what": "push to the button",
+"t": 57.12,
+"what": "the strip opens to the whole list",
 "kind": "whoosh"
 },
 {

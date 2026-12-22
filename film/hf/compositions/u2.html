@@ -36,7 +36,7 @@
 <div class="rig" id="u2-rig">
 <svg width="0" height="0" style="position:absolute"><filter id="u2-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u2-lens"><div id="u2-world" data-layout-allow-overflow>
 <div class="cam" id="u2-cam"><div class="sheet" style="left:0;top:0;width:1280px;height:481.5px;box-shadow:none"><img src="assets/shots/f01.jpg" width="1280" height="720" alt=""><img id="u2-menu" src="assets/shots/f02.jpg" width="1280" height="720" alt=""><div class="abs" id="u2-hit1" style="left:77px;top:158px;width:30px;height:31px;border-radius:4px;background:#0b2a55;opacity:0"></div><div class="abs" id="u2-hit2" style="left:76px;top:205px;width:222px;height:36px;background:#0b2a55;opacity:0"></div></div></div>
-<div class="cam" id="u2-cam2"><div class="sheet" style="left:20px;top:148px;width:482px;height:106px;border-radius:6px"><img src="assets/shots/f10.jpg" width="1280" height="720" alt="" style="left:-20px;top:-148px"><div id="u2-l1"></div><div class="abs" id="u2-hit3" style="left:336px;top:66px;width:124px;height:32px;border-radius:3px;background:#061a3a;opacity:0"></div></div></div>
+<div class="cam" id="u2-cam2"><div class="sheet" style="left:20px;top:148px;width:482px;height:106px;border-radius:6px"><img src="assets/shots/f10.jpg" width="1280" height="720" alt="" style="left:-20px;top:-148px"><div class="abs" id="u2-k2" style="left:22px;top:71px;width:9.7px;height:15.5px;background:#fff"></div><div class="abs" id="u2-k5" style="left:31.7px;top:71px;width:9.5px;height:15.5px;background:#fff"></div><div id="u2-l1"></div><div class="abs" id="u2-hit3" style="left:336px;top:66px;width:124px;height:32px;border-radius:3px;background:#061a3a;opacity:0"></div></div></div>
 <svg id="u2-bus"></svg>
 <div class="d" id="u2-n13" style="position:absolute;left:112px;top:2380px;font-size:640px;line-height:.8;letter-spacing:-.03em">13</div>
 <div class="d" id="u2-n13b" style="position:absolute;left:138px;top:2944px;font-size:90px">explainable <span class="gold">rules</span></div>
@@ -72,6 +72,8 @@ const light=(id,r,{z=3,a=.58}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssTe
     on:(t,d=.42)=>{me.dim(t+.06);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.03);return me},
     now:()=>{tl.set(D,{opacity:1},0);tl.set([K,G],{strokeDashoffset:0},0);tl.set(o,{k:1},0);return me},
     off:(t,d=.24)=>{me.clear(t,d);tl.to([K,G],{strokeDashoffset:-1020,duration:d,ease:"power2.in"},t);tl.to(o,{k:0,duration:.14},t+d-.1);return me},
+    // leaves one row and draws new round the next; the veil stays
+    hop:(t,q,d=.3)=>{tl.to([K,G],{strokeDashoffset:-1020,duration:.14,ease:"power2.in"},t);tl.to(o,{k:0,duration:.1},t+.04);tl.set(o,q,t+.15);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t+.24);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.27);return me},
     to:(t,q,d=.36)=>(tl.to(o,{...q,duration:d,ease:"power3.inOut"},t),me)};return me};
 // holds are never frozen: a slow push on the whole rig, taken back inside the next camera move
 const hold=(t0,t1,k=1.025)=>tl.to($("rig"),{scale:k,duration:t1-t0,ease:"sine.inOut"},t0);
@@ -100,7 +102,7 @@ const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{o
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
 // a slow push on the clip and its callouts together, so the via rings stay on the part
-const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
+const drift=(t0,t1,s=1,k=1.025,e="sine.inOut")=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:e},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:e,immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 const W=$("world"),C=$("cam"),C2=$("cam2");put(C,V(343,270,2.55));put(C2,V(261,201,3.5,960,1080+540));swap("menu",0,0);
@@ -110,7 +112,8 @@ K.show(T(22.4));K.go(T(22.42),...fx(93,176),.4);K.press(T(22.92));press("hit1",T
 K.go(T(23.0),...fx(210,226),.3);K.press(T(23.42));press("hit2",T(23.42));
 // the page scrolls to the panel
 tl.to(W,{y:-1080,duration:.5,ease:"power3.inOut"},T(23.5));smear("lens",T(23.5),.5,0,26);K.go(T(23.55),...f2(88,236),.45);
-const L=light("l1",{x:10,y:31.5,w:122,h:71},{z:3.5});L.on(T(23.98)).clear(T(24.9));L.to(T(24.92),{x:330,y:60,w:136,h:42},.36);hold(T(24.0),T(25.7));L.off(T(25.6),.2);rest(T(25.76),.5);
+const L=light("l1",{x:10,y:31.5,w:122,h:71},{z:3.5});L.on(T(23.98));swap("k2",T(24.2),0);swap("k5",T(24.52),0); // the captured digits are only covered until the voice says them
+L.off(T(24.84),.16);tl.set(L.o,{x:330,y:60,w:136,h:42},T(25.02));L.on(T(25.04),.3);hold(T(24.0),T(25.7));L.off(T(25.6),.2);rest(T(25.76),.5);
 K.go(T(24.9),...f2(424,234),.42);K.press(T(25.52));press("hit3",T(25.52));
 // the click becomes a trace: down past every rule, then off the frame
 const bx=f2(418,246)[0],by=1080+f2(418,246)[1],X=846,Y0=2160+128,DY=68,pts=[[bx,by],[bx,2010],[bx-70,2080],[X+110,2080],[X,2190],[X,Y0+12*DY],[X,Y0+12*DY+46],[X+46,Y0+12*DY+92],[2010,Y0+12*DY+92]];
@@ -118,7 +121,7 @@ const v0=via("bus",bx,by,17),B=trace("bus",pts,{w:7});v0.pop(T(25.56),.2);
 B.draw(T(25.62),.66,0,B.at(4),"power2.in");
 tl.to(W,{y:-2160,duration:.56,ease:"power3.inOut"},T(25.76));smear("lens",T(25.76),.56,0,26);K.hide(T(25.76));
 const R=["MISSING_MPN","NO_SOURCE","SINGLE_SOURCE","LIFECYCLE_OBSOLETE","LIFECYCLE_EOL","LIFECYCLE_NRND","LIFECYCLE_PREVIEW","STOCK_SHORT","STOCK_THIN","LONG_LEAD","MISSES_BUILD_DATE","ORDER_NOW","UNKNOWN_AVAILABILITY"];
-const t0=T(26.34),t1=T(28.42);B.draw(t0-.04,t1-t0+.04,B.at(4),B.at(5),"none");
+const t0=T(26.34),t1=T(27.72);B.draw(t0-.04,t1-t0+.04,B.at(4),B.at(5),"none");
 R.forEach((r,i)=>{const y=Y0+i*DY,tt=t0+(t1-t0)*(y-2190)/(12*DY+Y0-2190),e=document.createElement("div");e.className="m";e.id=P+"-r"+i;e.style.top=y-24+"px";e.textContent=r;$("rows").appendChild(e);
   via("bus",X,y,12).pop(tt,.16);print("r"+i,tt+.02,.2)});
 print("n13",T(26.3),.34,"d","power3.out");print("n13b",T(26.62),.34);

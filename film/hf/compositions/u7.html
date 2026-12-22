@@ -65,6 +65,8 @@ const light=(id,r,{z=3,a=.58}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssTe
     on:(t,d=.42)=>{me.dim(t+.06);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.03);return me},
     now:()=>{tl.set(D,{opacity:1},0);tl.set([K,G],{strokeDashoffset:0},0);tl.set(o,{k:1},0);return me},
     off:(t,d=.24)=>{me.clear(t,d);tl.to([K,G],{strokeDashoffset:-1020,duration:d,ease:"power2.in"},t);tl.to(o,{k:0,duration:.14},t+d-.1);return me},
+    // leaves one row and draws new round the next; the veil stays
+    hop:(t,q,d=.3)=>{tl.to([K,G],{strokeDashoffset:-1020,duration:.14,ease:"power2.in"},t);tl.to(o,{k:0,duration:.1},t+.04);tl.set(o,q,t+.15);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t+.24);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.27);return me},
     to:(t,q,d=.36)=>(tl.to(o,{...q,duration:d,ease:"power3.inOut"},t),me)};return me};
 // holds are never frozen: a slow push on the whole rig, taken back inside the next camera move
 const hold=(t0,t1,k=1.025)=>tl.to($("rig"),{scale:k,duration:t1-t0,ease:"sine.inOut"},t0);
@@ -93,7 +95,7 @@ const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{o
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
 // a slow push on the clip and its callouts together, so the via rings stay on the part
-const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
+const drift=(t0,t1,s=1,k=1.025,e="sine.inOut")=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:e},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:e,immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 const C0=$("cam0"),C=$("cam"),C2=$("cam2"),Q=V(238,127,3.9,960,300),W=V(394,632,2.42),V2=V(405,285,2.46);put(C0,Q);put(C,{...W,y:W.y+1000});swap("f25",0,0);put(C2,{...V2,y:V2.y+1100});swap("cam2",0,1);

@@ -1,6 +1,8 @@
 """Writes cues.json: every visible action worth a sound, in film seconds."""
 import json, os
 C = """
+2.02 print One part
+2.63 print found late
 3.17 hit fault glow comes on at the empty site
 5.46 print BuildReady title prints
 10.00 whoosh push to the title
@@ -8,8 +10,8 @@ C = """
 13.72 whoosh camera follows the trace to the due date
 14.32 land trace frame on the due date
 15.12 print Build date
-15.85 whoosh camera follows the trace to the CSV
-16.52 land trace frame on the CSV
+15.96 whoosh camera follows the trace to the CSV
+16.24 land trace frame on the CSV
 16.78 print BOM
 17.75 print file name
 19.98 print sample BOM note
@@ -18,7 +20,9 @@ C = """
 23.42 click BuildReady BOM check
 23.50 whoosh page scrolls to the panel
 24.02 tick trace frame on build quantity
-25.24 tick trace frame on Re-check BOM
+24.20 tick 2 is typed
+24.52 tick 5 is typed
+25.10 tick trace frame on Re-check BOM
 25.52 click Re-check BOM
 25.76 whoosh drop to the rules
 26.30 hit 13
@@ -31,7 +35,8 @@ C = """
 34.74 tick reason column lit
 35.34 tick order-by column lit
 35.92 whoosh on to the SHT21 row
-36.30 whoosh table closes to the SHT21 row
+36.32 whoosh the row wipes off the chip
+36.56 land SHT21 card
 37.96 print Obsolete
 38.80 whoosh travel to the empty BME280 site
 39.90 tick trace to the BME280 row
@@ -40,20 +45,22 @@ C = """
 44.02 print order by 2026-08-11
 45.80 whoosh travel to the antenna pad
 47.62 print No supplier
-48.80 whoosh trace leaves for the plan
+48.78 whoosh whip along the board to the plan
 50.05 tick trace reaches step 1
-50.82 whoosh the list steps aside to the left
+50.70 whoosh the list closes to a strip
 51.40 tick step 1 framed
 51.46 print Replace
 51.92 print SHT21
+52.86 whoosh list scrolls to step 2
 53.14 print Move the date
 53.20 tick step 2 framed
 53.56 print 4 parts
 54.14 print or find stock
+54.96 whoosh list scrolls to step 5
 55.28 tick step 5 framed
 55.48 print 2nd source
 55.82 print 6 parts
-57.10 whoosh push to the button
+57.12 whoosh the strip opens to the whole list
 57.52 click Track risky parts as sub-tasks
 58.04 whoosh parent sheet leaves, sub-tasks come in
 60.46 tick trace frame on BUILD-4
@@ -113,7 +120,7 @@ C = """
 110.95 print credits
 """
 L = [l.split(" ", 2) for l in C.strip().splitlines()]
-L += [[f"{26.34 + 2.08 * (98 + 68 * i) / 914:.2f}", "tick", f"rule {i + 1} of 13 prints"] for i in range(13)]
+L += [[f"{26.34 + 1.38 * (98 + 68 * i) / 914:.2f}", "tick", f"rule {i + 1} of 13 prints"] for i in range(13)]
 L += [[f"{58.45 + .16 * i:.2f}", "land", f"BUILD-{i + 3} lands"] for i in range(9)]
 L.sort(key=lambda x: float(x[0]))
 json.dump([{"t": float(t), "what": w, "kind": k} for t, k, w in L], open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cues.json"), "w"), indent=0)

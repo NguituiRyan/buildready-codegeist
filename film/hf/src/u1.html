@@ -18,18 +18,17 @@ put(C,V(640,360,1.5));put($("sheet"),{borderRadius:0});
 // title
 cam(C,T(10.0),V(386,276,Z1),.66);tl.to($("sheet"),{borderRadius:9,duration:.4},T(10.0));smear("lens",T(10.0),.66,5,3);
 L.on(T(10.72)).clear(T(12.5));hold(T(10.7),T(13.7),1.03);
-const b=trace("tr",[[562,132],[752,132],[796,176],[796,360],[818,382],[838,382]],{w:1.4}),c=trace("tr",[[838,414],[812,440],[812,484],[788,508],[230,508],[206,484]],{w:1.2});
+const b=trace("tr",[[562,132],[752,132],[796,176],[796,360],[818,382],[838,382]],{w:1.4}),c=trace("tr",[[838,405],[818,405],[782,441],[200,441]],{w:1.6});
 // due date: the trace runs ahead, the camera follows it
 rest(T(13.66),.6);cam(C,T(13.7),V(1034,433,3.6),.68);smear("lens",T(13.7),.68,24,8);b.draw(T(13.55),.72);
 L.to(T(13.7),{x:838,y:380,w:285,h:33,z:3.6},.62);L.dim(T(14.2)).clear(T(15.5));
 const j=trace("ov",[[1280,407],[1378,407]],{w:4.5}),jv=via("ov",1280,407,12);jv.pop(T(14.92));j.draw(T(14.95),.24);chip("c1",T(15.08),.26);print("c1t",T(15.18),.32);hold(T(14.4),T(15.8));
-// the CSV
-j.erase(T(15.74),.14);jv.out(T(15.74));wipe("c1",T(15.74),.18);
-rest(T(15.88),.6);cam(C,T(15.9),V(224,441,4.3),.7);smear("lens",T(15.9),.7,28,3);c.draw(T(15.76),.7);L.to(T(15.9),{x:33,y:349,w:167,h:134,z:4.3},.62);L.dim(T(16.4)).clear(T(18.1));
-const k=trace("ov",[[857,520],[904,473],[966,473]],{w:4.5});k.draw(T(16.62),.2,0,1,"power2.inOut");
+// the CSV: the trace runs ahead through the middle of the frame, the camera whips after it; it ends on the frame of the box
+j.erase(T(15.74),.14);jv.out(T(15.74));wipe("c1",T(15.74),.18);c.draw(T(15.76),.38,0,1,"power1.in");
+rest(T(15.98),.24);cam(C,T(15.98),V(224,441,4.3),.24);smear("lens",T(15.98),.24,30,0);L.to(T(15.98),{x:33,y:349,w:167,h:134,z:4.3},.24);L.dim(T(16.16)).clear(T(18.1));
 chip("c2",T(16.72),.28);print("c2t",T(16.84),.3);print("c2s",T(17.75),.55,"r","none");chip("c3",T(19.85),.28);print("c3t",T(19.98),.5);hold(T(16.7),T(21.7),1.035);
 // back to the toolbar, where BuildReady is opened
-wipe("c2",T(21.8),.2);wipe("c3",T(21.8),.2);k.erase(T(21.8),.14);b.erase(T(21.8),.1);c.erase(T(21.84),.26);L.off(T(21.84),.26);
+wipe("c2",T(21.8),.2);wipe("c3",T(21.8),.2);b.erase(T(21.8),.1);c.erase(T(21.84),.26);L.off(T(21.84),.26);
 rest(T(21.88),.48);cam(C,T(21.88),V(343,270,2.55),.5);smear("lens",T(21.88),.5,3,12);
-tl.to($("gnd"),{x:-34,duration:.66,ease:"power3.inOut"},T(13.7)).to($("gnd"),{x:30,duration:.7,ease:"power3.inOut"},T(15.9));
+tl.to($("gnd"),{x:-34,duration:.66,ease:"power3.inOut"},T(13.7)).to($("gnd"),{x:30,duration:.3,ease:"power3.inOut"},T(15.96));
 </script>
