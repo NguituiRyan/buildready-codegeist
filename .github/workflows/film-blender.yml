@@ -21,8 +21,28 @@ jobs:
       - uses: actions/checkout@v4
       - id: p
         run: python3 film/tools/plan.py blender film/blender.render.json >> "$GITHUB_OUTPUT"
-  frames:
+  blender:                                   # one job downloads Blender, checks it, and caches it for all the others
     needs: plan
+    runs-on: ubuntu-24.04
+    steps:
+      - id: c
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-${{ fromJSON(needs.plan.outputs.cfg).blender }}-linux-x64
+          lookup-only: true
+      - name: Get Blender from an official mirror and check its SHA-256
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          V=${{ fromJSON(needs.plan.outputs.cfg).blender }}; F=blender-$V-linux-x64.tar.xz
+          for M in https://mirrors.dotsrc.org/blender https://ftp.nluug.nl/pub/graphics/blender https://mirror.clarkson.edu/blender; do
+            curl -fsSL --retry 3 -o "$F" "$M/release/Blender${V%.*}/$F" && break
+          done
+          echo "${{ fromJSON(needs.plan.outputs.cfg).sha256 }}  $F" | sha256sum -c -
+          mkdir -p ~/blender && tar -xJf "$F" --strip-components=1 -C ~/blender && rm "$F"
+  frames:
+    needs: [plan, blender]
+    name: ${{ matrix.part.id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
@@ -31,16 +51,11 @@ jobs:
         part: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
       - uses: actions/checkout@v4
-      - id: blender
-        uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: ~/blender
           key: blender-${{ fromJSON(needs.plan.outputs.cfg).blender }}-linux-x64
-      - name: Get Blender (official download)
-        if: steps.blender.outputs.cache-hit != 'true'
-        run: |
-          V=${{ fromJSON(needs.plan.outputs.cfg).blender }}
-          mkdir -p ~/blender && curl -fsSL --retry 4 "https://download.blender.org/release/Blender${V%.*}/blender-$V-linux-x64.tar.xz" | tar -xJ --strip-components=1 -C ~/blender
+          fail-on-cache-miss: true
       - name: Libraries
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libice6 libgl1 libegl1 >/dev/null
       - name: Render ${{ matrix.part.id }}
@@ -58,6 +73,7 @@ jobs:
           retention-days: 2
   clip:
     needs: [plan, frames]
+    name: clip-${{ matrix.scene.name }}
     if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-24.04
     strategy:

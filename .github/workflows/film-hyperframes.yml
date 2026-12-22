@@ -24,6 +24,7 @@ jobs:
         run: python3 film/tools/plan.py hf film/hf.render.json >> "$GITHUB_OUTPUT"
   part:
     needs: plan
+    name: part-${{ matrix.part.id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:

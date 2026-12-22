@@ -14,7 +14,7 @@ if kind == "hf":
              if not only or k in only]
     print("parts=" + json.dumps(parts)); print("cfg=" + json.dumps(cfg))
 else:
-    base = {"blender": "5.0.1", "engine": "CYCLES", "samples": 48, "scale": 100, "fps": 30, "jobs": 8, "format": "PNG",
+    base = {"blender": "5.0.1", "sha256": "8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09", "engine": "CYCLES", "samples": 48, "scale": 100, "fps": 30, "jobs": 8, "format": "PNG",
             "width": 1920, "height": 1080, "denoise": True, "alpha": False}
     cfg = base | {k: v for k, v in c.items() if k != "scenes"}
     parts, scenes = [], []
