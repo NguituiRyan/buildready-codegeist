@@ -102,6 +102,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       CFG: ${{ needs.plan.outputs.cfg }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - run: bash film/tools/ffmpeg.sh
@@ -114,8 +115,14 @@ jobs:
         run: |
           H="${{ fromJSON(needs.plan.outputs.cfg).project }}/thumbnail.html"; [ -f "$H" ] || exit 0
           google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=5000 --window-size=1280,900 --screenshot=/tmp/t.png "file://$PWD/$H"
-          ffmpeg -y -loglevel error -i /tmp/t.png -vf crop=1280:720:0:0 out/thumbnail.png
-          ffmpeg -y -loglevel error -i out/thumbnail.png -q:v 2 out/thumbnail.jpg; ls -l out/thumb*
+          ffmpeg -y -loglevel error -i /tmp/t.png -vf crop=1280:720:0:0 look/thumbnail.png
+          ffmpeg -y -loglevel error -i look/thumbnail.png -q:v 2 look/thumbnail.jpg; ls -l look/thumb*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: look
+          path: look/*
+          compression-level: 0
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: film
