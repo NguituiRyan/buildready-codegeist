@@ -7,13 +7,14 @@
 @font-face{font-family:"B612 Mono";font-weight:700;src:url("assets/fonts/B612Mono-Bold.woff2") format("woff2")}
 #root{position:absolute;inset:0;overflow:hidden;color:#F2EFE4;font-family:"Saira",sans-serif;font-weight:500}
 .stage,.ground,.lens,.ov{position:absolute;left:0;top:0;width:1920px;height:1080px}
-.stage,.lens{overflow:hidden}
-.ground img{position:absolute;left:-96px;top:-54px;width:2112px;height:1188px}
+.stage{overflow:hidden}
+.ground .pl{position:absolute;left:-96px;top:-54px;width:2112px;height:1188px}
 .cam{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 .sheet{position:absolute;overflow:hidden;background:#fff;border-radius:9px;box-shadow:0 26px 80px rgba(4,16,12,.55),0 3px 10px rgba(4,16,12,.35)}
 .sheet img,.cut img{position:absolute;left:0;top:0;max-width:none}
 .cut{position:absolute;overflow:hidden}
-.dim{position:absolute;pointer-events:none}
+.rig{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+.vg{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .d{font-family:"Saira Semi Condensed",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:.96;white-space:nowrap}
 .m{font-family:"B612 Mono",monospace;font-weight:400;white-space:nowrap}
 .t{font-family:"Saira",sans-serif;font-weight:500;white-space:nowrap}
@@ -30,18 +31,18 @@
 <div id="root" data-composition-id="u2" data-start="0" data-duration="6.9" data-width="1920" data-height="1080">
 <!-- U2: open BuildReady, 25 units, check; the click sends a trace past 13 rules. Rule codes are the engine's own (src/core/riskEngine.js). -->
 
-<div class="stage">
-<div class="ground" id="u2-gnd"><img src="assets/plates/b.jpg" alt=""></div>
+<div class="stage"><div class="ground" id="u2-gnd"><img class="pl" id="u2-plate" src="assets/plates/board.jpg" alt=""><img class="vg" src="assets/vignette.png" alt=""></div>
+<div class="rig" id="u2-rig">
 <svg width="0" height="0" style="position:absolute"><filter id="u2-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u2-lens"><div id="u2-world" data-layout-allow-overflow>
-<div class="cam" id="u2-cam"><div class="sheet" style="left:0;top:0;width:1280px;height:336px;box-shadow:none"><img src="assets/shots/f01.jpg" width="1280" height="720" alt=""><img id="u2-menu" src="assets/shots/f02.jpg" width="1280" height="720" alt=""><div class="abs" id="u2-hit1" style="left:77px;top:158px;width:30px;height:31px;border-radius:4px;background:#0b2a55;opacity:0"></div><div class="abs" id="u2-hit2" style="left:76px;top:205px;width:222px;height:36px;background:#0b2a55;opacity:0"></div></div></div>
-<div class="cam" id="u2-cam2"><div class="sheet" style="left:20px;top:148px;width:482px;height:106px;border-radius:6px"><img src="assets/shots/f10.jpg" width="1280" height="720" alt="" style="left:-20px;top:-148px"><div class="dim" id="u2-l1"></div><div class="abs" id="u2-hit3" style="left:336px;top:66px;width:124px;height:32px;border-radius:3px;background:#061a3a;opacity:0"></div></div></div>
+<div class="cam" id="u2-cam"><div class="sheet" style="left:0;top:0;width:1280px;height:490px;box-shadow:none"><img src="assets/shots/f01.jpg" width="1280" height="720" alt=""><img id="u2-menu" src="assets/shots/f02.jpg" width="1280" height="720" alt=""><div class="abs" id="u2-hit1" style="left:77px;top:158px;width:30px;height:31px;border-radius:4px;background:#0b2a55;opacity:0"></div><div class="abs" id="u2-hit2" style="left:76px;top:205px;width:222px;height:36px;background:#0b2a55;opacity:0"></div></div></div>
+<div class="cam" id="u2-cam2"><div class="sheet" style="left:20px;top:148px;width:482px;height:106px;border-radius:6px"><img src="assets/shots/f10.jpg" width="1280" height="720" alt="" style="left:-20px;top:-148px"><div id="u2-l1"></div><div class="abs" id="u2-hit3" style="left:336px;top:66px;width:124px;height:32px;border-radius:3px;background:#061a3a;opacity:0"></div></div></div>
 <svg id="u2-bus"></svg>
 <div class="d" id="u2-n13" style="position:absolute;left:112px;top:2380px;font-size:640px;line-height:.8;letter-spacing:-.03em">13</div>
 <div class="d" id="u2-n13b" style="position:absolute;left:138px;top:2944px;font-size:98px">explainable <span class="gold">rules</span></div>
 <div id="u2-rows"></div>
 </div></div>
 <svg id="u2-cur" class="cursor" viewBox="0 0 46 62"><path d="M3 2 L3 47 L14 37 L21.500 55 L30 51.500 L22.500 34 L38 34 Z" fill="#111" stroke="#fff" stroke-width="3.500" stroke-linejoin="round"/></svg>
-</div>
+</div></div>
 </div>
 <script>
 (() => {
@@ -59,13 +60,21 @@ const cell=(v,fn)=>{let x=v;fn(v);return{get v(){return x},set v(n){x=n;fn(n)}}}
 const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id+"-f").firstElementChild;
   const c=cell(0,n=>{el.style.filter=n<.02?"none":`url(#${P}-${id}-f)`;f.setAttribute("stdDeviation",`${(sx*n).toFixed(2)} ${(sy*n).toFixed(2)}`)});
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
-// soft light: a hole in a dark layer. rect is in the parent's units
-const light=(id,r,{a=.57,soft=9,big=1300}={})=>{const el=$(id),s={...r};
-  const draw=()=>{el.style.left=s.x-big+"px";el.style.top=s.y-big+"px";el.style.width=s.w+2*big+"px";el.style.height=s.h+2*big+"px"};
-  el.style.boxShadow=`inset 0 0 ${soft}px ${big}px rgba(5,32,24,${a})`;el.style.boxSizing="border-box";gsap.set(el,{opacity:0});draw();
-  const o={};for(const k of["x","y","w","h"])Object.defineProperty(o,k,{get:()=>s[k],set:v=>{s[k]=v;draw()},enumerable:true});
-  return{on:(t,d=.3)=>tl.to(el,{opacity:1,duration:d,ease:"power2.out"},t),off:(t,d=.22)=>tl.to(el,{opacity:0,duration:d,ease:"power2.in"},t),
-    to:(t,q,d=.34)=>tl.to(o,{...q,duration:d,ease:"power3.inOut"},t)}};
+// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); the rest dims by a third at most, and only while pointed at
+const light=(id,r,{z=3,a=.33}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
+  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,opacity:0},sv),
+    dash={pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},K=mk("path",{stroke:"#0C3B2C",...dash},sv),G=mk("path",{stroke:"#E0AE4F",...dash},sv),O=["#0C3B2C","#E0AE4F","#07110D"].map(f=>mk("circle",{fill:f},sv));
+  const draw=()=>{const{x,y,w,h,z,k}=s,c=Math.min(16/z,h*.3),q=`M${x} ${y}L${x+w-c} ${y}L${x+w} ${y+c}L${x+w} ${y+h-c}L${x+w-c} ${y+h}L${x+c} ${y+h}L${x} ${y+h-c}Z`;
+    D.setAttribute("d","M-3000 -3000H6000V6000H-3000Z"+q);K.setAttribute("d",q);G.setAttribute("d",q);K.setAttribute("stroke-width",9/z);G.setAttribute("stroke-width",4.4/z);[17,12.5,6].forEach((r,i)=>{O[i].setAttribute("cx",x);O[i].setAttribute("cy",y);O[i].setAttribute("r",Math.max(0,r*k/z))})};draw();
+  const o={};for(const n of["x","y","w","h","z","k"])Object.defineProperty(o,n,{get:()=>s[n],set:v=>{s[n]=v;draw()},enumerable:true});
+  const me={o,dim:(t,d=.25)=>(tl.to(D,{opacity:1,duration:d,ease:"power2.out"},t),me),clear:(t,d=.4)=>(tl.to(D,{opacity:0,duration:d,ease:"power2.inOut"},t),me),
+    on:(t,d=.42)=>{me.dim(t+.06);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.03);return me},
+    now:()=>{tl.set(D,{opacity:1},0);tl.set([K,G],{strokeDashoffset:0},0);tl.set(o,{k:1},0);return me},
+    off:(t,d=.24)=>{me.clear(t,d);tl.to([K,G],{strokeDashoffset:-1020,duration:d,ease:"power2.in"},t);tl.to(o,{k:0,duration:.14},t+d-.1);return me},
+    to:(t,q,d=.36)=>(tl.to(o,{...q,duration:d,ease:"power3.inOut"},t),me)};return me};
+// holds are never frozen: a slow push on the whole rig, taken back inside the next camera move
+const hold=(t0,t1,k=1.025)=>tl.to($("rig"),{scale:k,duration:t1-t0,ease:"sine.inOut"},t0);
+const rest=(t,d=.5)=>tl.to($("rig"),{scale:1,duration:d,ease:"power3.inOut"},t);
 // PCB trace: mask-green casing, gold line; pts are corners, w is the gold width in the parent's units
 const trace=(svg,pts,{w=4,via=[],casing=true}={})=>{const g=mk("g",{fill:"none","stroke-linejoin":"round","stroke-linecap":"round"},$(svg));
   const d="M"+pts.map(p=>p.join(" ")).join("L"),ps=[];
@@ -91,14 +100,14 @@ const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{o
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const W=$("world"),C=$("cam"),C2=$("cam2");put(C,V(205,200,4));put(C2,V(261,201,3.5,960,1080+540));swap("menu",0,0);
-const K=cursor("cur",1290,980,1.25),fx=(x,y)=>[960+(x-205)*4,540+(y-200)*4],f2=(x,y)=>[960+(x-261)*3.5,540+(y-201)*3.5];
+const W=$("world"),C=$("cam"),C2=$("cam2");put(C,V(343,270,2.55));put(C2,V(261,201,3.5,960,1080+540));swap("menu",0,0);
+const K=cursor("cur",1290,980,1.25),fx=(x,y)=>[960+(x-343)*2.55,540+(y-270)*2.55],f2=(x,y)=>[960+(x-261)*3.5,540+(y-201)*3.5];
 // click the apps button, then BuildReady
 K.show(T(22.4));K.go(T(22.42),...fx(93,176),.4);K.press(T(22.92));press("hit1",T(22.92));swap("menu",T(22.97));
 K.go(T(23.0),...fx(210,226),.3);K.press(T(23.42));press("hit2",T(23.42));
 // the page scrolls to the panel
 tl.to(W,{y:-1080,duration:.5,ease:"power3.inOut"},T(23.5));smear("lens",T(23.5),.5,0,26);K.go(T(23.55),...f2(88,236),.45);
-const L=light("l1",{x:12,y:34,w:118,h:68},{soft:7});L.on(T(24.05));L.to(T(24.95),{x:330,y:58,w:136,h:46},.36);
+const L=light("l1",{x:10,y:36,w:122,h:66},{z:3.5});L.on(T(23.98)).clear(T(24.9));L.to(T(24.92),{x:330,y:60,w:136,h:42},.36);hold(T(24.0),T(25.7));L.off(T(25.6),.2);rest(T(25.76),.5);
 K.go(T(24.9),...f2(424,234),.42);K.press(T(25.52));press("hit3",T(25.52));
 // the click becomes a trace: down past every rule, then off the frame
 const bx=f2(418,246)[0],by=1080+f2(418,246)[1],X=846,Y0=2160+128,DY=68,pts=[[bx,by],[bx,2010],[bx-70,2080],[X+110,2080],[X,2190],[X,Y0+12*DY],[X,Y0+12*DY+46],[X+46,Y0+12*DY+92],[2010,Y0+12*DY+92]];
@@ -112,6 +121,7 @@ R.forEach((r,i)=>{const y=Y0+i*DY,tt=t0+(t1-t0)*(y-2190)/(12*DY+Y0-2190),e=docum
 print("n13",T(26.3),.34,"d","power3.out");print("n13b",T(26.62),.34);
 B.draw(T(28.78),.42,B.at(5),1,"power2.in");
 tl.fromTo($("gnd"),{y:36},{y:0,duration:.5,ease:"power3.inOut"},T(23.5)).to($("gnd"),{y:-36,duration:.56,ease:"power3.inOut"},T(25.76));
+if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["u2"] = tl;
 })();
 </script>

@@ -11,6 +11,8 @@ for (const s of film.scenes) {
   const style = part("style"), script = part("script").replace(/__TRACK_(\w+)__/g, (_, n) => tracks(n));
   const body = h.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<script>[\s\S]*?<\/script>/, "").trim()
     .replace(/<lens id="([\w-]+)">/g, (_, i) => `<svg width="0" height="0" style="position:absolute"><filter id="${s.id}-${i}-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="${i}">`).replace(/<\/lens>/g, "</div>")
+    .replace(/<ground( flip)?\/>/g, (_, f) => `<div class="ground" id="gnd"><img class="pl" id="plate" src="assets/plates/board.jpg" alt=""${f ? ' style="left:-1px;top:-54px;object-fit:cover;object-position:0 0"' : ""}><img class="vg" src="assets/vignette.png" alt=""></div>`)
+    .replace(/<clip name="(\w+)" dur="([\d.]+)"\/>/g, (_, n, d) => `<div class="push" id="push"><video id="vid" class="clip" muted playsinline data-start="0" data-duration="${d}" data-track-index="0" src="assets/3d/${n}.mp4"></video></div><img class="vg" src="assets/vignette.png" alt="">`)
     .replace(/<cursor id="([\w-]+)"\/>/g, (_, i) => cur.replace("<svg", `<svg id="${i}"`)).replace(/\bid="(?!u\d|s\d)([\w-]+)"/g, `id="${s.id}-$1"`);
   fs.writeFileSync(path.join(H, "compositions", s.id + ".html"), `<template>
 <style>
@@ -24,6 +26,7 @@ ${body}
 const P = "${s.id}", DUR = ${s.dur}, AT = ${s.start}, T = abs => +(abs - AT).toFixed(4);
 ${kit}
 ${script.trim()}
+if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["${s.id}"] = tl;
 })();
 </script>
@@ -36,11 +39,10 @@ fs.writeFileSync(path.join(H, "index.html"), `<!doctype html>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <style>body{margin:0;background:#0A1A14}#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0A1A14}
 #finish{position:absolute;inset:0;z-index:90;pointer-events:none;overflow:hidden}
-#grain{position:absolute;left:-512px;top:-512px;width:2944px;height:2104px;background:url("assets/grain.png")}
-#vig{position:absolute;left:0;top:0;width:1920px;height:1080px}</style></head>
+#grain{position:absolute;left:-512px;top:-512px;width:2944px;height:2104px;background:url("assets/grain.png")}</style></head>
 <body><div id="root" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="1920" data-height="1080" data-fps="30">
 ${hosts}
-<div id="finish"><div id="grain" data-layout-ignore></div><img id="vig" src="assets/vignette.png" alt=""></div>
+<div id="finish"><div id="grain" data-layout-ignore></div></div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true }), G = document.getElementById("grain");

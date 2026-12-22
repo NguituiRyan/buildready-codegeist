@@ -2,21 +2,18 @@
 <style>
 #u4-tr{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible}
 </style>
-<div class="stage">
-<div class="ground" id="gnd"><img src="assets/plates/a.jpg" alt=""></div>
-<lens id="lens"><div class="cam" id="cam" data-layout-allow-overflow>
-<div class="sheet" style="left:0;top:0;width:1280px;height:720px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt=""><div class="dim" id="l1"></div></div>
-<svg id="tr"></svg></div></lens>
+<div class="stage"><ground/>
+<div class="rig" id="rig"><lens id="lens"><div class="cam" id="cam" data-layout-allow-overflow>
+<div class="sheet" style="left:0;top:0;width:782px;height:702px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt=""><div id="l1"></div></div>
+<svg id="tr"></svg></div></lens></div>
 </div>
 <script>
-const C=$("cam");put(C,V(384,504,2.5,3000,540));
-cam(C,0,V(384,504,2.5),.55,"power3.out");smear("lens",0,.42,40,0);
-const L=light("l1",{x:26,y:374,w:724,h:296});L.on(T(49.55),.35);
-const a=trace("tr",[[-30,378],[2,378],[15,391],[15,414],[15,464],[15,614]],{w:1.8}),y=[414,464,614].map(v=>via("tr",15,v,5));
-a.draw(T(49.6),.5,0,a.at(3));y[0].pop(T(50.0));
-L.to(T(51.36),{y:402,w:346,h:25},.34);
-a.draw(T(52.98),.3,a.at(3),a.at(4));y[1].pop(T(53.2));L.to(T(53.0),{y:442,w:706,h:44},.34);
-a.draw(T(55.0),.36,a.at(4),1);y[2].pop(T(55.28));L.to(T(55.02),{y:602,w:366,h:25},.36);
-cam(C,T(55.02),V(212,596,3.7,960,560),.6);smear("lens",T(55.02),.6,8,10);
-tl.fromTo($("gnd"),{x:60},{x:0,duration:.55,ease:"power3.out"},0).to($("gnd"),{x:16,y:-16,duration:.6,ease:"power3.inOut"},T(55.02));
+const C=$("cam"),Z=2.42,A=V(384,528,Z);put(C,{...A,x:A.x+2050});
+cam(C,0,A,.62,"back.out(1.12)");smear("lens",0,.42,36,0);
+const a=trace("tr",[[-30,378],[2,378],[15,391],[15,414],[15,464],[15,614]],{w:1.9}),y=[414,464,614].map(v=>via("tr",15,v,5.4));
+a.draw(T(49.66),.5,0,a.at(3));y[0].pop(T(50.05));hold(T(49.8),T(57.0),1.03);
+const L=light("l1",{x:28,y:402,w:346,h:26},{z:Z});L.on(T(51.36)).clear(T(52.5));
+a.draw(T(52.98),.3,a.at(3),a.at(4));y[1].pop(T(53.2));L.to(T(53.0),{y:442,w:704,h:44},.34);L.dim(T(53.1)).clear(T(54.5));
+a.draw(T(55.0),.36,a.at(4),1);y[2].pop(T(55.28));L.to(T(55.02),{y:602,w:366,h:26},.36);L.dim(T(55.1)).clear(T(56.4));L.off(T(56.84),.24);a.erase(T(56.84),.24);y.forEach(v=>v.out(T(56.9)));
+tl.fromTo($("gnd"),{x:60},{x:0,duration:.55,ease:"power3.out"},0);
 </script>

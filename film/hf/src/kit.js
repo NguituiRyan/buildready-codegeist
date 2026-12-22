@@ -11,13 +11,21 @@ const cell=(v,fn)=>{let x=v;fn(v);return{get v(){return x},set v(n){x=n;fn(n)}}}
 const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id+"-f").firstElementChild;
   const c=cell(0,n=>{el.style.filter=n<.02?"none":`url(#${P}-${id}-f)`;f.setAttribute("stdDeviation",`${(sx*n).toFixed(2)} ${(sy*n).toFixed(2)}`)});
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
-// soft light: a hole in a dark layer. rect is in the parent's units
-const light=(id,r,{a=.57,soft=9,big=1300}={})=>{const el=$(id),s={...r};
-  const draw=()=>{el.style.left=s.x-big+"px";el.style.top=s.y-big+"px";el.style.width=s.w+2*big+"px";el.style.height=s.h+2*big+"px"};
-  el.style.boxShadow=`inset 0 0 ${soft}px ${big}px rgba(5,32,24,${a})`;el.style.boxSizing="border-box";gsap.set(el,{opacity:0});draw();
-  const o={};for(const k of["x","y","w","h"])Object.defineProperty(o,k,{get:()=>s[k],set:v=>{s[k]=v;draw()},enumerable:true});
-  return{on:(t,d=.3)=>tl.to(el,{opacity:1,duration:d,ease:"power2.out"},t),off:(t,d=.22)=>tl.to(el,{opacity:0,duration:d,ease:"power2.in"},t),
-    to:(t,q,d=.34)=>tl.to(o,{...q,duration:d,ease:"power3.inOut"},t)}};
+// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); the rest dims by a third at most, and only while pointed at
+const light=(id,r,{z=3,a=.33}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
+  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,opacity:0},sv),
+    dash={pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},K=mk("path",{stroke:"#0C3B2C",...dash},sv),G=mk("path",{stroke:"#E0AE4F",...dash},sv),O=["#0C3B2C","#E0AE4F","#07110D"].map(f=>mk("circle",{fill:f},sv));
+  const draw=()=>{const{x,y,w,h,z,k}=s,c=Math.min(16/z,h*.3),q=`M${x} ${y}L${x+w-c} ${y}L${x+w} ${y+c}L${x+w} ${y+h-c}L${x+w-c} ${y+h}L${x+c} ${y+h}L${x} ${y+h-c}Z`;
+    D.setAttribute("d","M-3000 -3000H6000V6000H-3000Z"+q);K.setAttribute("d",q);G.setAttribute("d",q);K.setAttribute("stroke-width",9/z);G.setAttribute("stroke-width",4.4/z);[17,12.5,6].forEach((r,i)=>{O[i].setAttribute("cx",x);O[i].setAttribute("cy",y);O[i].setAttribute("r",Math.max(0,r*k/z))})};draw();
+  const o={};for(const n of["x","y","w","h","z","k"])Object.defineProperty(o,n,{get:()=>s[n],set:v=>{s[n]=v;draw()},enumerable:true});
+  const me={o,dim:(t,d=.25)=>(tl.to(D,{opacity:1,duration:d,ease:"power2.out"},t),me),clear:(t,d=.4)=>(tl.to(D,{opacity:0,duration:d,ease:"power2.inOut"},t),me),
+    on:(t,d=.42)=>{me.dim(t+.06);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.03);return me},
+    now:()=>{tl.set(D,{opacity:1},0);tl.set([K,G],{strokeDashoffset:0},0);tl.set(o,{k:1},0);return me},
+    off:(t,d=.24)=>{me.clear(t,d);tl.to([K,G],{strokeDashoffset:-1020,duration:d,ease:"power2.in"},t);tl.to(o,{k:0,duration:.14},t+d-.1);return me},
+    to:(t,q,d=.36)=>(tl.to(o,{...q,duration:d,ease:"power3.inOut"},t),me)};return me};
+// holds are never frozen: a slow push on the whole rig, taken back inside the next camera move
+const hold=(t0,t1,k=1.025)=>tl.to($("rig"),{scale:k,duration:t1-t0,ease:"sine.inOut"},t0);
+const rest=(t,d=.5)=>tl.to($("rig"),{scale:1,duration:d,ease:"power3.inOut"},t);
 // PCB trace: mask-green casing, gold line; pts are corners, w is the gold width in the parent's units
 const trace=(svg,pts,{w=4,via=[],casing=true}={})=>{const g=mk("g",{fill:"none","stroke-linejoin":"round","stroke-linecap":"round"},$(svg));
   const d="M"+pts.map(p=>p.join(" ")).join("L"),ps=[];

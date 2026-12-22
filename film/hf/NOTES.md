@@ -4,18 +4,19 @@
 - Scene scripts use film time: `T(23.5)` = second 23.5 of the film. `V(cx,cy,zoom,ax,ay)` puts a screenshot point on a frame point.
 - Helpers: cam (camera), smear (shutter blur), light (soft hole), trace + via (PCB callout), print/chip (silkscreen), cursor.
 - No GitHub runs until the director says so. Check with `npx hyperframes lint` and a few snapshots.
-- 3D clips: put rendered frames (00001.png ... named by render frame) in one folder, then `python film/hf/clips.py <shot> <folder>`; it places the moving ranges on the film clock, repeats the held poses and writes `assets/3d/<shot>.mp4` at 1080p. `clips.py placeholders` makes rough ones from the previews in dl/.
-- Track json: `{"<render frame>": {"<label>": [x, y, depth]}}` next to the frames. Used keys: risks 1 SHT21, 27 BME280, 53 ANT1; two 1 NODE, GATEWAY; stack 276 "layer 1".."layer 5".
-| shot | render frames | starts in the film at |
+- Board plate behind the sheets: every scene reads **`assets/plates/board.jpg`** (one file, 2112x1188 or any 16:9; drawn 5% oversize). Overwrite it with the rendered one.
+- 3D files expected in `assets/3d/src/`, 1440x810, 30 fps, silent; then `python film/hf/clips.py finals` puts them on the film clock, repeats the held poses, scales to 1080p and writes `assets/3d/<shot>.mp4` (the scenes read only those). `clips.py placeholders` makes rough ones from the previews in dl/.
+
+| shot | exact files in assets/3d/src/ | moves in the film at |
 | --- | --- | --- |
-| open | 1-95, stills 96 (glow off), 120 (glow on) | 0.00; glow 3.17 |
-| reveal | 1-58, 85-138 | 5.00; 7.80 |
-| gauge | 3-36 | 29.37 |
-| risks | 1-27, 27-53 | 38.80; 45.80 (holds 1, 27, 53) |
-| two | 1 | 85.00 |
-| stack | 19-31, 75-86, 150-161, 200-211, 265-276, 315-354 | 94.63, 95.97, 98.80, 99.93, 102.07, 104.10 |
-| end | 1-70 | 106.40, holds 70 |
-## Done
-- U1 to U9, S1 to S7 overlays on placeholder clips, thumbnail.html, cues.json (`python film/audio/cues.py`)
-## Next
-- final frames through clips.py, then check callout ends on the real tracks (S4, S5, S6); second pass on the weakest scenes
+| open | open-1-95.mp4, open-96.png (glow off), open-120.png (glow on) | 0.00 to 3.17, glow 3.17 to 3.40 |
+| reveal | reveal-1-58.mp4, reveal-85-138.mp4 | 5.00 to 6.93, 7.80 to 9.60 |
+| gauge | gauge-3-36.mp4 | 29.37 to 30.50 |
+| risks | risks-1-27.mp4, risks-27-53.mp4, risks-1.png, risks-27.png, risks-53.png, risks-track.json | 38.80 to 39.67, 45.80 to 46.67 |
+| two | two-1.png, two-track.json | still |
+| stack | stack-19-31.mp4, stack-75-86.mp4, stack-150-161.mp4, stack-200-211.mp4, stack-265-276.mp4, stack-315-354.mp4, stack-track.json | end at 95.03, 96.33, 99.20, 100.33, 102.47; lid 104.10 to 105.40 |
+| end | end-1-70.mp4, end-70.png | 106.40 to 108.73 (part 107.47, LED 108.07) |
+
+- Track json: `{"<render frame>": {"<label>": [x at 1920, y at 1080, depth]}}`. Keys read: risks 1 SHT21, 27 BME280, 53 ANT1; two 1 NODE and GATEWAY; stack 276 "layer 1" to "layer 5". Missing keys fall back to positions measured on the previews.
+## The seven notes of 13:12
+1 count on the clean board, 2 crisp trace frame and 33% dim only while pointing, 3 vignette under the sheets and half the grain, 4 whole lines in held frames, 5 slow push on holds, weight on entries, three kinds of cut, 6 one plate file, 7 names above.

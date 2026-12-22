@@ -7,13 +7,14 @@
 @font-face{font-family:"B612 Mono";font-weight:700;src:url("assets/fonts/B612Mono-Bold.woff2") format("woff2")}
 #root{position:absolute;inset:0;overflow:hidden;color:#F2EFE4;font-family:"Saira",sans-serif;font-weight:500}
 .stage,.ground,.lens,.ov{position:absolute;left:0;top:0;width:1920px;height:1080px}
-.stage,.lens{overflow:hidden}
-.ground img{position:absolute;left:-96px;top:-54px;width:2112px;height:1188px}
+.stage{overflow:hidden}
+.ground .pl{position:absolute;left:-96px;top:-54px;width:2112px;height:1188px}
 .cam{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 .sheet{position:absolute;overflow:hidden;background:#fff;border-radius:9px;box-shadow:0 26px 80px rgba(4,16,12,.55),0 3px 10px rgba(4,16,12,.35)}
 .sheet img,.cut img{position:absolute;left:0;top:0;max-width:none}
 .cut{position:absolute;overflow:hidden}
-.dim{position:absolute;pointer-events:none}
+.rig{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+.vg{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .d{font-family:"Saira Semi Condensed",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:.96;white-space:nowrap}
 .m{font-family:"B612 Mono",monospace;font-weight:400;white-space:nowrap}
 .t{font-family:"Saira",sans-serif;font-weight:500;white-space:nowrap}
@@ -23,22 +24,22 @@
 .push{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
 .push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 .shade{position:absolute;left:0;top:0;width:1920px;height:1080px}
-#u5-n9{position:absolute;left:1216px;top:96px;font-size:760px;line-height:.8;letter-spacing:-.03em}
-#u5-n9b{position:absolute;left:1206px;top:742px;font-size:142px}
-#u5-n9c{position:absolute;left:1212px;top:902px;font-size:42px}
+#u5-n9{position:absolute;left:1216px;top:220px;font-size:640px;line-height:.8;letter-spacing:-.03em}
+#u5-n9b{position:absolute;left:1222px;top:784px;font-size:98px}
+#u5-n9c{position:absolute;left:1224px;top:904px;font-size:40px}
+#u5-tr{position:absolute;left:0;top:0;width:782px;height:1220px;overflow:visible}
 </style>
 <div id="root" data-composition-id="u5" data-start="0" data-duration="8.3" data-width="1920" data-height="1080">
 <!-- U5: one click, nine sub-tasks land, then into BUILD-4: facts, order-by date, done when. -->
 
-<div class="stage">
-<div class="ground" id="u5-gnd"><img src="assets/plates/b.jpg" alt=""></div>
-<svg width="0" height="0" style="position:absolute"><filter id="u5-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u5-lens">
-<div class="cam" id="u5-cam" data-layout-allow-overflow><div class="sheet" style="left:0;top:0;width:1280px;height:720px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt=""><img id="u5-f20" src="assets/shots/f20.jpg" width="1280" height="720" alt=""><div class="abs" id="u5-hit1" style="left:36px;top:324px;width:226px;height:32px;border-radius:4px;background:#0b1f1a;opacity:0"></div></div></div>
-<div class="cam" id="u5-cam2" data-layout-allow-overflow><div class="sheet" id="u5-tab" style="left:36px;top:107px;width:425px;height:413px"><div id="u5-rows"></div><div class="dim" id="u5-l1"></div></div></div>
-<div class="cam" id="u5-cam3" data-layout-allow-overflow><div class="sheet" style="left:0;top:56px;width:782px;height:1164px"><img src="assets/shots/sub.jpg" width="782" height="1220" alt="" style="top:-56px"><div class="dim" id="u5-l2"></div></div></div>
+<div class="stage"><div class="ground" id="u5-gnd"><img class="pl" id="u5-plate" src="assets/plates/board.jpg" alt=""><img class="vg" src="assets/vignette.png" alt=""></div>
+<div class="rig" id="u5-rig"><svg width="0" height="0" style="position:absolute"><filter id="u5-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u5-lens">
+<div class="cam" id="u5-cam" data-layout-allow-overflow><div class="sheet" style="left:0;top:0;width:782px;height:702px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt=""><img id="u5-f20" src="assets/shots/f20.jpg" width="1280" height="720" alt=""><div class="abs" id="u5-hit1" style="left:36px;top:324px;width:226px;height:32px;border-radius:4px;background:#0b1f1a;opacity:0"></div></div></div>
+<div class="cam" id="u5-cam2" data-layout-allow-overflow><div class="sheet" id="u5-tab" style="left:36px;top:107px;width:425px;height:413px"><div id="u5-rows"></div><div id="u5-l1"></div></div></div>
+<div class="cam" id="u5-cam3" data-layout-allow-overflow><div class="sheet" style="left:0;top:56px;width:782px;height:1164px"><img src="assets/shots/sub.jpg" width="782" height="1220" alt="" style="top:-56px"><div id="u5-l2"></div></div><svg id="u5-tr"></svg></div>
 </div>
-<div class="d" id="u5-n9">9</div><div class="d gold" id="u5-n9b">sub-tasks</div><div class="m" id="u5-n9c">BUILD-3 to BUILD-11</div>
-<svg id="u5-cur" class="cursor" viewBox="0 0 46 62"><path d="M3 2 L3 47 L14 37 L21.500 55 L30 51.500 L22.500 34 L38 34 Z" fill="#111" stroke="#fff" stroke-width="3.500" stroke-linejoin="round"/></svg>
+<svg id="u5-cur" class="cursor" viewBox="0 0 46 62"><path d="M3 2 L3 47 L14 37 L21.500 55 L30 51.500 L22.500 34 L38 34 Z" fill="#111" stroke="#fff" stroke-width="3.500" stroke-linejoin="round"/></svg></div>
+<div class="d" id="u5-n9">9</div><div class="d" id="u5-n9b">Jira <span class="gold">sub-tasks</span></div><div class="m" id="u5-n9c">BUILD-3 to BUILD-11</div>
 </div>
 </div>
 <script>
@@ -57,13 +58,21 @@ const cell=(v,fn)=>{let x=v;fn(v);return{get v(){return x},set v(n){x=n;fn(n)}}}
 const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id+"-f").firstElementChild;
   const c=cell(0,n=>{el.style.filter=n<.02?"none":`url(#${P}-${id}-f)`;f.setAttribute("stdDeviation",`${(sx*n).toFixed(2)} ${(sy*n).toFixed(2)}`)});
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
-// soft light: a hole in a dark layer. rect is in the parent's units
-const light=(id,r,{a=.57,soft=9,big=1300}={})=>{const el=$(id),s={...r};
-  const draw=()=>{el.style.left=s.x-big+"px";el.style.top=s.y-big+"px";el.style.width=s.w+2*big+"px";el.style.height=s.h+2*big+"px"};
-  el.style.boxShadow=`inset 0 0 ${soft}px ${big}px rgba(5,32,24,${a})`;el.style.boxSizing="border-box";gsap.set(el,{opacity:0});draw();
-  const o={};for(const k of["x","y","w","h"])Object.defineProperty(o,k,{get:()=>s[k],set:v=>{s[k]=v;draw()},enumerable:true});
-  return{on:(t,d=.3)=>tl.to(el,{opacity:1,duration:d,ease:"power2.out"},t),off:(t,d=.22)=>tl.to(el,{opacity:0,duration:d,ease:"power2.in"},t),
-    to:(t,q,d=.34)=>tl.to(o,{...q,duration:d,ease:"power3.inOut"},t)}};
+// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); the rest dims by a third at most, and only while pointed at
+const light=(id,r,{z=3,a=.33}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
+  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,opacity:0},sv),
+    dash={pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},K=mk("path",{stroke:"#0C3B2C",...dash},sv),G=mk("path",{stroke:"#E0AE4F",...dash},sv),O=["#0C3B2C","#E0AE4F","#07110D"].map(f=>mk("circle",{fill:f},sv));
+  const draw=()=>{const{x,y,w,h,z,k}=s,c=Math.min(16/z,h*.3),q=`M${x} ${y}L${x+w-c} ${y}L${x+w} ${y+c}L${x+w} ${y+h-c}L${x+w-c} ${y+h}L${x+c} ${y+h}L${x} ${y+h-c}Z`;
+    D.setAttribute("d","M-3000 -3000H6000V6000H-3000Z"+q);K.setAttribute("d",q);G.setAttribute("d",q);K.setAttribute("stroke-width",9/z);G.setAttribute("stroke-width",4.4/z);[17,12.5,6].forEach((r,i)=>{O[i].setAttribute("cx",x);O[i].setAttribute("cy",y);O[i].setAttribute("r",Math.max(0,r*k/z))})};draw();
+  const o={};for(const n of["x","y","w","h","z","k"])Object.defineProperty(o,n,{get:()=>s[n],set:v=>{s[n]=v;draw()},enumerable:true});
+  const me={o,dim:(t,d=.25)=>(tl.to(D,{opacity:1,duration:d,ease:"power2.out"},t),me),clear:(t,d=.4)=>(tl.to(D,{opacity:0,duration:d,ease:"power2.inOut"},t),me),
+    on:(t,d=.42)=>{me.dim(t+.06);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.03);return me},
+    now:()=>{tl.set(D,{opacity:1},0);tl.set([K,G],{strokeDashoffset:0},0);tl.set(o,{k:1},0);return me},
+    off:(t,d=.24)=>{me.clear(t,d);tl.to([K,G],{strokeDashoffset:-1020,duration:d,ease:"power2.in"},t);tl.to(o,{k:0,duration:.14},t+d-.1);return me},
+    to:(t,q,d=.36)=>(tl.to(o,{...q,duration:d,ease:"power3.inOut"},t),me)};return me};
+// holds are never frozen: a slow push on the whole rig, taken back inside the next camera move
+const hold=(t0,t1,k=1.025)=>tl.to($("rig"),{scale:k,duration:t1-t0,ease:"sine.inOut"},t0);
+const rest=(t,d=.5)=>tl.to($("rig"),{scale:1,duration:d,ease:"power3.inOut"},t);
 // PCB trace: mask-green casing, gold line; pts are corners, w is the gold width in the parent's units
 const trace=(svg,pts,{w=4,via=[],casing=true}={})=>{const g=mk("g",{fill:"none","stroke-linejoin":"round","stroke-linecap":"round"},$(svg));
   const d="M"+pts.map(p=>p.join(" ")).join("L"),ps=[];
@@ -89,28 +98,31 @@ const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{o
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const C=$("cam"),C2=$("cam2"),C3=$("cam3");put(C,V(212,596,3.7,960,560));swap("f20",0,0);gsap.set(C3,{opacity:0});
-const Z=2.3,TV={x:76-36*Z,y:65-107*Z,scale:Z};put(C2,{...TV,y:TV.y+1080});
-cam(C,0,V(250,352,3.5,960,500),.36,"power3.inOut");smear("lens",0,.36,2,18);
-const K=cursor("cur",1180,900,1.25);K.show(T(57.14));K.go(T(57.14),960+(160-250)*3.5,500+(343-352)*3.5,.34);K.press(T(57.5));press("hit1",T(57.5));swap("f20",T(57.55));K.hide(T(57.98));
-// the page scrolls to the sub-tasks
-tl.to(C,{y:"-=1080",duration:.5,ease:"power3.inOut"},T(58.02));tl.fromTo(C,{opacity:1},{opacity:0,duration:.01,immediateRender:false},T(58.5));tl.to(C,{y:"-=900",duration:.01},T(58.5));tl.to(C2,{y:TV.y,duration:.5,ease:"power3.inOut"},T(58.02));smear("lens",T(58.02),.5,0,24);
+const C=$("cam"),C2=$("cam2"),C3=$("cam3"),Z0=2.42,B=V(384,459,2.5);put(C,V(384,528,Z0));swap("f20",0,0);gsap.set(C3,{opacity:0});
+const Z=2.3,TV={x:96-36*Z,y:65-107*Z,scale:Z};put(C2,{...TV,y:TV.y+2000});
+cam(C,0,B,.36);smear("lens",0,.36,0,14);
+const K=cursor("cur",1180,900,1.25);K.show(T(57.14));K.go(T(57.14),960+(160-384)*2.5,540+(344-459)*2.5,.34);K.press(T(57.5));press("hit1",T(57.5));swap("f20",T(57.55));K.hide(T(57.96));
+// the whole parent sheet leaves the frame; the sub-tasks land beside a clean board
+tl.to(C,{y:"-=2000",duration:.5,ease:"power3.inOut"},T(58.0));tl.to(C2,{y:TV.y,duration:.56,ease:"back.out(1.04)"},T(58.06));smear("lens",T(58.0),.5,0,30);tl.set(C,{opacity:0},T(58.52));
 const E=[107,147,187.5,227.5,267.5,307.5,347.5,388,432,476,520];
 E.slice(0,-1).forEach((y,i)=>{const e=document.createElement("div");e.className="cut";e.id=P+"-r"+i;Object.assign(e.style,{left:"0px",top:y-107+"px",width:"425px",height:E[i+1]-y+"px"});
   e.innerHTML=`<img src="assets/shots/f21.jpg" width="1280" height="720" alt="" style="left:-36px;top:${-y}px">`;$("rows").appendChild(e);
   if(i)tl.fromTo(e,{x:470},{x:0,duration:.3,ease:"power4.out"},T(58.33+.16*i))});
-const N=$("n9"),cnt=cell(0,v=>{N.textContent=Math.max(1,Math.round(v))});
+const N=$("n9"),cnt=cell(1,v=>{N.textContent=Math.max(1,Math.round(v))});
 for(let i=1;i<=9;i++)tl.set(cnt,{v:i},T(58.45+.16*(i-1)));
-print("n9",T(58.42),.22,"d","power3.out");print("n9b",T(59.2),.34);print("n9c",T(59.95),.4,"r","none");
+print("n9",T(58.46),.22,"d","power3.out");print("n9b",T(59.3),.34);print("n9c",T(60.0),.34,"r","none");hold(T(59.9),T(60.95),1.015);
 // into BUILD-4: the row's own words become the sub-task's title
-const L1=light("l1",{x:4,y:82,w:417,h:37});L1.on(T(60.5),.25);
-gsap.set($("cur"),{});K.go(T(60.35),1500,700,.02);K.show(T(60.5),.05);K.go(T(60.5),76+(258-36)*Z,65+(212-107)*Z,.4);K.press(T(60.98));K.hide(T(61.04),.08);
+const L1=light("l1",{x:3,y:82,w:417,h:37},{z:Z});L1.on(T(60.42),.36);
+K.go(T(60.3),1500,760,.02);K.show(T(60.46),.05);K.go(T(60.46),96+(258-36)*Z,65+(212-107)*Z,.4);K.press(T(60.98));K.hide(T(61.04),.08);
 wipe("n9",T(61.0),.2,"r");wipe("n9b",T(61.0),.2,"r");wipe("n9c",T(61.0),.2,"r");L1.off(T(61.0),.2);
-cam(C2,T(61.02),V(244,208,4.59,960,470),.38,"power2.in");
-put(C3,V(219.5,132,2.7,960,470));tl.set(C3,{opacity:1},T(61.4));tl.set(C2,{opacity:0},T(61.4));tl.to(C3,{...V(219.5,132,2.82,960,470),duration:.3,ease:"power3.out"},T(61.4));
-cam(C3,T(61.8),V(392,914,2.4),.62);smear("lens",T(61.8),.62,0,34);
-const L2=light("l2",{x:36,y:639,w:728,h:164});L2.on(T(62.34),.25);L2.to(T(62.84),{y:762,h:41},.3);L2.to(T(63.86),{x:28,y:950,w:330,h:124},.36);
+rest(T(61.02),.36);cam(C2,T(61.02),V(244,208,4.59,960,470),.38,"power2.in");
+put(C3,V(219.5,132,2.7,960,470));tl.set(C3,{opacity:1},T(61.4));tl.set(C2,{opacity:0},T(61.4));cam(C3,T(61.4),V(219.5,132,2.84,960,470),.34,"power3.out");
+cam(C3,T(61.8),V(392,914,2.38),.64,"back.out(1.03)");smear("lens",T(61.8),.5,0,34);
+const L2=light("l2",{x:32,y:637,w:736,h:166},{z:2.38});L2.on(T(62.3),.36);L2.to(T(62.84),{y:761,h:42},.3);L2.clear(T(63.5));L2.to(T(63.86),{x:26,y:948,w:334,h:122},.36);L2.dim(T(63.95)).clear(T(64.7));hold(T(62.5),T(65.0),1.025);
+// the trace leaves the list and leads the camera back to the panel
+const u=trace("tr",[[360,1065],[520,1065],[560,1025],[1500,1025]],{w:1.8});u.draw(T(64.86),.5,0,1,"power2.in");rest(T(65.02),.36);tl.to(C3,{x:"-=1500",duration:.38,ease:"power3.in"},T(65.02));
 tl.fromTo($("gnd"),{y:36},{y:0,duration:.5,ease:"power3.inOut"},T(58.02)).to($("gnd"),{y:-40,duration:.62,ease:"power3.inOut"},T(61.8));
+if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["u5"] = tl;
 })();
 </script>

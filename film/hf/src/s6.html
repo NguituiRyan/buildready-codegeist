@@ -5,7 +5,7 @@
 #s6-z{position:absolute;left:1172px;top:340px;font-size:176px;line-height:.98}
 </style>
 <div class="stage">
-<div class="push" id="push"><video id="vid" class="clip" muted playsinline data-start="0" data-duration="13.3" data-track-index="0" src="assets/3d/stack.mp4"></video></div>
+<clip name="stack" dur="13.3"/>
 <div class="shade" style="background:linear-gradient(270deg,rgba(4,16,12,.78),rgba(4,16,12,.5) 34%,rgba(4,16,12,0) 58%)"></div>
 <svg class="ov" id="ov" viewBox="0 0 1920 1080"></svg>
 <div id="ls"></div>
@@ -13,10 +13,15 @@
 </div>
 <script>
 const TK=__TRACK_stack__,D=[[95.03,31,"UI Kit panels",""],[96.32,86,"Jira REST API","as the signed-in user"],[99.17,161,"Forge storage","storage:app"],[100.31,211,"Rovo agent","4 actions"],[102.44,276,"Tested engine","13 rules, 68 tests"]];
-const Y=[84,262,440,618,796],PX=[[930,260],[932,360],[935,460],[935,560],[930,660]],all=[];
+const F=[31,86,161,211,276],Y=[84,262,440,618,796],PX=[[930,260],[932,360],[935,460],[935,560],[930,660]];
+// each callout holds on to its layer while the later openings lift it
 D.forEach(([t,f,a,b],i)=>{const e=document.createElement("div");e.className="s6-l";e.id=P+"-l"+i;e.style.top=Y[i]+"px";e.innerHTML='<div class="d">'+a+'</div>'+(b?'<div class="t">'+b+'</div>':'');$("ls").appendChild(e);
-  const p=pt(TK,276,"layer "+(i+1),PX[i]),y=Y[i]+44,d=Math.abs(y-p[1]),m=1130-d-i*0,tr=trace("ov",[p,[Math.max(p[0]+10,m),p[1]],[Math.max(p[0]+10,m)+d,y],[1160,y]],{w:5}),v=via("ov",...p,12);
-  v.pop(T(t)-.04);tr.draw(T(t),.32);print("l"+i,T(t)+.2,.28);all.push([tr,v])});
-all.forEach(([tr,v],i)=>{wipe("l"+i,T(103.9)+i*.03,.18,"r");tr.erase(T(103.9)+i*.03,.2);v.out(T(103.9)+i*.03)});
+  const at=k=>pt(TK,F[k],"layer "+(i+1),[PX[i][0],PX[i][1]+(4-k)*96]),p0=at(i),s={x:p0[0],y:p0[1],k:0},y=Y[i]+44;
+  const tr=trace("ov",[p0,[1160,y]],{w:5}),dots=["#0C3B2C","#E0AE4F","#07110D"].map(c=>mk("circle",{fill:c},$("ov")));
+  const draw=()=>{const d=Math.abs(y-s.y),m=Math.max(s.x+10,1130-d),q=`M${s.x} ${s.y}L${m} ${s.y}L${m+d} ${y}L1160 ${y}`;tr.ps.forEach(e=>e.setAttribute("d",q));[17,12,6].forEach((r,j)=>{dots[j].setAttribute("cx",s.x);dots[j].setAttribute("cy",s.y);dots[j].setAttribute("r",r*s.k)})};draw();
+  const o={};for(const n of["x","y","k"])Object.defineProperty(o,n,{get:()=>s[n],set:v=>{s[n]=v;draw()},enumerable:true});
+  tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},T(t)-.02);tr.draw(T(t)+.02,.32);print("l"+i,T(t)+.2,.28);
+  for(let k=i+1;k<5;k++){const q=at(k);tl.to(o,{x:q[0],y:q[1],duration:[.43,.4,.4,.4,.4][k],ease:"power2.inOut"},T(D[k][0])-.4)}
+  const u=T(103.9)+i*.03;wipe("l"+i,u,.18,"r");tr.erase(u,.2);tl.to(o,{k:0,duration:.16},u+.06)});
 print("z",T(104.24),.42,"d","power2.inOut");
 </script>

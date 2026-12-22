@@ -52,7 +52,7 @@ def plate(name, seed, blur, gain):
     Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(os.path.join(A, "plates", name + ".jpg"), quality=93, subsampling=0)
 def finish():
     r = np.random.default_rng(7); n = r.normal(0, 1, (512, 512)); n = (n - n.mean()) / n.std()
-    a = np.clip(np.abs(n) * 11, 0, 40).astype(np.uint8); g = np.where(n > 0, 255, 0).astype(np.uint8)
+    a = np.clip(np.abs(n) * 5, 0, 18).astype(np.uint8); g = np.where(n > 0, 255, 0).astype(np.uint8)
     Image.fromarray(np.dstack([g, g, g, a]), "RGBA").save(os.path.join(A, "grain.png"), optimize=True)
     yy, xx = np.mgrid[0:270, 0:480]; d = np.hypot((xx - 239.5) / 240, (yy - 134.5) / 135) / 1.414
     v = (np.clip((d - .45) / .55, 0, 1) ** 1.7 * 74).astype(np.uint8); z = np.zeros_like(v)
@@ -60,7 +60,7 @@ def finish():
 if __name__ == "__main__":
     what = sys.argv[1:] or ["fonts", "plates", "finish", "shots"]
     if "fonts" in what: fonts()
-    if "plates" in what: plate("a", 3, 26, .95); plate("b", 11, 20, .8); plate("c", 23, 30, 1.1)
+    if "plates" in what: os.path.exists(os.path.join(A, "plates", "board.jpg")) or plate("board", 3, 40, 1.05)
     if "finish" in what: finish()
     if "shots" in what:
         s11, e1 = off("f10", "f11", 130, 215); s12, e2 = off("f11", "f12", 110, 290); s23, e3 = off("f22", "f23", 116, 215)

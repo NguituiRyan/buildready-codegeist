@@ -3,8 +3,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <style>body{margin:0;background:#0A1A14}#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0A1A14}
 #finish{position:absolute;inset:0;z-index:90;pointer-events:none;overflow:hidden}
-#grain{position:absolute;left:-512px;top:-512px;width:2944px;height:2104px;background:url("assets/grain.png")}
-#vig{position:absolute;left:0;top:0;width:1920px;height:1080px}</style></head>
+#grain{position:absolute;left:-512px;top:-512px;width:2944px;height:2104px;background:url("assets/grain.png")}</style></head>
 <body><div id="root" data-composition-id="main" data-start="0" data-duration="114.4" data-width="1920" data-height="1080" data-fps="30">
 <div id="s1" data-composition-id="s1" data-composition-src="compositions/s1.html" data-start="0" data-duration="5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:5"></div>
 <div id="s2" data-composition-id="s2" data-composition-src="compositions/s2.html" data-start="5" data-duration="4.8" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:5"></div>
@@ -22,7 +21,7 @@
 <div id="u9" data-composition-id="u9" data-composition-src="compositions/u9.html" data-start="88.2" data-duration="5.24" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:20"></div>
 <div id="s6" data-composition-id="s6" data-composition-src="compositions/s6.html" data-start="93.1" data-duration="13.3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:5"></div>
 <div id="s7" data-composition-id="s7" data-composition-src="compositions/s7.html" data-start="106.4" data-duration="8" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:5"></div>
-<div id="finish"><div id="grain" data-layout-ignore></div><img id="vig" src="assets/vignette.png" alt=""></div>
+<div id="finish"><div id="grain" data-layout-ignore></div></div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true }), G = document.getElementById("grain");

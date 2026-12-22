@@ -1,18 +1,16 @@
 <!-- U3: the real Risks table, one fast scroll, then the two columns that matter: why, and by when. -->
 <style>
 </style>
-<div class="stage">
-<div class="ground" id="gnd"><img src="assets/plates/c.jpg" alt=""></div>
-<lens id="lens"><div class="cam" id="cam" data-layout-allow-overflow>
-<div class="sheet" style="left:0;top:100px;width:782px;height:1520px"><img src="assets/shots/panel.jpg" width="782" height="1620" alt="" style="top:-100px"><div class="dim" id="l1"></div></div>
-</div></lens>
+<div class="stage"><ground/>
+<div class="rig" id="rig"><lens id="lens"><div class="cam" id="cam" data-layout-allow-overflow>
+<div class="sheet" style="left:0;top:100px;width:782px;height:1520px"><img src="assets/shots/panel.jpg" width="782" height="1620" alt="" style="top:-100px"><div id="l1"></div></div>
+</div></lens></div>
 </div>
 <script>
-const C=$("cam");put(C,V(397,150,2.44,960,900));
-cam(C,0,V(397,892,2.44),.78,"power3.out");smear("lens",0,.6,0,34);
-const L=light("l1",{x:484,y:622,w:292,h:640},{soft:7});L.on(T(34.74),.22);
-L.to(T(35.34),{x:380,w:100},.32);
+const C=$("cam"),Z=2.56;put(C,V(397,60,Z,960,900));
+cam(C,0,V(397,783,Z),.76,"back.out(1.05)");smear("lens",0,.6,0,34);
+const L=light("l1",{x:484,y:626,w:288,h:266},{z:Z});L.on(T(34.72),.36);L.to(T(35.3),{x:381,w:97},.32);hold(T(34.7),T(35.9),1.02);
 // on to the first part: S4 lifts this row out of the table
-cam(C,T(35.92),V(397,1187,2.44),.34);smear("lens",T(35.92),.34,0,30);L.to(T(35.92),{x:26,y:1043,w:752,h:86},.34);
+rest(T(35.92),.3);cam(C,T(35.92),V(397,1187,Z),.34);smear("lens",T(35.92),.34,0,30);L.to(T(35.92),{x:26,y:1043,w:750,h:86},.34);
 tl.fromTo($("gnd"),{y:44},{y:-40,duration:.78,ease:"power3.out"},0);
 </script>

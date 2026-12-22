@@ -7,13 +7,14 @@
 @font-face{font-family:"B612 Mono";font-weight:700;src:url("assets/fonts/B612Mono-Bold.woff2") format("woff2")}
 #root{position:absolute;inset:0;overflow:hidden;color:#F2EFE4;font-family:"Saira",sans-serif;font-weight:500}
 .stage,.ground,.lens,.ov{position:absolute;left:0;top:0;width:1920px;height:1080px}
-.stage,.lens{overflow:hidden}
-.ground img{position:absolute;left:-96px;top:-54px;width:2112px;height:1188px}
+.stage{overflow:hidden}
+.ground .pl{position:absolute;left:-96px;top:-54px;width:2112px;height:1188px}
 .cam{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 .sheet{position:absolute;overflow:hidden;background:#fff;border-radius:9px;box-shadow:0 26px 80px rgba(4,16,12,.55),0 3px 10px rgba(4,16,12,.35)}
 .sheet img,.cut img{position:absolute;left:0;top:0;max-width:none}
 .cut{position:absolute;overflow:hidden}
-.dim{position:absolute;pointer-events:none}
+.rig{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+.vg{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .d{font-family:"Saira Semi Condensed",sans-serif;font-weight:700;letter-spacing:-.01em;line-height:.96;white-space:nowrap}
 .m{font-family:"B612 Mono",monospace;font-weight:400;white-space:nowrap}
 .t{font-family:"Saira",sans-serif;font-weight:500;white-space:nowrap}
@@ -23,15 +24,15 @@
 .push{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
 .push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 .shade{position:absolute;left:0;top:0;width:1920px;height:1080px}
-#u9-tr{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible}
+#u9-cell{position:absolute;left:0;top:0;width:98px;height:51px;overflow:hidden;border-radius:3px;background:#fff;box-shadow:0 5px 16px rgba(4,16,12,.55);transform-origin:0 0}
 </style>
 <div id="root" data-composition-id="u9" data-start="0" data-duration="5.24" data-width="1920" data-height="1080">
-<!-- U9: the project page: one row blocked, one row ready, then the date that comes first. -->
+<!-- U9: the project page drops in: one row blocked, one row ready, then the first order-by cell is picked out like a part. -->
 
 <div class="stage" id="u9-stage" style="overflow:visible"><div id="u9-slide" style="position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;box-shadow:0 0 90px rgba(4,16,12,.8)">
-<div class="ground" id="u9-gnd"><img src="assets/plates/a.jpg" alt=""></div>
-<svg width="0" height="0" style="position:absolute"><filter id="u9-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u9-lens"><div class="cam" id="u9-cam" data-layout-allow-overflow><div class="sheet" style="left:0;top:0;width:1280px;height:720px"><img src="assets/shots/f40.jpg" width="1280" height="720" alt=""><div class="dim" id="u9-l1"></div></div>
-<svg id="u9-tr"></svg></div></div>
+<div class="ground" id="u9-gnd"><img class="pl" id="u9-plate" src="assets/plates/board.jpg" alt=""><img class="vg" src="assets/vignette.png" alt=""></div>
+<div class="rig" id="u9-rig"><svg width="0" height="0" style="position:absolute"><filter id="u9-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u9-lens"><div class="cam" id="u9-cam" data-layout-allow-overflow><div class="sheet" style="left:0;top:0;width:1280px;height:720px"><img src="assets/shots/f40.jpg" width="1280" height="720" alt=""><div id="u9-l1"></div></div></div>
+<div class="cut" id="u9-cell"><img src="assets/shots/f40.jpg" width="1280" height="720" alt="" style="left:-745px;top:-294px"></div></div></div>
 </div></div>
 </div>
 <script>
@@ -50,13 +51,21 @@ const cell=(v,fn)=>{let x=v;fn(v);return{get v(){return x},set v(n){x=n;fn(n)}}}
 const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id+"-f").firstElementChild;
   const c=cell(0,n=>{el.style.filter=n<.02?"none":`url(#${P}-${id}-f)`;f.setAttribute("stdDeviation",`${(sx*n).toFixed(2)} ${(sy*n).toFixed(2)}`)});
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
-// soft light: a hole in a dark layer. rect is in the parent's units
-const light=(id,r,{a=.57,soft=9,big=1300}={})=>{const el=$(id),s={...r};
-  const draw=()=>{el.style.left=s.x-big+"px";el.style.top=s.y-big+"px";el.style.width=s.w+2*big+"px";el.style.height=s.h+2*big+"px"};
-  el.style.boxShadow=`inset 0 0 ${soft}px ${big}px rgba(5,32,24,${a})`;el.style.boxSizing="border-box";gsap.set(el,{opacity:0});draw();
-  const o={};for(const k of["x","y","w","h"])Object.defineProperty(o,k,{get:()=>s[k],set:v=>{s[k]=v;draw()},enumerable:true});
-  return{on:(t,d=.3)=>tl.to(el,{opacity:1,duration:d,ease:"power2.out"},t),off:(t,d=.22)=>tl.to(el,{opacity:0,duration:d,ease:"power2.in"},t),
-    to:(t,q,d=.34)=>tl.to(o,{...q,duration:d,ease:"power3.inOut"},t)}};
+// pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); the rest dims by a third at most, and only while pointed at
+const light=(id,r,{z=3,a=.33}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
+  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,opacity:0},sv),
+    dash={pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},K=mk("path",{stroke:"#0C3B2C",...dash},sv),G=mk("path",{stroke:"#E0AE4F",...dash},sv),O=["#0C3B2C","#E0AE4F","#07110D"].map(f=>mk("circle",{fill:f},sv));
+  const draw=()=>{const{x,y,w,h,z,k}=s,c=Math.min(16/z,h*.3),q=`M${x} ${y}L${x+w-c} ${y}L${x+w} ${y+c}L${x+w} ${y+h-c}L${x+w-c} ${y+h}L${x+c} ${y+h}L${x} ${y+h-c}Z`;
+    D.setAttribute("d","M-3000 -3000H6000V6000H-3000Z"+q);K.setAttribute("d",q);G.setAttribute("d",q);K.setAttribute("stroke-width",9/z);G.setAttribute("stroke-width",4.4/z);[17,12.5,6].forEach((r,i)=>{O[i].setAttribute("cx",x);O[i].setAttribute("cy",y);O[i].setAttribute("r",Math.max(0,r*k/z))})};draw();
+  const o={};for(const n of["x","y","w","h","z","k"])Object.defineProperty(o,n,{get:()=>s[n],set:v=>{s[n]=v;draw()},enumerable:true});
+  const me={o,dim:(t,d=.25)=>(tl.to(D,{opacity:1,duration:d,ease:"power2.out"},t),me),clear:(t,d=.4)=>(tl.to(D,{opacity:0,duration:d,ease:"power2.inOut"},t),me),
+    on:(t,d=.42)=>{me.dim(t+.06);tl.to(o,{k:1,duration:.2,ease:"back.out(1.7)"},t);tl.fromTo([K,G],{strokeDashoffset:1020},{strokeDashoffset:0,duration:d,ease:"power3.inOut",immediateRender:false},t+.03);return me},
+    now:()=>{tl.set(D,{opacity:1},0);tl.set([K,G],{strokeDashoffset:0},0);tl.set(o,{k:1},0);return me},
+    off:(t,d=.24)=>{me.clear(t,d);tl.to([K,G],{strokeDashoffset:-1020,duration:d,ease:"power2.in"},t);tl.to(o,{k:0,duration:.14},t+d-.1);return me},
+    to:(t,q,d=.36)=>(tl.to(o,{...q,duration:d,ease:"power3.inOut"},t),me)};return me};
+// holds are never frozen: a slow push on the whole rig, taken back inside the next camera move
+const hold=(t0,t1,k=1.025)=>tl.to($("rig"),{scale:k,duration:t1-t0,ease:"sine.inOut"},t0);
+const rest=(t,d=.5)=>tl.to($("rig"),{scale:1,duration:d,ease:"power3.inOut"},t);
 // PCB trace: mask-green casing, gold line; pts are corners, w is the gold width in the parent's units
 const trace=(svg,pts,{w=4,via=[],casing=true}={})=>{const g=mk("g",{fill:"none","stroke-linejoin":"round","stroke-linecap":"round"},$(svg));
   const d="M"+pts.map(p=>p.join(" ")).join("L"),ps=[];
@@ -82,11 +91,12 @@ const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{o
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const C=$("cam"),A=V(436,312,2.3);put(C,A);tl.fromTo($("slide"),{y:-1130},{y:0,duration:.46,ease:"power4.out"},0);
-const L=light("l1",{x:32,y:320,w:806,h:25});L.on(T(88.5),.25);L.to(T(89.62),{y:348},.3);
-cam(C,T(91.02),V(794,318,7.6,960,520),.62);smear("lens",T(91.02),.62,24,2);L.to(T(91.02),{x:748,y:322,w:90,h:22},.5);
-const u=trace("tr",[[754,346],[832,346]],{w:.9}),v=via("tr",754,346,2.4);$("tr").appendChild(v.g);v.pop(T(91.66));u.draw(T(91.7),.34);
+const C=$("cam"),Z=2.3,A=V(436,400,Z);put(C,A);tl.fromTo($("slide"),{y:-1140},{y:0,duration:.56,ease:"back.out(1.06)"},0);
+const L=light("l1",{x:32,y:320,w:806,h:26},{z:Z});L.on(T(88.7),.4).clear(T(89.5));L.to(T(89.62),{y:348},.3);L.dim(T(89.7)).clear(T(90.6));hold(T(88.8),T(91.0),1.025);
+const H=$("cell"),x0=A.x+745*Z,y0=A.y+294*Z,k=10.4,x1=960-49*k,y1=560-25.5*k;tl.set(H,{opacity:0},0);gsap.set(H,{x:x0,y:y0,scale:Z});
+L.off(T(90.94),.2);tl.set(H,{opacity:1},T(91.04));rest(T(91.0),.4);tl.to(H,{x:x1,y:y1,scale:k,duration:.6,ease:"back.out(1.1)"},T(91.06));L.dim(T(91.1));tl.to(H,{x:x1-49*k*.03,y:y1-25*k*.03,scale:k*1.03,duration:1.3,ease:"sine.inOut"},T(91.7));
 tl.to($("slide"),{y:-1200,duration:.42,ease:"power3.in"},T(93.0));
+if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["u9"] = tl;
 })();
 </script>
