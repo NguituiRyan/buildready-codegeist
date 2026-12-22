@@ -1,0 +1,5 @@
+{"samples":24,"scale":50,"jobs":4,"width":1920,"height":1080,"note":"stills 1","scenes":[
+{"name":"open","file":"film/blender/shot_open.py","stills":[1,28,72,140]},
+{"name":"risks","file":"film/blender/shot_risks.py","stills":[50,190,345]},
+{"name":"two","file":"film/blender/shot_two.py","stills":[60]},
+{"name":"end","file":"film/blender/shot_end.py","stills":[24,64,150]}]}
