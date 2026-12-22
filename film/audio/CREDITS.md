@@ -8,7 +8,7 @@
 | Licence | CC0 1.0 (public domain dedication), http://creativecommons.org/publicdomain/zero/1.0/ |
 | Source page | https://archive.org/details/MINIMALAMBIENTBOUNCE |
 | File | `music/waiting-tttt.mp3` (unchanged download) |
-| Changes in the mix | used from 5.379 s of the track, high-pass, ducked under the narration with a 1-4 kHz dip, near silence at the 3.1 s hook, +3 dB at the end, stopped on a downbeat at 112.15 s |
+| Changes in the mix | used from 23.38 s of the track, evened out in level, high-pass, ducked under the narration with a 1-4 kHz dip, near silence at the 3.1 s hook, up in the gaps between lines, +3 dB at the end, stopped on a downbeat at 112.15 s |
 
 Used by BuildReady (no other film should use this track).
 

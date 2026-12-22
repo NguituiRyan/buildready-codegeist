@@ -310,8 +310,10 @@ sf.write("mix.flac", out, SR, subtype="PCM_16")
 # ---------------- report ----------------
 print(f"mix.wav {len(out)/SR:.3f} s | {I} LUFS | true peak {TP} dBTP | LRA {LRA} LU | max limiting {gr:.1f} dB | arc x{depth:.1f}, hit {hit_db:.1f} | {n_fx} effects ({'with' if Q else 'WITHOUT'} cues.json)")
 marg = [lv - rms(bg[int(a * SR):int(b * SR)]) for a, b, lv in segs if b - a > .3]
-W = int(.4 * SR); allw = [rms(voice[a:a + W]) - rms(bg[a:a + W]) for a in range(0, N - W, SR // 10) if rms(voice[a:a + W]) >= -28 and not 2.8 * SR < a < 3.7 * SR]
-print(f"voice over music+effects: per phrase median {np.median(marg):.1f} dB, min {min(marg):.1f}; per 400 ms outside the hook median {np.median(allw):.1f}, 5th percentile {np.percentile(allw, 5):.1f}, min {min(allw):.1f}")
+W = int(.4 * SR); inw = [(rms(voice[k:k + W]) - rms(bg[k:k + W]), k / SR) for a, b, lv in segs for k in range(int(a * SR), int(b * SR) - W, SR // 10) if not 2.8 < k / SR < 3.7]
+allw = [d for d, k in inw]
+print(f"voice over music+effects: per phrase median {np.median(marg):.1f} dB, min {min(marg):.1f}; per 400 ms inside phrases median {np.median(allw):.1f}, 5th percentile {np.percentile(allw, 5):.1f}, min {min(allw):.1f}")
+print("closest moments (s, dB):", [(round(float(k), 1), round(float(d), 1)) for d, k in sorted(inw)[:8]])
 gaps = [(a[1] + .16, b[0] - .25) for a, b in zip(segs, segs[1:]) if b[0] - a[1] > .6 and not 2 < a[1] < 6]
 gl = [m[int(a * 10):max(int(b * 10) - 3, int(a * 10) + 1)].max() for a, b in gaps]
 print(f"gaps: momentary median {np.median(gl):.1f} LUFS, quietest {min(gl):.1f} at {gaps[int(np.argmin(gl))][0]:.1f} s | start 0.0 s {m[0]:.1f} LUFS | 9.5 s {m[94]:.1f}")
