@@ -15,10 +15,13 @@ ok=[p for p in v if $N/(fps*v[p])*1.35<=left] or [10]
 import sys; print(f"preset 6 runs at {fps:.1f} fps, {left:.0f} s left",file=sys.stderr); print(min(ok))
 PY
 ); echo "preset $P"
-for i in 1 2; do s=$(date +%s)
-  if [ $i = 1 ]; then ffmpeg -y -loglevel error -i "$IN" -an -vf "$VF" "${CM[@]}" -preset $P -b:v ${VB}k -pass 1 -passlogfile /tmp/av1 -f null -
-  else ffmpeg -y -loglevel error -i "$IN" -vf "$VF" "${CM[@]}" -preset $P -b:v ${VB}k -pass 2 -passlogfile /tmp/av1 -c:a libopus -b:a ${AK}k -movflags +faststart "$OUT"; fi
-  echo "pass $i: $(( $(date +%s) - s )) s"; done
+s=$(date +%s); ffmpeg -y -loglevel error -i "$IN" -an -vf "$VF" "${CM[@]}" -preset $P -b:v ${VB}k -pass 1 -passlogfile /tmp/av1 -f null -; echo "pass 1: $(( $(date +%s) - s )) s"
+second() { ffmpeg -y -loglevel error -i "$IN" -vf "$VF" "${CM[@]}" -preset $P -b:v ${VB}k -pass 2 -passlogfile /tmp/av1 -c:a libopus -b:a ${AK}k -movflags +faststart "$1"; }
+s=$(date +%s); second "$OUT"; T2=$(( $(date +%s) - s )); Z=$(stat -c %s "$OUT"); echo "pass 2: $T2 s, $Z bytes at ${VB}k"
+if [ "$Z" -lt 8700000 ] && [ $(( $(date +%s) - T0 + T2 * 13 / 10 + 12 )) -lt "$LIMIT" ]; then   # the encoder often spends less than it may: ask for more, once
+  VB=$(python3 -c "a=$AK*1000*float('$DUR')/8; print(int($VB*(9.35e6-a)/($Z-a)))"); second /tmp/more.mp4; Y=$(stat -c %s /tmp/more.mp4); echo "again at ${VB}k: $Y bytes"
+  if [ "$Y" -gt "$Z" ] && [ "$Y" -le $MAX ]; then mv /tmp/more.mp4 "$OUT"; fi
+fi
 if [ "$(stat -c %s "$OUT")" -gt $MAX ]; then echo "over the limit, sound at 64k"; ffmpeg -y -loglevel error -i "$OUT" -i "$IN" -map 0:v -map 1:a -c:v copy -c:a libopus -b:a 64k -movflags +faststart /tmp/o.mp4; mv /tmp/o.mp4 "$OUT"; fi
 D=$(dirname "$OUT")                                       # master on the left, small copy on the right, same crop at full size
 for t in $TS; do ffmpeg -y -loglevel error -ss $t -i "$IN" -ss $t -i "$OUT" -filter_complex "[0:v]format=yuv420p,crop=960:1080[a];[1:v]format=yuv420p,crop=960:1080[b];[a][b]hstack" -frames:v 1 -q:v 2 "$D/compare-$t.jpg"; done
