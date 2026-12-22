@@ -38,10 +38,10 @@
 <svg class="ov" id="s4-ov" viewBox="0 0 1920 1080"></svg>
 <div class="s4-row" id="s4-r1"></div><div class="s4-row" id="s4-r2"></div><div class="s4-row" id="s4-r3"></div>
 <div class="d s4-big" id="s4-o1" style="top:236px;font-size:216px">Obsolete</div>
-<div class="d s4-big" id="s4-w1" style="top:78px;font-size:250px"><span class="gold">26</span> weeks</div>
-<div class="d s4-big" id="s4-w2" style="top:338px;font-size:112px">0 in stock</div>
-<div class="d s4-big" id="s4-w3" style="top:462px;font-size:112px">order by 2026-08-11</div>
-<div class="d s4-big" id="s4-n1" style="top:330px;font-size:190px">No supplier</div>
+<div class="d s4-big" id="s4-w1" style="top:96px;font-size:226px"><span class="gold">26</span> weeks</div>
+<div class="d s4-big" id="s4-w2" style="top:338px;font-size:102px">0 in stock</div>
+<div class="d s4-big" id="s4-w3" style="top:456px;font-size:102px">order by 2026-08-11</div>
+<div class="d s4-big" id="s4-n1" style="top:336px;font-size:184px">No supplier</div>
 </div>
 </div>
 <script>
@@ -62,7 +62,7 @@ const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
 // pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); the rest dims by a third at most, and only while pointed at
 const light=(id,r,{z=3,a=.33}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
-  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,opacity:0},sv),
+  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
     dash={pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},K=mk("path",{stroke:"#0C3B2C",...dash},sv),G=mk("path",{stroke:"#E0AE4F",...dash},sv),O=["#0C3B2C","#E0AE4F","#07110D"].map(f=>mk("circle",{fill:f},sv));
   const draw=()=>{const{x,y,w,h,z,k}=s,c=Math.min(16/z,h*.3),q=`M${x} ${y}L${x+w-c} ${y}L${x+w} ${y+c}L${x+w} ${y+h-c}L${x+w-c} ${y+h}L${x+c} ${y+h}L${x} ${y+h-c}Z`;
     D.setAttribute("d","M-3000 -3000H6000V6000H-3000Z"+q);K.setAttribute("d",q);G.setAttribute("d",q);K.setAttribute("stroke-width",9/z);G.setAttribute("stroke-width",4.4/z);[17,12.5,6].forEach((r,i)=>{O[i].setAttribute("cx",x);O[i].setAttribute("cy",y);O[i].setAttribute("r",Math.max(0,r*k/z))})};draw();
@@ -100,16 +100,16 @@ const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{o
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const TK=null,S=1.025,U=2.56,Z=2.9;
+const TK=null,S=1.025,U=2.42,Z=2.9;
 // name, badge and reason of one table row, cut from the stitched panel; y0..y1 is the reason block, n the name box, b the badge box (panel pixels)
 const row=(id,n,b,y0,y1)=>{const el=$(id),h=y1-y0,nh=n[3]-n[1],mk=(x0,Y0,x1,Y1)=>{const c=document.createElement("div");c.className="cut";c.style.width=x1-x0+"px";c.style.height=Y1-Y0+"px";c.innerHTML='<img src="assets/shots/panel.jpg" width="782" height="1620" alt="" style="left:'+-x0+'px;top:'+-Y0+'px">';return c};
-  const bk=document.createElement("div");bk.className="back";bk.style.cssText="left:0;top:0;width:308px;height:"+(h+nh+20)+"px";const N=mk(...n),B=mk(...b),W=mk(484,y0,772,y1);[bk,N,B,W].forEach(x=>el.appendChild(x));
+  const bk=document.createElement("div");bk.className="back";bk.style.cssText="left:0;top:0;width:308px;height:"+(h+nh+20)+"px";const N=mk(...n),B=mk(...b),W=mk(484,y0,772,y1);[bk,N,B,W].forEach(x=>el.appendChild(x));el.style.width="308px";el.style.height=h+nh+20+"px";
   return{el,bk,N,B,W,n,b,y0,h,nh,H:h+nh+20,end:{N:[10,10],B:[10+n[2]-n[0]+8,10+(nh-(b[3]-b[1]))/2],W:[4,nh+13]}}};
 const park=(r,x,y)=>{gsap.set(r.el,{x,y,scale:Z});for(const k of["N","B","W"])gsap.set(r[k],{x:r.end[k][0],y:r.end[k][1]})};
 const R1=row("r1",[34,1176,86,1196],[188,1175,243,1197],1145,1227),R2=row("r2",[34,892,98,912],[188,891,243,913],861,943),R3=row("r3",[34,1429,146,1472],[188,1439,229,1462],1409,1491);
 // SHT21: the pieces fly out of the table (same place as the last frame of U3) and become the card
 const X=1000,Y1=540;gsap.set(R1.el,{x:0,y:0,scale:1});
-for(const k of["N","B","W"]){const s=k=="W"?[484,1145]:k=="N"?[34,1176]:[188,1175];tl.fromTo(R1[k],{x:960+(s[0]-397)*U,y:540+(s[1]-1187)*U,scale:U,transformOrigin:"0 0"},{x:X+R1.end[k][0]*Z,y:Y1+R1.end[k][1]*Z,scale:Z,duration:.52,ease:"power3.inOut"},0)}
+for(const k of["N","B","W"]){const s=k=="W"?[484,1145]:k=="N"?[34,1176]:[188,1175];tl.fromTo(R1[k],{x:960+(s[0]-391)*U,y:540+(s[1]-1187)*U,scale:U,transformOrigin:"0 0"},{x:X+R1.end[k][0]*Z,y:Y1+R1.end[k][1]*Z,scale:Z,duration:.52,ease:"power3.inOut"},0)}
 tl.fromTo(R1.bk,{x:X,y:Y1,scale:Z,scaleY:0,transformOrigin:"0 0"},{scaleY:Z,duration:.4,ease:"power3.inOut"},T(36.42));
 push(T(36.32),S,.7);
 const link=(p,x,y)=>{const d=Math.abs(y-p[1]),e=x-60-d;return[[p[0],p[1]],[Math.max(p[0]+20,e),p[1]],[Math.max(p[0]+20,e)+d,y],[x,y]]};

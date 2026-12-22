@@ -7,10 +7,10 @@
 </div></lens></div>
 </div>
 <script>
-const C=$("cam"),Z=2.56;put(C,V(397,60,Z,960,900));
-cam(C,0,V(397,783,Z),.76,"back.out(1.05)");smear("lens",0,.6,0,34);
+const C=$("cam"),Z=2.42;put(C,V(391,60,Z,960,900));
+cam(C,0,V(391,776,Z),.76,"back.out(1.05)");smear("lens",0,.6,0,34);
 const L=light("l1",{x:484,y:626,w:288,h:266},{z:Z});L.on(T(34.72),.36);L.to(T(35.3),{x:381,w:97},.32);hold(T(34.7),T(35.9),1.02);
 // on to the first part: S4 lifts this row out of the table
-rest(T(35.92),.3);cam(C,T(35.92),V(397,1187,Z),.34);smear("lens",T(35.92),.34,0,30);L.to(T(35.92),{x:26,y:1043,w:750,h:86},.34);
+rest(T(35.92),.3);cam(C,T(35.92),V(391,1187,Z),.34);smear("lens",T(35.92),.34,0,30);L.to(T(35.92),{x:26,y:1043,w:750,h:86},.34);
 tl.fromTo($("gnd"),{y:44},{y:-40,duration:.78,ease:"power3.out"},0);
 </script>

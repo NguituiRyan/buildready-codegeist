@@ -53,7 +53,7 @@ const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
 // pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); the rest dims by a third at most, and only while pointed at
 const light=(id,r,{z=3,a=.33}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
-  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,opacity:0},sv),
+  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
     dash={pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},K=mk("path",{stroke:"#0C3B2C",...dash},sv),G=mk("path",{stroke:"#E0AE4F",...dash},sv),O=["#0C3B2C","#E0AE4F","#07110D"].map(f=>mk("circle",{fill:f},sv));
   const draw=()=>{const{x,y,w,h,z,k}=s,c=Math.min(16/z,h*.3),q=`M${x} ${y}L${x+w-c} ${y}L${x+w} ${y+c}L${x+w} ${y+h-c}L${x+w-c} ${y+h}L${x+c} ${y+h}L${x} ${y+h-c}Z`;
     D.setAttribute("d","M-3000 -3000H6000V6000H-3000Z"+q);K.setAttribute("d",q);G.setAttribute("d",q);K.setAttribute("stroke-width",9/z);G.setAttribute("stroke-width",4.4/z);[17,12.5,6].forEach((r,i)=>{O[i].setAttribute("cx",x);O[i].setAttribute("cy",y);O[i].setAttribute("r",Math.max(0,r*k/z))})};draw();
@@ -91,11 +91,11 @@ const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{o
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const C=$("cam"),Z=2.56;put(C,V(397,60,Z,960,900));
-cam(C,0,V(397,783,Z),.76,"back.out(1.05)");smear("lens",0,.6,0,34);
+const C=$("cam"),Z=2.42;put(C,V(391,60,Z,960,900));
+cam(C,0,V(391,776,Z),.76,"back.out(1.05)");smear("lens",0,.6,0,34);
 const L=light("l1",{x:484,y:626,w:288,h:266},{z:Z});L.on(T(34.72),.36);L.to(T(35.3),{x:381,w:97},.32);hold(T(34.7),T(35.9),1.02);
 // on to the first part: S4 lifts this row out of the table
-rest(T(35.92),.3);cam(C,T(35.92),V(397,1187,Z),.34);smear("lens",T(35.92),.34,0,30);L.to(T(35.92),{x:26,y:1043,w:750,h:86},.34);
+rest(T(35.92),.3);cam(C,T(35.92),V(391,1187,Z),.34);smear("lens",T(35.92),.34,0,30);L.to(T(35.92),{x:26,y:1043,w:750,h:86},.34);
 tl.fromTo($("gnd"),{y:44},{y:-40,duration:.78,ease:"power3.out"},0);
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["u3"] = tl;

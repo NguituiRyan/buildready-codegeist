@@ -15,8 +15,8 @@
 "kind": "whoosh"
 },
 {
-"t": 11.05,
-"what": "trace starts under 25 units",
+"t": 10.76,
+"what": "trace frame closes round the 25-unit title",
 "kind": "tick"
 },
 {
@@ -25,8 +25,8 @@
 "kind": "whoosh"
 },
 {
-"t": 14.3,
-"what": "via ring on the due date",
+"t": 14.32,
+"what": "trace frame on the due date",
 "kind": "land"
 },
 {
@@ -40,8 +40,8 @@
 "kind": "whoosh"
 },
 {
-"t": 16.5,
-"what": "via ring on the CSV",
+"t": 16.52,
+"what": "trace frame on the CSV",
 "kind": "land"
 },
 {
@@ -78,6 +78,16 @@
 "t": 23.5,
 "what": "page scrolls to the panel",
 "kind": "whoosh"
+},
+{
+"t": 24.02,
+"what": "trace frame on build quantity",
+"kind": "tick"
+},
+{
+"t": 25.24,
+"what": "trace frame on Re-check BOM",
+"kind": "tick"
 },
 {
 "t": 25.52,
@@ -255,23 +265,23 @@
 "kind": "whoosh"
 },
 {
-"t": 49.4,
-"what": "next steps tab lit",
+"t": 50.05,
+"what": "trace reaches step 1",
 "kind": "tick"
 },
 {
-"t": 51.44,
-"what": "step 1 lit",
+"t": 51.4,
+"what": "step 1 framed",
 "kind": "tick"
 },
 {
-"t": 53.12,
-"what": "step 2 lit",
+"t": 53.2,
+"what": "step 2 framed",
 "kind": "tick"
 },
 {
-"t": 55.18,
-"what": "step 5 lit",
+"t": 55.28,
+"what": "step 5 framed",
 "kind": "tick"
 },
 {
@@ -280,8 +290,8 @@
 "kind": "click"
 },
 {
-"t": 58.1,
-"what": "sheet moves to the sub-tasks",
+"t": 58.04,
+"what": "parent sheet leaves, sub-tasks come in",
 "kind": "whoosh"
 },
 {
@@ -330,6 +340,11 @@
 "kind": "land"
 },
 {
+"t": 60.46,
+"what": "trace frame on BUILD-4",
+"kind": "tick"
+},
+{
 "t": 60.98,
 "what": "BUILD-4",
 "kind": "click"
@@ -345,19 +360,34 @@
 "kind": "whoosh"
 },
 {
-"t": 62.88,
-"what": "order-by row lit",
+"t": 62.34,
+"what": "facts framed",
 "kind": "tick"
 },
 {
-"t": 63.91,
-"what": "done-when list lit",
+"t": 63.08,
+"what": "order-by row framed",
 "kind": "tick"
 },
 {
-"t": 65.4,
-"what": "back to the panel",
+"t": 64.16,
+"what": "done-when list framed",
+"kind": "tick"
+},
+{
+"t": 64.9,
+"what": "trace leaves the list",
+"kind": "tick"
+},
+{
+"t": 65.04,
+"what": "trace leads the camera back to the panel",
 "kind": "whoosh"
+},
+{
+"t": 65.7,
+"what": "trace reaches the button",
+"kind": "tick"
 },
 {
 "t": 65.86,
@@ -375,12 +405,12 @@
 "kind": "land"
 },
 {
-"t": 68.62,
+"t": 68.3,
 "what": "down to Post readiness check",
 "kind": "whoosh"
 },
 {
-"t": 69.05,
+"t": 69.0,
 "what": "Post readiness check",
 "kind": "click"
 },
@@ -390,12 +420,12 @@
 "kind": "whoosh"
 },
 {
-"t": 70.1,
-"what": "comment verdict lit",
+"t": 70.04,
+"what": "comment lands, verdict framed",
 "kind": "land"
 },
 {
-"t": 72.05,
+"t": 71.92,
 "what": "push into 53/100",
 "kind": "whoosh"
 },
@@ -415,13 +445,18 @@
 "kind": "land"
 },
 {
-"t": 75.45,
+"t": 75.64,
+"what": "same engine",
+"kind": "print"
+},
+{
+"t": 75.9,
 "what": "trace joins the two scores",
 "kind": "tick"
 },
 {
-"t": 76.0,
-"what": "same engine",
+"t": 77.04,
+"what": "same answer",
 "kind": "print"
 },
 {
@@ -430,19 +465,24 @@
 "kind": "whoosh"
 },
 {
-"t": 81.37,
-"what": "what it will create lit",
+"t": 79.64,
+"what": "the question framed",
 "kind": "tick"
 },
 {
-"t": 83.35,
-"what": "push to Shall I proceed",
-"kind": "whoosh"
+"t": 81.5,
+"what": "what it will create framed",
+"kind": "tick"
 },
 {
-"t": 83.75,
-"what": "Shall I proceed holds",
-"kind": "land"
+"t": 83.4,
+"what": "Waits for a yes",
+"kind": "print"
+},
+{
+"t": 83.6,
+"what": "Shall I proceed framed",
+"kind": "tick"
 },
 {
 "t": 85.0,
@@ -465,14 +505,29 @@
 "kind": "whoosh"
 },
 {
-"t": 89.69,
-"what": "gateway row lit",
+"t": 88.62,
+"what": "project page lands",
+"kind": "land"
+},
+{
+"t": 88.76,
+"what": "blocked row framed",
 "kind": "tick"
 },
 {
-"t": 91.1,
-"what": "push to first order-by",
+"t": 89.74,
+"what": "gateway row framed",
+"kind": "tick"
+},
+{
+"t": 91.08,
+"what": "first order-by lifts off the page",
 "kind": "whoosh"
+},
+{
+"t": 91.52,
+"what": "first order-by",
+"kind": "land"
 },
 {
 "t": 93.1,

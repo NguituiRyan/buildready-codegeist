@@ -4,12 +4,12 @@ C = """
 3.17 hit fault glow comes on at the empty site
 5.46 print BuildReady title prints
 10.00 whoosh push to the title
-11.05 tick trace starts under 25 units
+10.76 tick trace frame closes round the 25-unit title
 13.72 whoosh camera follows the trace to the due date
-14.30 land via ring on the due date
+14.32 land trace frame on the due date
 15.12 print Build date
 15.85 whoosh camera follows the trace to the CSV
-16.50 land via ring on the CSV
+16.52 land trace frame on the CSV
 16.78 print BOM
 17.75 print file name
 19.98 print sample BOM note
@@ -17,6 +17,8 @@ C = """
 22.92 click apps button
 23.42 click BuildReady BOM check
 23.50 whoosh page scrolls to the panel
+24.02 tick trace frame on build quantity
+25.24 tick trace frame on Re-check BOM
 25.52 click Re-check BOM
 25.76 whoosh drop to the rules
 26.30 hit 13
@@ -39,41 +41,50 @@ C = """
 45.80 whoosh travel to the antenna pad
 47.62 print No supplier
 48.80 whoosh trace leaves for the plan
-49.40 tick next steps tab lit
-51.44 tick step 1 lit
-53.12 tick step 2 lit
-55.18 tick step 5 lit
+50.05 tick trace reaches step 1
+51.40 tick step 1 framed
+53.20 tick step 2 framed
+55.28 tick step 5 framed
 57.52 click Track risky parts as sub-tasks
-58.10 whoosh sheet moves to the sub-tasks
+58.04 whoosh parent sheet leaves, sub-tasks come in
+60.46 tick trace frame on BUILD-4
 60.98 click BUILD-4
 61.05 whoosh into BUILD-4
 61.80 whoosh page scrolls to the facts
-62.88 tick order-by row lit
-63.91 tick done-when list lit
-65.40 whoosh back to the panel
+62.34 tick facts framed
+63.08 tick order-by row framed
+64.16 tick done-when list framed
+64.90 tick trace leaves the list
+65.04 whoosh trace leads the camera back to the panel
+65.70 tick trace reaches the button
 65.86 click Track risky parts again
 66.10 whoosh up to the banner
 66.50 land 0 part sub-tasks created
-68.62 whoosh down to Post readiness check
-69.05 click Post readiness check
+68.30 whoosh down to Post readiness check
+69.00 click Post readiness check
 69.45 whoosh page moves to the comment
-70.10 land comment verdict lit
-72.05 whoosh push into 53/100
+70.04 land comment lands, verdict framed
+71.92 whoosh push into 53/100
 72.50 hit match cut to Rovo
 73.00 whoosh pull back to the Rovo answer
 74.95 land panel board slides in
-75.45 tick trace joins the two scores
-76.00 print same engine
+75.64 print same engine
+75.90 tick trace joins the two scores
+77.04 print same answer
 78.95 whoosh to the confirm message
-81.37 tick what it will create lit
-83.35 whoosh push to Shall I proceed
-83.75 land Shall I proceed holds
+79.64 tick the question framed
+81.50 tick what it will create framed
+83.40 print Waits for a yes
+83.60 tick Shall I proceed framed
 85.00 whoosh sheet slides away, two boards
 85.74 print Blocked
 86.74 print Ready
 88.20 whoosh project page
-89.69 tick gateway row lit
-91.10 whoosh push to first order-by
+88.62 land project page lands
+88.76 tick blocked row framed
+89.74 tick gateway row framed
+91.08 whoosh first order-by lifts off the page
+91.52 land first order-by
 93.10 whoosh sheet leaves, the stack
 95.03 land layer 1 UI Kit panels
 96.32 land layer 2 Jira REST API

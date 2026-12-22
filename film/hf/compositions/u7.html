@@ -31,9 +31,9 @@
 
 <div class="stage"><div class="ground" id="u7-gnd"><img class="pl" id="u7-plate" src="assets/plates/board.jpg" alt=""><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="rig" id="u7-rig"><svg width="0" height="0" style="position:absolute"><filter id="u7-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u7-lens">
-<div class="cam" id="u7-cam0" data-layout-allow-overflow><div class="sheet" style="left:36px;top:100px;width:404px;height:61px;border-radius:5px"><img src="assets/shots/f24.jpg" width="1280" height="720" alt="" style="left:-36px;top:-100px"></div></div>
+<div class="cam" id="u7-cam0" data-layout-allow-overflow><div class="sheet" style="left:36px;top:93px;width:404px;height:68px;border-radius:5px"><img src="assets/shots/f24.jpg" width="1280" height="720" alt="" style="left:-36px;top:-93px"></div></div>
 <div class="cam" id="u7-cam" data-layout-allow-overflow><div class="sheet" style="left:14px;top:576px;width:760px;height:112px"><img src="assets/shots/f24.jpg" width="1280" height="720" alt="" style="left:-14px;top:-576px"><img id="u7-f25" src="assets/shots/f25.jpg" width="1280" height="720" alt="" style="left:-14px;top:-576px"><div class="abs" id="u7-hit1" style="left:398px;top:64px;width:166px;height:32px;border-radius:4px;background:#0b1f1a;opacity:0"></div></div></div>
-<div class="cam" id="u7-cam2" data-layout-allow-overflow><div class="sheet" style="left:38px;top:211px;width:734px;height:190px"><img src="assets/shots/f26.jpg" width="1280" height="720" alt="" style="left:-38px;top:-211px"><div id="u7-l1"></div></div></div>
+<div class="cam" id="u7-cam2" data-layout-allow-overflow><div class="sheet" style="left:38px;top:169px;width:734px;height:232px"><img src="assets/shots/f26.jpg" width="1280" height="720" alt="" style="left:-38px;top:-169px"><div id="u7-l1"></div></div></div>
 </div><svg id="u7-cur" class="cursor" viewBox="0 0 46 62"><path d="M3 2 L3 47 L14 37 L21.500 55 L30 51.500 L22.500 34 L38 34 Z" fill="#111" stroke="#fff" stroke-width="3.500" stroke-linejoin="round"/></svg></div>
 </div>
 </div>
@@ -55,7 +55,7 @@ const smear=(id,t,dur,sx,sy)=>{const el=$(id),f=document.getElementById(P+"-"+id
   tl.fromTo(c,{v:0},{v:1,duration:dur*.5,ease:"sine.in",immediateRender:false},t).to(c,{v:0,duration:dur*.5,ease:"sine.out"},t+dur*.5)};
 // pointer: the row stays white inside a gold trace frame (45-degree corners, via at the top left); the rest dims by a third at most, and only while pointed at
 const light=(id,r,{z=3,a=.33}={})=>{const el=$(id),s={...r,z,k:0};el.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
-  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,opacity:0},sv),
+  const sv=mk("svg",{width:"100%",height:"100%",style:"position:absolute;left:0;top:0;overflow:visible",fill:"none","stroke-linejoin":"round"},el),D=mk("path",{fill:"rgb(5,32,24)","fill-rule":"evenodd","fill-opacity":a,style:"opacity:0"},sv),
     dash={pathLength:1000,"stroke-dasharray":"1000 2000","stroke-dashoffset":1020},K=mk("path",{stroke:"#0C3B2C",...dash},sv),G=mk("path",{stroke:"#E0AE4F",...dash},sv),O=["#0C3B2C","#E0AE4F","#07110D"].map(f=>mk("circle",{fill:f},sv));
   const draw=()=>{const{x,y,w,h,z,k}=s,c=Math.min(16/z,h*.3),q=`M${x} ${y}L${x+w-c} ${y}L${x+w} ${y+c}L${x+w} ${y+h-c}L${x+w-c} ${y+h}L${x+c} ${y+h}L${x} ${y+h-c}Z`;
     D.setAttribute("d","M-3000 -3000H6000V6000H-3000Z"+q);K.setAttribute("d",q);G.setAttribute("d",q);K.setAttribute("stroke-width",9/z);G.setAttribute("stroke-width",4.4/z);[17,12.5,6].forEach((r,i)=>{O[i].setAttribute("cx",x);O[i].setAttribute("cy",y);O[i].setAttribute("r",Math.max(0,r*k/z))})};draw();
@@ -93,12 +93,12 @@ const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{o
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const C0=$("cam0"),C=$("cam"),C2=$("cam2"),Q=V(238,130.5,4.3),W=V(394,632,2.42),V2=V(405,306,2.46);put($("rig"),{scale:1.03});put(C0,Q);put(C,{...W,y:W.y+1000});swap("f25",0,0);put(C2,{...V2,y:V2.y+1100});swap("cam2",0,1);
+const C0=$("cam0"),C=$("cam"),C2=$("cam2"),Q=V(238,127,4.3),W=V(394,632,2.42),V2=V(405,285,2.46);put($("rig"),{scale:1.03});put(C0,Q);put(C,{...W,y:W.y+1000});swap("f25",0,0);put(C2,{...V2,y:V2.y+1100});swap("cam2",0,1);
 rest(T(68.26),.5);tl.to(C0,{y:"-=1000",duration:.5,ease:"power3.inOut"},T(68.26));tl.to(C,{y:W.y,duration:.5,ease:"power3.inOut"},T(68.26));smear("lens",T(68.26),.5,0,30);
 const K=cursor("cur",1330,1020,1.25);K.show(T(68.56));K.go(T(68.56),960+(505-394)*2.42,540+(664-632)*2.42,.36);K.press(T(69.0));press("hit1",T(69.0));swap("f25",T(69.06));K.hide(T(69.36));
 tl.to(C,{y:"-=1100",duration:.54,ease:"power3.inOut"},T(69.4));tl.to(C2,{y:V2.y,duration:.6,ease:"back.out(1.06)"},T(69.44));smear("lens",T(69.4),.5,0,30);
-const L=light("l1",{x:50,y:96,w:674,h:86},{z:2.46});L.on(T(70.02),.4).clear(T(71.2));hold(T(70.1),T(71.86),1.025);
-rest(T(71.88),.4);cam(C2,T(71.9),V(343.5,333,6.6,960,500),.58,"power3.in");L.to(T(71.9),{x:218,y:111,w:177,h:23,z:6.6},.54);
+const L=light("l1",{x:50,y:138,w:674,h:86},{z:2.46});L.on(T(70.02),.4).clear(T(71.2));hold(T(70.1),T(71.86),1.025);
+rest(T(71.88),.4);cam(C2,T(71.9),V(343.5,333,6.6,960,500),.58,"power3.in");L.to(T(71.9),{x:218,y:153,w:177,h:23,z:6.6},.54);
 tl.to($("gnd"),{y:-44,duration:.56,ease:"power3.inOut"},T(69.4));
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["u7"] = tl;

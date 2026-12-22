@@ -4,15 +4,15 @@
 <div class="stage"><ground/>
 <div class="rig" id="rig"><lens id="lens">
 <div class="cam" id="cam" data-layout-allow-overflow><div class="sheet" style="left:14px;top:580px;width:760px;height:112px"><img src="assets/shots/f10.jpg" width="1280" height="720" alt="" style="left:-14px;top:-580px"><img id="f24" src="assets/shots/f24.jpg" width="1280" height="720" alt="" style="left:-14px;top:-576px"><div class="abs" id="hit1" style="left:22px;top:64px;width:226px;height:32px;border-radius:4px;background:#0b1f1a;opacity:0"></div></div></div>
-<div class="cam" id="cam2" data-layout-allow-overflow><div class="sheet" style="left:36px;top:100px;width:404px;height:61px;border-radius:5px"><img src="assets/shots/f24.jpg" width="1280" height="720" alt="" style="left:-36px;top:-100px"><div id="l1"></div></div></div>
+<div class="cam" id="cam2" data-layout-allow-overflow><div class="sheet" style="left:36px;top:93px;width:404px;height:68px;border-radius:5px"><img src="assets/shots/f24.jpg" width="1280" height="720" alt="" style="left:-36px;top:-93px"><div id="l1"></div></div></div>
 </lens><svg class="ov" id="ov" viewBox="0 0 1920 1080"></svg><cursor id="cur"/></div>
 </div>
 <script>
-const C=$("cam"),C2=$("cam2"),W=V(394,636,2.42),Q=V(238,130.5,4.3);put(C,{...W,x:W.x+1960});put(C2,{...Q,y:Q.y-1000});swap("f24",0,0);
+const C=$("cam"),C2=$("cam2"),W=V(394,636,2.42),Q=V(238,127,4.3);put(C,{...W,x:W.x+1960});put(C2,{...Q,y:Q.y-1000});swap("f24",0,0);
 cam(C,0,W,.44,"power4.out");smear("lens",0,.3,34,0);
 const by=540+(660-636)*2.42,a=trace("ov",[[-20,820],[250,820],[340,730],[340,by+46]],{w:5.5}),v=via("ov",340,by+46,13);a.draw(T(65.44),.3,0,1,"power2.out");v.pop(T(65.7));
 const K=cursor("cur",1240,1000,1.25);K.show(T(65.5));K.go(T(65.48),960+(170-394)*2.42,by+8,.32);K.press(T(65.86));press("hit1",T(65.86));swap("f24",T(65.92));K.hide(T(66.02));a.erase(T(66.0),.16);v.out(T(66.0));
 tl.to(C,{y:"+=1000",duration:.5,ease:"power3.inOut"},T(66.06));tl.to(C2,{y:Q.y,duration:.54,ease:"back.out(1.08)"},T(66.1));smear("lens",T(66.06),.46,0,30);
-const L=light("l1",{x:44,y:3,w:304,h:20},{z:4.3,a:.2});L.on(T(66.66),.4);L.clear(T(67.3));L.off(T(67.95),.2);hold(T(66.6),T(68.1),1.03);
+const L=light("l1",{x:50,y:4.6,w:204,h:20},{z:4.3,a:.2});L.on(T(66.66),.4);L.clear(T(67.3));L.off(T(67.95),.2);hold(T(66.6),T(68.1),1.03);
 tl.to($("gnd"),{y:30,duration:.52,ease:"power3.inOut"},T(66.06));
 </script>
