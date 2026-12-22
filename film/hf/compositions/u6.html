@@ -29,7 +29,7 @@
 <div id="root" data-composition-id="u6" data-start="0" data-duration="2.8" data-width="1920" data-height="1080">
 <!-- U6: run it again. The trace arrives at the button; one click later the banner says nothing new was created. -->
 
-<div class="stage"><div class="ground" id="u6-gnd"><img class="pl" id="u6-plate" src="assets/plates/board.jpg" alt=""><img class="vg" src="assets/vignette.png" alt=""></div>
+<div class="stage"><div class="ground" id="u6-gnd"><div class="vg"><img class="pl" id="u6-plate" src="assets/plates/board.jpg" alt=""></div><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="rig" id="u6-rig"><svg width="0" height="0" style="position:absolute"><filter id="u6-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u6-lens">
 <div class="cam" id="u6-cam" data-layout-allow-overflow><div class="sheet" style="left:14px;top:580px;width:760px;height:112px"><img src="assets/shots/f10.jpg" width="1280" height="720" alt="" style="left:-14px;top:-580px"><img id="u6-f24" src="assets/shots/f24.jpg" width="1280" height="720" alt="" style="left:-14px;top:-576px"><div class="abs" id="u6-hit1" style="left:22px;top:64px;width:226px;height:32px;border-radius:4px;background:#0b1f1a;opacity:0"></div></div></div>
 <div class="cam" id="u6-cam2" data-layout-allow-overflow><div class="sheet" style="left:36px;top:93px;width:404px;height:68px;border-radius:5px"><img src="assets/shots/f24.jpg" width="1280" height="720" alt="" style="left:-36px;top:-93px"><div id="u6-l1"></div></div></div>
@@ -90,6 +90,8 @@ const cursor=(id,x,y,s=1)=>{const el=$(id);gsap.set(el,{x,y,scale:s,transformOri
 const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{opacity:0,duration:.22},t+.08)};
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
+// a slow push on the clip and its callouts together, so the via rings stay on the part
+const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 const C=$("cam"),C2=$("cam2"),W=V(394,636,2.42),Q=V(238,127,4.3);put(C,{...W,x:W.x+1960});put(C2,{...Q,y:Q.y-1000});swap("f24",0,0);

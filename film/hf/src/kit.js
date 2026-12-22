@@ -49,4 +49,6 @@ const cursor=(id,x,y,s=1)=>{const el=$(id);gsap.set(el,{x,y,scale:s,transformOri
 const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{opacity:0,duration:.22},t+.08)};
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
+// a slow push on the clip and its callouts together, so the via rings stay on the part
+const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);

@@ -1,10 +1,10 @@
 <!-- S2: the camera leaves the hole and finds the issue on the laptop. The name prints behind a trace. -->
 <style>
-#s2-t{position:absolute;left:92px;top:546px;font-size:178px}
+#s2-t{position:absolute;left:84px;top:80px;font-size:168px}
 </style>
 <div class="stage">
 <clip name="reveal" dur="4.8"/>
-<div class="shade" id="sh" style="background:linear-gradient(90deg,rgba(4,16,12,.62),rgba(4,16,12,0) 58%)"></div>
+<div class="shade" id="sh" style="background:radial-gradient(120% 110% at 0% 0%,rgba(4,16,12,.8),rgba(4,16,12,.62) 40%,rgba(4,16,12,0) 74%)"></div>
 <svg class="ov" id="ov" viewBox="0 0 1920 1080"></svg>
 <div class="d" id="t">BuildReady</div>
 </div>
@@ -12,7 +12,7 @@
 // the open clip ends 3% pushed in: start there and ease out, so the cut does not jump
 tl.fromTo($("push"),{scale:1.03},{scale:1,duration:.9,ease:"power2.inOut"},0);
 tl.fromTo($("sh"),{opacity:0},{opacity:1,duration:.5},T(5.3));tl.to($("sh"),{opacity:0,duration:.35},T(8.0));
-const a=trace("ov",[[-20,772],[40,772],[64,748],[862,748]],{w:7}),v=via("ov",862,748,16);
+const a=trace("ov",[[-20,294],[40,294],[64,270],[846,270]],{w:7}),v=via("ov",846,270,16);
 a.draw(T(5.36),.62,0,1,"power2.inOut");v.pop(T(5.92));print("t",T(5.46),.5,"r","power2.inOut");
 wipe("t",T(8.0),.24,"l");v.out(T(8.0));a.erase(T(8.0),.28);
 </script>

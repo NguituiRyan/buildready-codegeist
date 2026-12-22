@@ -29,7 +29,7 @@
 <div id="root" data-composition-id="u1" data-start="0" data-duration="12.6" data-width="1920" data-height="1080">
 <!-- U1: the issue. One gold trace is routed through the page and leads the camera: 25 units, due date, the CSV. -->
 
-<div class="stage"><div class="ground" id="u1-gnd"><img class="pl" id="u1-plate" src="assets/plates/board.jpg" alt=""><img class="vg" src="assets/vignette.png" alt=""></div>
+<div class="stage"><div class="ground" id="u1-gnd"><div class="vg"><img class="pl" id="u1-plate" src="assets/plates/board.jpg" alt=""></div><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="rig" id="u1-rig">
 <svg width="0" height="0" style="position:absolute"><filter id="u1-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u1-lens"><div class="cam" id="u1-cam" data-layout-allow-overflow>
 <div class="sheet" id="u1-sheet" style="left:0;top:0;width:1280px;height:720px"><img src="assets/shots/f01.jpg" width="1280" height="720" alt=""><div id="u1-l1"></div></div>
@@ -94,6 +94,8 @@ const cursor=(id,x,y,s=1)=>{const el=$(id);gsap.set(el,{x,y,scale:s,transformOri
 const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{opacity:0,duration:.22},t+.08)};
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
+// a slow push on the clip and its callouts together, so the via rings stay on the part
+const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 const C=$("cam"),Z1=2.5,L=light("l1",{x:28,y:113,w:534,h:38},{z:Z1});

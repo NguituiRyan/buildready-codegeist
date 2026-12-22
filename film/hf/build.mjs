@@ -11,7 +11,7 @@ for (const s of film.scenes) {
   const style = part("style"), script = part("script").replace(/__TRACK_(\w+)__/g, (_, n) => tracks(n));
   const body = h.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<script>[\s\S]*?<\/script>/, "").trim()
     .replace(/<lens id="([\w-]+)">/g, (_, i) => `<svg width="0" height="0" style="position:absolute"><filter id="${s.id}-${i}-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="${i}">`).replace(/<\/lens>/g, "</div>")
-    .replace(/<ground( flip)?\/>/g, (_, f) => `<div class="ground" id="gnd"><img class="pl" id="plate" src="assets/plates/board.jpg" alt=""${f ? ' style="left:-1px;top:-54px;object-fit:cover;object-position:0 0"' : ""}><img class="vg" src="assets/vignette.png" alt=""></div>`)
+    .replace(/<ground( flip)?\/>/g, (_, f) => `<div class="ground" id="gnd"><div class="vg"${f ? ' style="transform:scaleX(-1)"' : ""}><img class="pl" id="plate" src="assets/plates/board.jpg" alt=""></div><img class="vg" src="assets/vignette.png" alt=""></div>`)
     .replace(/<clip name="(\w+)" dur="([\d.]+)"\/>/g, (_, n, d) => `<div class="push" id="push"><video id="vid" class="clip" muted playsinline data-start="0" data-duration="${d}" data-track-index="0" src="assets/3d/${n}.mp4"></video></div><img class="vg" src="assets/vignette.png" alt="">`)
     .replace(/<cursor id="([\w-]+)"\/>/g, (_, i) => cur.replace("<svg", `<svg id="${i}"`)).replace(/\bid="(?!u\d|s\d)([\w-]+)"/g, `id="${s.id}-$1"`);
   fs.writeFileSync(path.join(H, "compositions", s.id + ".html"), `<template>

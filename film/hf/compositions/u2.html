@@ -31,10 +31,10 @@
 <div id="root" data-composition-id="u2" data-start="0" data-duration="6.9" data-width="1920" data-height="1080">
 <!-- U2: open BuildReady, 25 units, check; the click sends a trace past 13 rules. Rule codes are the engine's own (src/core/riskEngine.js). -->
 
-<div class="stage"><div class="ground" id="u2-gnd"><img class="pl" id="u2-plate" src="assets/plates/board.jpg" alt=""><img class="vg" src="assets/vignette.png" alt=""></div>
+<div class="stage"><div class="ground" id="u2-gnd"><div class="vg" style="transform:scaleX(-1)"><img class="pl" id="u2-plate" src="assets/plates/board.jpg" alt=""></div><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="rig" id="u2-rig">
 <svg width="0" height="0" style="position:absolute"><filter id="u2-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u2-lens"><div id="u2-world" data-layout-allow-overflow>
-<div class="cam" id="u2-cam"><div class="sheet" style="left:0;top:0;width:1280px;height:490px;box-shadow:none"><img src="assets/shots/f01.jpg" width="1280" height="720" alt=""><img id="u2-menu" src="assets/shots/f02.jpg" width="1280" height="720" alt=""><div class="abs" id="u2-hit1" style="left:77px;top:158px;width:30px;height:31px;border-radius:4px;background:#0b2a55;opacity:0"></div><div class="abs" id="u2-hit2" style="left:76px;top:205px;width:222px;height:36px;background:#0b2a55;opacity:0"></div></div></div>
+<div class="cam" id="u2-cam"><div class="sheet" style="left:0;top:0;width:1280px;height:481.5px;box-shadow:none"><img src="assets/shots/f01.jpg" width="1280" height="720" alt=""><img id="u2-menu" src="assets/shots/f02.jpg" width="1280" height="720" alt=""><div class="abs" id="u2-hit1" style="left:77px;top:158px;width:30px;height:31px;border-radius:4px;background:#0b2a55;opacity:0"></div><div class="abs" id="u2-hit2" style="left:76px;top:205px;width:222px;height:36px;background:#0b2a55;opacity:0"></div></div></div>
 <div class="cam" id="u2-cam2"><div class="sheet" style="left:20px;top:148px;width:482px;height:106px;border-radius:6px"><img src="assets/shots/f10.jpg" width="1280" height="720" alt="" style="left:-20px;top:-148px"><div id="u2-l1"></div><div class="abs" id="u2-hit3" style="left:336px;top:66px;width:124px;height:32px;border-radius:3px;background:#061a3a;opacity:0"></div></div></div>
 <svg id="u2-bus"></svg>
 <div class="d" id="u2-n13" style="position:absolute;left:112px;top:2380px;font-size:640px;line-height:.8;letter-spacing:-.03em">13</div>
@@ -98,6 +98,8 @@ const cursor=(id,x,y,s=1)=>{const el=$(id);gsap.set(el,{x,y,scale:s,transformOri
 const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{opacity:0,duration:.22},t+.08)};
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
+// a slow push on the clip and its callouts together, so the via rings stay on the part
+const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 const W=$("world"),C=$("cam"),C2=$("cam2");put(C,V(343,270,2.55));put(C2,V(261,201,3.5,960,1080+540));swap("menu",0,0);

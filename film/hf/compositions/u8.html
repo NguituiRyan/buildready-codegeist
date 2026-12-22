@@ -36,7 +36,7 @@
 <!-- U8: the Rovo agent. Match cut on 53/100, then the panel board slides in and one trace joins both scores. Then it asks before it writes. -->
 
 <div class="stage" id="u8-stage" style="overflow:visible"><div id="u8-slide">
-<div class="ground" id="u8-gnd"><img class="pl" id="u8-plate" src="assets/plates/board.jpg" alt=""><img class="vg" src="assets/vignette.png" alt=""></div>
+<div class="ground" id="u8-gnd"><div class="vg" style="transform:scaleX(-1)"><img class="pl" id="u8-plate" src="assets/plates/board.jpg" alt=""></div><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="rig" id="u8-rig"><svg width="0" height="0" style="position:absolute"><filter id="u8-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u8-lens">
 <div class="cam" id="u8-camL" data-layout-allow-overflow><div class="sheet" style="left:24px;top:345px;width:458px;height:245px"><img src="assets/shots/f50.jpg" width="1280" height="720" alt="" style="left:-24px;top:-345px"><div id="u8-lL"></div></div></div>
 <div class="cam" id="u8-camR" data-layout-allow-overflow><div class="abs" id="u8-sh" style="left:862px;top:56px;width:394px;height:449px;border-radius:8px;box-shadow:0 26px 80px rgba(4,16,12,.55)"></div>
@@ -102,6 +102,8 @@ const cursor=(id,x,y,s=1)=>{const el=$(id);gsap.set(el,{x,y,scale:s,transformOri
 const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{opacity:0,duration:.22},t+.08)};
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
+// a slow push on the clip and its callouts together, so the via rings stay on the part
+const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 const R=$("camR"),LL=$("camL"),Q=$("camQ"),zR=2.2,zL=1.9,VR={x:1010-862*zR,y:46-56*zR,scale:zR},VL={x:44-24*zL,y:318-345*zL,scale:zL},zQ=2.7,VQ={x:806-858*zQ,y:105-118*zQ,scale:zQ};

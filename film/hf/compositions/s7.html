@@ -24,18 +24,18 @@
 .push{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
 .push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 .shade{position:absolute;left:0;top:0;width:1920px;height:1080px}
-#s7-a{position:absolute;left:110px;top:196px;font-size:200px}
-#s7-b{position:absolute;left:118px;top:462px;font-size:76px;line-height:1.08;font-weight:600}
+#s7-a{position:absolute;left:104px;top:196px;font-size:178px}
+#s7-b{position:absolute;left:108px;top:446px;font-size:72px;line-height:1.08;font-weight:600}
 #s7-b2{display:inline-block}
-#s7-c{position:absolute;left:118px;top:700px;font-size:35px}
-#s7-d{position:absolute;left:118px;top:792px;font-size:38px;line-height:1.42}
+#s7-c{position:absolute;left:108px;top:680px;font-size:32px}
+#s7-d{position:absolute;left:108px;top:772px;font-size:38px;line-height:1.42}
 </style>
 <div id="root" data-composition-id="s7" data-start="0" data-duration="8" data-width="1920" data-height="1080">
 <!-- S7: the part lands, the light turns green, and the end card stands still. -->
 
 <div class="stage">
 <div class="push" id="s7-push"><video id="s7-vid" class="clip" muted playsinline data-start="0" data-duration="8" data-track-index="0" src="assets/3d/end.mp4"></video></div><img class="vg" src="assets/vignette.png" alt="">
-<div class="shade" id="s7-sh" style="background:linear-gradient(90deg,rgba(4,16,12,.88),rgba(4,16,12,.72) 40%,rgba(4,16,12,0) 72%)"></div>
+<div class="shade" id="s7-sh" style="background:linear-gradient(90deg,rgba(4,16,12,.8),rgba(4,16,12,.62) 38%,rgba(4,16,12,0) 64%)"></div>
 <svg class="ov" id="s7-ov" viewBox="0 0 1920 1080"></svg>
 <div class="d" id="s7-a">BuildReady</div>
 <div class="d" id="s7-b">Know your hardware build<br>is ready <span class="gold" id="s7-b2">before build day.</span></div>
@@ -97,11 +97,13 @@ const cursor=(id,x,y,s=1)=>{const el=$(id);gsap.set(el,{x,y,scale:s,transformOri
 const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{opacity:0,duration:.22},t+.08)};
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
+// a slow push on the clip and its callouts together, so the via rings stay on the part
+const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 tl.fromTo($("sh"),{opacity:0},{opacity:1,duration:.9,ease:"power2.inOut"},T(107.3));
-const a=trace("ov",[[-20,440],[60,440],[84,416],[1010,416]],{w:7}),v=via("ov",1010,416,16);
-a.draw(T(107.66),.6,0,1,"power2.inOut");v.pop(T(108.2));print("a",T(107.76),.46);
+const a=trace("ov",[[-20,440],[60,440],[84,416],[924,416]],{w:7}),v=via("ov",924,416,16);
+a.draw(T(107.66),.6,0,1,"power2.inOut");v.pop(T(108.2));tl.to($("push"),{scale:1.03,duration:5.2,ease:"sine.inOut"},T(109.1));print("a",T(107.76),.46);
 print("b",T(108.5),.6);print("b2",T(109.56),.34);print("c",T(110.5),.55,"r","none");print("d",T(110.95),.45);
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["s7"] = tl;

@@ -24,14 +24,14 @@
 .push{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
 .push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 .shade{position:absolute;left:0;top:0;width:1920px;height:1080px}
-#s2-t{position:absolute;left:92px;top:546px;font-size:178px}
+#s2-t{position:absolute;left:84px;top:80px;font-size:168px}
 </style>
 <div id="root" data-composition-id="s2" data-start="0" data-duration="4.8" data-width="1920" data-height="1080">
 <!-- S2: the camera leaves the hole and finds the issue on the laptop. The name prints behind a trace. -->
 
 <div class="stage">
 <div class="push" id="s2-push"><video id="s2-vid" class="clip" muted playsinline data-start="0" data-duration="4.8" data-track-index="0" src="assets/3d/reveal.mp4"></video></div><img class="vg" src="assets/vignette.png" alt="">
-<div class="shade" id="s2-sh" style="background:linear-gradient(90deg,rgba(4,16,12,.62),rgba(4,16,12,0) 58%)"></div>
+<div class="shade" id="s2-sh" style="background:radial-gradient(120% 110% at 0% 0%,rgba(4,16,12,.8),rgba(4,16,12,.62) 40%,rgba(4,16,12,0) 74%)"></div>
 <svg class="ov" id="s2-ov" viewBox="0 0 1920 1080"></svg>
 <div class="d" id="s2-t">BuildReady</div>
 </div>
@@ -90,12 +90,14 @@ const cursor=(id,x,y,s=1)=>{const el=$(id);gsap.set(el,{x,y,scale:s,transformOri
 const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{opacity:0,duration:.22},t+.08)};
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
+// a slow push on the clip and its callouts together, so the via rings stay on the part
+const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
 // the open clip ends 3% pushed in: start there and ease out, so the cut does not jump
 tl.fromTo($("push"),{scale:1.03},{scale:1,duration:.9,ease:"power2.inOut"},0);
 tl.fromTo($("sh"),{opacity:0},{opacity:1,duration:.5},T(5.3));tl.to($("sh"),{opacity:0,duration:.35},T(8.0));
-const a=trace("ov",[[-20,772],[40,772],[64,748],[862,748]],{w:7}),v=via("ov",862,748,16);
+const a=trace("ov",[[-20,294],[40,294],[64,270],[846,270]],{w:7}),v=via("ov",846,270,16);
 a.draw(T(5.36),.62,0,1,"power2.inOut");v.pop(T(5.92));print("t",T(5.46),.5,"r","power2.inOut");
 wipe("t",T(8.0),.24,"l");v.out(T(8.0));a.erase(T(8.0),.28);
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);

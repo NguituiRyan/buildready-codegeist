@@ -34,7 +34,7 @@
 
 <div class="stage">
 <div class="push" id="s3-push"><video id="s3-vid" class="clip" muted playsinline data-start="0" data-duration="4.6" data-track-index="0" src="assets/3d/gauge.mp4"></video></div><img class="vg" src="assets/vignette.png" alt="">
-<div class="shade" style="background:linear-gradient(270deg,rgba(4,16,12,.5),rgba(4,16,12,0) 46%)"></div>
+<div class="shade" style="background:linear-gradient(270deg,rgba(4,16,12,.66),rgba(4,16,12,.4) 30%,rgba(4,16,12,0) 48%)"></div>
 <svg class="ov" id="s3-ov" viewBox="0 0 1920 1080"></svg>
 <div class="d" id="s3-a">Blocked</div><div class="d" id="s3-b">53</div><div class="d" id="s3-b2">/100</div><div class="d" id="s3-c"><span class="gold">5</span> critical parts</div>
 </div>
@@ -93,9 +93,11 @@ const cursor=(id,x,y,s=1)=>{const el=$(id);gsap.set(el,{x,y,scale:s,transformOri
 const press=(id,t)=>{tl.to($(id),{opacity:.3,duration:.05},t-.02);tl.to($(id),{opacity:0,duration:.22},t+.08)};
 // a fixed track point of a held 3D pose, moved by the slight push s the clip has by then
 const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s,540+(p[1]-540)*s]};
+// a slow push on the clip and its callouts together, so the via rings stay on the part
+const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-push(T(30.6),1.025,1);
+tl.to($("push"),{scale:1.035,duration:3.3,ease:"sine.inOut"},T(30.55));
 print("a",T(29.62),.22,"r","power3.out");print("b",T(30.3),.32,"d","power3.out");print("b2",T(30.95),.24);
 const a=trace("ov",[[1240,786],[1840,786]],{w:6});a.draw(T(31.66),.34);print("c",T(31.8),.34);
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
