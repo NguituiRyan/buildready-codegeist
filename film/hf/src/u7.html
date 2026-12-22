@@ -9,7 +9,7 @@
 </lens><cursor id="cur"/></div>
 </div>
 <script>
-const C0=$("cam0"),C=$("cam"),C2=$("cam2"),Q=V(238,127,4.3),W=V(394,632,2.42),V2=V(405,285,2.46);put($("rig"),{scale:1.03});put(C0,Q);put(C,{...W,y:W.y+1000});swap("f25",0,0);put(C2,{...V2,y:V2.y+1100});swap("cam2",0,1);
+const C0=$("cam0"),C=$("cam"),C2=$("cam2"),Q=V(238,127,3.9,960,300),W=V(394,632,2.42),V2=V(405,285,2.46);put(C0,Q);put(C,{...W,y:W.y+1000});swap("f25",0,0);put(C2,{...V2,y:V2.y+1100});swap("cam2",0,1);
 rest(T(68.26),.5);tl.to(C0,{y:"-=1000",duration:.5,ease:"power3.inOut"},T(68.26));tl.to(C,{y:W.y,duration:.5,ease:"power3.inOut"},T(68.26));smear("lens",T(68.26),.5,0,30);
 const K=cursor("cur",1330,1020,1.25);K.show(T(68.56));K.go(T(68.56),960+(505-394)*2.42,540+(664-632)*2.42,.36);K.press(T(69.0));press("hit1",T(69.0));swap("f25",T(69.06));K.hide(T(69.36));
 tl.to(C,{y:"-=1100",duration:.54,ease:"power3.inOut"},T(69.4));tl.to(C2,{y:V2.y,duration:.6,ease:"back.out(1.06)"},T(69.44));smear("lens",T(69.4),.5,0,30);

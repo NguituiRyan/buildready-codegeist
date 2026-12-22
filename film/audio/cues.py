@@ -42,9 +42,18 @@ C = """
 47.62 print No supplier
 48.80 whoosh trace leaves for the plan
 50.05 tick trace reaches step 1
+50.82 whoosh the list steps aside to the left
 51.40 tick step 1 framed
+51.46 print Replace
+51.92 print SHT21
+53.14 print Move the date
 53.20 tick step 2 framed
+53.56 print 4 parts
+54.14 print or find stock
 55.28 tick step 5 framed
+55.48 print 2nd source
+55.82 print 6 parts
+57.10 whoosh push to the button
 57.52 click Track risky parts as sub-tasks
 58.04 whoosh parent sheet leaves, sub-tasks come in
 60.46 tick trace frame on BUILD-4
@@ -59,7 +68,8 @@ C = """
 65.70 tick trace reaches the button
 65.86 click Track risky parts again
 66.10 whoosh up to the banner
-66.50 land 0 part sub-tasks created
+66.60 land green banner
+66.76 print 9 already tracked
 68.30 whoosh down to Post readiness check
 69.00 click Post readiness check
 69.45 whoosh page moves to the comment

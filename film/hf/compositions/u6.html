@@ -24,7 +24,7 @@
 .push{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
 .push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 .shade{position:absolute;left:0;top:0;width:1920px;height:1080px}
-
+#u6-n{position:absolute;left:166px;top:560px;font-size:200px}
 </style>
 <div id="root" data-composition-id="u6" data-start="0" data-duration="2.8" data-width="1920" data-height="1080">
 <!-- U6: run it again. The trace arrives at the button; one click later the banner says nothing new was created. -->
@@ -34,6 +34,7 @@
 <div class="cam" id="u6-cam" data-layout-allow-overflow><div class="sheet" style="left:14px;top:580px;width:760px;height:112px"><img src="assets/shots/f10.jpg" width="1280" height="720" alt="" style="left:-14px;top:-580px"><img id="u6-f24" src="assets/shots/f24.jpg" width="1280" height="720" alt="" style="left:-14px;top:-576px"><div class="abs" id="u6-hit1" style="left:22px;top:64px;width:226px;height:32px;border-radius:4px;background:#0b1f1a;opacity:0"></div></div></div>
 <div class="cam" id="u6-cam2" data-layout-allow-overflow><div class="sheet" style="left:36px;top:93px;width:404px;height:68px;border-radius:5px"><img src="assets/shots/f24.jpg" width="1280" height="720" alt="" style="left:-36px;top:-93px"><div id="u6-l1"></div></div></div>
 </div><svg class="ov" id="u6-ov" viewBox="0 0 1920 1080"></svg><svg id="u6-cur" class="cursor" viewBox="0 0 46 62"><path d="M3 2 L3 47 L14 37 L21.500 55 L30 51.500 L22.500 34 L38 34 Z" fill="#111" stroke="#fff" stroke-width="3.500" stroke-linejoin="round"/></svg></div>
+<div class="d" id="u6-n"><span class="gold">9</span> already tracked</div>
 </div>
 </div>
 <script>
@@ -94,12 +95,14 @@ const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s
 const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const C=$("cam"),C2=$("cam2"),W=V(394,636,2.42),Q=V(238,127,4.3);put(C,{...W,x:W.x+1960});put(C2,{...Q,y:Q.y-1000});swap("f24",0,0);
+const C=$("cam"),C2=$("cam2"),W=V(394,636,2.42),Q=V(238,127,3.9,960,300);put(C,{...W,x:W.x+1960});put(C2,{...Q,y:Q.y-1000});swap("f24",0,0);
 cam(C,0,W,.44,"power4.out");smear("lens",0,.3,34,0);
 const by=540+(660-636)*2.42,a=trace("ov",[[-20,820],[250,820],[340,730],[340,by+46]],{w:5.5}),v=via("ov",340,by+46,13);a.draw(T(65.44),.3,0,1,"power2.out");v.pop(T(65.7));
 const K=cursor("cur",1240,1000,1.25);K.show(T(65.5));K.go(T(65.48),960+(170-394)*2.42,by+8,.32);K.press(T(65.86));press("hit1",T(65.86));swap("f24",T(65.92));K.hide(T(66.02));a.erase(T(66.0),.16);v.out(T(66.0));
 tl.to(C,{y:"+=1000",duration:.5,ease:"power3.inOut"},T(66.06));tl.to(C2,{y:Q.y,duration:.54,ease:"back.out(1.08)"},T(66.1));smear("lens",T(66.06),.46,0,30);
-const L=light("l1",{x:50,y:4.6,w:204,h:20},{z:4.3,a:.2});L.on(T(66.66),.4);L.clear(T(67.3));L.off(T(67.95),.2);hold(T(66.6),T(68.1),1.03);
+const L=light("l1",{x:206,y:34.3,w:175,h:19.5},{z:3.9,a:.2});L.on(T(66.56),.34);L.clear(T(67.3));L.off(T(67.98),.2);
+// print only what the banner says; the trace runs from its own words to the underline
+const j=trace("ov",[[1658,339],[1690,339],[1712,361],[1712,758],[1688,782],[172,782]],{w:7});j.draw(T(66.78),.5,0,1,"power2.inOut");print("n",T(66.72),.36,"r","power2.out");wipe("n",T(68.0),.18,"r");j.erase(T(68.0),.18);
 tl.to($("gnd"),{y:30,duration:.52,ease:"power3.inOut"},T(66.06));
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["u6"] = tl;

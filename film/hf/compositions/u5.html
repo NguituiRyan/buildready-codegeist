@@ -34,7 +34,7 @@
 
 <div class="stage"><div class="ground" id="u5-gnd"><div class="vg"><img class="pl" id="u5-plate" src="assets/plates/board.jpg" alt=""></div><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="rig" id="u5-rig"><svg width="0" height="0" style="position:absolute"><filter id="u5-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u5-lens">
-<div class="cam" id="u5-cam" data-layout-allow-overflow><div class="sheet" style="left:0;top:0;width:782px;height:702px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt=""><img id="u5-f20" src="assets/shots/f20.jpg" width="1280" height="720" alt=""><div class="abs" id="u5-hit1" style="left:36px;top:324px;width:226px;height:32px;border-radius:4px;background:#0b1f1a;opacity:0"></div></div></div>
+<div class="cam" id="u5-cam" data-layout-allow-overflow><div class="sheet" style="left:22px;top:314px;width:722px;height:388px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt="" style="left:-22px;top:-314px"><img id="u5-f20" src="assets/shots/f20.jpg" width="1280" height="720" alt="" style="left:-22px;top:-314px"><div class="abs" id="u5-hit1" style="left:14px;top:10px;width:226px;height:32px;border-radius:4px;background:#0b1f1a;opacity:0"></div></div></div>
 <div class="cam" id="u5-cam2" data-layout-allow-overflow><div class="sheet" id="u5-tab" style="left:36px;top:107px;width:425px;height:413px"><div id="u5-rows"></div><div id="u5-l1"></div></div></div>
 <div class="cam" id="u5-cam3" data-layout-allow-overflow><div class="sheet" style="left:0;top:56px;width:782px;height:1164px"><img src="assets/shots/sub.jpg" width="782" height="1220" alt="" style="top:-56px"><div id="u5-l2"></div></div><svg id="u5-tr"></svg></div>
 </div>
@@ -100,10 +100,10 @@ const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s
 const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const C=$("cam"),C2=$("cam2"),C3=$("cam3"),Z0=2.42,B=V(384,459,2.5);put(C,V(384,528,Z0));swap("f20",0,0);gsap.set(C3,{opacity:0});
+const C=$("cam"),C2=$("cam2"),C3=$("cam3"),B=V(383,508,2.5);put(C,V(383,508,1.44,549.84,540));put($("gnd"),{x:-36});swap("f20",0,0);gsap.set(C3,{opacity:0});
 const Z=2.3,TV={x:96-36*Z,y:65-107*Z,scale:Z};put(C2,{...TV,y:TV.y+2000});
-cam(C,0,B,.36);smear("lens",0,.36,0,14);
-const K=cursor("cur",1180,900,1.25);K.show(T(57.14));K.go(T(57.14),960+(160-384)*2.5,540+(344-459)*2.5,.34);K.press(T(57.5));press("hit1",T(57.5));swap("f20",T(57.55));K.hide(T(57.96));
+cam(C,0,B,.38);smear("lens",0,.36,18,0);
+const K=cursor("cur",1180,900,1.25);K.show(T(57.14));K.go(T(57.14),960+(160-383)*2.5,540+(344-508)*2.5,.34);K.press(T(57.5));press("hit1",T(57.5));swap("f20",T(57.55));K.hide(T(57.96));
 // the whole parent sheet leaves the frame; the sub-tasks land beside a clean board
 tl.to(C,{y:"-=2000",duration:.5,ease:"power3.inOut"},T(58.0));tl.to(C2,{y:TV.y,duration:.56,ease:"back.out(1.04)"},T(58.06));smear("lens",T(58.0),.5,0,30);tl.set(C,{opacity:0},T(58.52));
 const E=[107,147,187.5,227.5,267.5,307.5,347.5,388,432,476,520];

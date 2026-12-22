@@ -25,14 +25,21 @@
 .push video{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 .shade{position:absolute;left:0;top:0;width:1920px;height:1080px}
 #u4-tr{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible}
+.u4-l{position:absolute;left:1152px;font-size:104px}
+.u4-b{position:absolute;left:1146px;top:402px;font-size:250px}
+.u4-s{position:absolute;left:1152px;top:704px;font-size:46px}
 </style>
 <div id="root" data-composition-id="u4" data-start="0" data-duration="8.1" data-width="1920" data-height="1080">
-<!-- U4: Next steps. The trace that left the antenna comes in from the left and runs down the plan, step by step. -->
+<!-- U4: Next steps. The real list becomes a sheet on the left; each spoken step is printed large on the board, joined to its own row by the trace. -->
 
 <div class="stage"><div class="ground" id="u4-gnd"><div class="vg"><img class="pl" id="u4-plate" src="assets/plates/board.jpg" alt=""></div><img class="vg" src="assets/vignette.png" alt=""></div>
 <div class="rig" id="u4-rig"><svg width="0" height="0" style="position:absolute"><filter id="u4-lens-f" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="0 0"/></filter></svg><div class="lens" id="u4-lens"><div class="cam" id="u4-cam" data-layout-allow-overflow>
-<div class="sheet" style="left:0;top:0;width:782px;height:702px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt=""><div id="u4-l1"></div></div>
+<div class="sheet" style="left:22px;top:314px;width:722px;height:388px"><img src="assets/shots/f13.jpg" width="1280" height="720" alt="" style="left:-22px;top:-314px"><div id="u4-l1"></div></div>
 <svg id="u4-tr"></svg></div></div></div>
+<svg class="ov" id="u4-ov" viewBox="0 0 1920 1080"></svg>
+<div class="d u4-l" id="u4-a1" style="top:304px">Replace</div><div class="d u4-b" id="u4-a2">SHT21</div><div class="t u4-s" id="u4-a3">obsolete</div>
+<div class="d u4-l" id="u4-b1" style="top:190px">Move the date</div><div class="d u4-l" id="u4-b2" style="top:304px">or find stock</div><div class="d u4-b" id="u4-b3"><span class="gold">4</span> parts</div><div class="t u4-s" id="u4-b4">can no longer arrive in time</div>
+<div class="d u4-l" id="u4-c1" style="top:272px;font-size:140px">2nd source</div><div class="d u4-b" id="u4-c2"><span class="gold">6</span> parts</div><div class="t u4-s" id="u4-c3">single-source</div>
 </div>
 </div>
 <script>
@@ -93,14 +100,24 @@ const pt=(tk,f,k,d,s=1)=>{const p=tk&&tk[f]&&tk[f][k]||d;return[960+(p[0]-960)*s
 const drift=(t0,t1,s=1,k=1.025)=>{tl.to($("push"),{scale:s*k,duration:t1-t0,ease:"sine.inOut"},t0);if($("ov"))tl.fromTo($("ov"),{scale:1,transformOrigin:"50% 50%"},{scale:k,duration:t1-t0,ease:"sine.inOut",immediateRender:false},t0)};
 const push=(t,s,dur=.9)=>tl.to($("push"),{scale:s,duration:dur,ease:"power2.inOut"},t);
 
-const C=$("cam"),Z=2.42,A=V(384,528,Z);put(C,{...A,x:A.x+2050});
+const C=$("cam"),A=V(383,508,2.42),Z=1.44,F=V(383,508,Z,549.84,540),YU=676,sx=x=>F.x+x*Z,sy=y=>F.y+y*Z;put(C,{...A,x:A.x+2050});
+// the whole list, large, while the voice says "a plan"
 cam(C,0,A,.62,"back.out(1.12)");smear("lens",0,.42,36,0);
-const a=trace("tr",[[-30,378],[2,378],[15,391],[15,414],[15,464],[15,614]],{w:1.9}),y=[414,464,614].map(v=>via("tr",15,v,5.4));
-a.draw(T(49.66),.5,0,a.at(3));y[0].pop(T(50.05));hold(T(49.8),T(57.0),1.03);
-const L=light("l1",{x:28,y:402,w:346,h:26},{z:Z});L.on(T(51.36)).clear(T(52.5));
-a.draw(T(52.98),.3,a.at(3),a.at(4));y[1].pop(T(53.2));L.to(T(53.0),{y:442,w:704,h:44},.34);L.dim(T(53.1)).clear(T(54.5));
-a.draw(T(55.0),.36,a.at(4),1);y[2].pop(T(55.28));L.to(T(55.02),{y:602,w:366,h:26},.36);L.dim(T(55.1)).clear(T(56.4));L.off(T(56.84),.24);a.erase(T(56.84),.24);y.forEach(v=>v.out(T(56.9)));
-tl.fromTo($("gnd"),{x:60},{x:0,duration:.55,ease:"power3.out"},0);
+const i=trace("tr",[[-60,374],[-6,374],[12,392],[22,402],[28,402]],{w:1.9}),iv=via("tr",28,402,5.4);i.draw(T(49.66),.42);iv.pop(T(50.05));hold(T(49.66),T(50.78),1.015);
+// it steps aside to the left
+rest(T(50.8),.5);cam(C,T(50.8),F,.6);smear("lens",T(50.8),.5,26,0);
+const L=light("l1",{x:6,y:88,w:346,h:26},{z:Z});L.on(T(51.36),.36);i.erase(T(51.3),.14);iv.out(T(51.34));
+// row -> gutter -> underline of the printed word
+const join=(w,y,end)=>{const r=sy(y),g=Math.sign(YU-r);return trace("ov",[[sx(28+w),r],[1090,r],[1108,r+18*g],[1108,YU-18*g],[1126,YU],[end,YU]],{w:6})};
+const ja=join(346,415,1760),jb=join(704,464,1856),jc=join(366,615,1856);
+const off=(t,j,ids)=>{ids.forEach(e=>wipe(e,t,.15,"l"));j.erase(t,.18)};
+print("a1",T(51.44),.24);ja.draw(T(51.56),.4,0,1,"power2.inOut");print("a2",T(51.9),.24,"d","power3.out");print("a3",T(52.2),.22);
+off(T(52.84),ja,["a1","a2","a3"]);
+L.to(T(52.9),{y:128,w:704,h:44},.3);print("b1",T(53.12),.26);jb.draw(T(53.18),.4,0,1,"power2.inOut");print("b3",T(53.54),.24,"d","power3.out");print("b2",T(54.12),.26);print("b4",T(54.36),.26);
+off(T(54.94),jb,["b1","b2","b3","b4"]);
+L.to(T(55.0),{y:288,w:366,h:26},.3);jc.draw(T(55.24),.4,0,1,"power2.inOut");print("c1",T(55.46),.26);print("c2",T(55.8),.24,"d","power3.out");print("c3",T(56.05),.22);
+L.clear(T(56.3));off(T(56.88),jc,["c1","c2","c3"]);L.off(T(56.84),.22);
+tl.fromTo($("gnd"),{x:60},{x:0,duration:.55,ease:"power3.out"},0);tl.to($("gnd"),{x:-36,duration:.6,ease:"power3.inOut"},T(50.8));
 if ($("plate")) tl.fromTo($("plate"), { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
 window.__timelines = window.__timelines || {}; window.__timelines["u4"] = tl;
 })();

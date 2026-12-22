@@ -270,9 +270,29 @@
 "kind": "tick"
 },
 {
+"t": 50.82,
+"what": "the list steps aside to the left",
+"kind": "whoosh"
+},
+{
 "t": 51.4,
 "what": "step 1 framed",
 "kind": "tick"
+},
+{
+"t": 51.46,
+"what": "Replace",
+"kind": "print"
+},
+{
+"t": 51.92,
+"what": "SHT21",
+"kind": "print"
+},
+{
+"t": 53.14,
+"what": "Move the date",
+"kind": "print"
 },
 {
 "t": 53.2,
@@ -280,9 +300,34 @@
 "kind": "tick"
 },
 {
+"t": 53.56,
+"what": "4 parts",
+"kind": "print"
+},
+{
+"t": 54.14,
+"what": "or find stock",
+"kind": "print"
+},
+{
 "t": 55.28,
 "what": "step 5 framed",
 "kind": "tick"
+},
+{
+"t": 55.48,
+"what": "2nd source",
+"kind": "print"
+},
+{
+"t": 55.82,
+"what": "6 parts",
+"kind": "print"
+},
+{
+"t": 57.1,
+"what": "push to the button",
+"kind": "whoosh"
 },
 {
 "t": 57.52,
@@ -400,9 +445,14 @@
 "kind": "whoosh"
 },
 {
-"t": 66.5,
-"what": "0 part sub-tasks created",
+"t": 66.6,
+"what": "green banner",
 "kind": "land"
+},
+{
+"t": 66.76,
+"what": "9 already tracked",
+"kind": "print"
 },
 {
 "t": 68.3,
