@@ -91,7 +91,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
       - uses: actions/download-artifact@v4
-        with: { pattern: "frames-${{ matrix.scene.name }}-*", path: frames, merge-multiple: true }
+        with: { pattern: "frames-${{ matrix.scene.name }}-[0-9][0-9]", path: frames, merge-multiple: true }
       - name: Join
         env:
           SCENE: ${{ toJSON(matrix.scene) }}

@@ -12,6 +12,8 @@ r.use_persistent_data = True                     # keeps geometry between frames
 r.threads_mode = "AUTO"; r.film_transparent = s["alpha"] or r.film_transparent
 im = r.image_settings; im.file_format = s["format"]; im.color_mode = "RGBA" if s["alpha"] else "RGB"
 if s["format"] == "PNG": im.color_depth = "8"; im.compression = 20
+if "border" in s:                                 # [left, bottom, right, top] as 0..1: with a still camera, render only the part that changes and lay it over a held still
+    r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = s["border"]
 os.makedirs("frames", exist_ok=True)
 def track(f):                                    # scene["track"] = json {"label": "Object name" or [x, y, z]}: pixel positions for callouts in HyperFrames
     if "track" not in sc: return
