@@ -42,7 +42,8 @@ const via=(svg,x,y,r=13)=>{const g=mk("g",{},$(svg));mk("circle",{cx:x,cy:y,r:r*
 // silkscreen print: a hard-edged squeegee pass
 const INS={r:"inset(-12% 101% -12% -2%)",l:"inset(-12% -2% -12% 101%)",d:"inset(-12% -2% 112% -2%)",u:"inset(112% -2% -12% -2%)"};
 const print=(id,t,dur=.32,dir="r",ease="power2.inOut")=>tl.fromTo($(id),{clipPath:INS[dir]},{clipPath:"inset(-12% -2% -12% -2%)",duration:dur,ease},t);
-const wipe=(id,t,dur=.22,dir="l")=>tl.to($(id),{clipPath:INS[dir],duration:dur,ease:"power2.in"},t);
+// a .chip has a cut-corner polygon, which GSAP cannot blend into an inset (it breaks into strips for 5 frames), so it starts from a full inset
+const wipe=(id,t,dur=.22,dir="l")=>{const e=$(id),to={clipPath:INS[dir],duration:dur,ease:"power2.in"};return e.classList.contains("chip")?tl.fromTo(e,{clipPath:"inset(-12% -2% -12% -2%)"},{...to,immediateRender:false},t):tl.to(e,to,t)};
 const chip=(id,t,dur=.3)=>tl.fromTo($(id),{scaleX:0,transformOrigin:"0% 50%"},{scaleX:1,duration:dur,ease:"power4.out"},t);
 const swap=(id,t,on=1)=>tl.set($(id),{opacity:on},t);
 // cursor: tip at (x,y) in the parent's units
