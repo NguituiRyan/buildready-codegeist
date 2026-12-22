@@ -1,5 +1,60 @@
-{"samples":24,"scale":50,"jobs":4,"width":1920,"height":1080,"note":"stills 1","scenes":[
-{"name":"open","file":"film/blender/shot_open.py","stills":[1,28,72,140]},
-{"name":"risks","file":"film/blender/shot_risks.py","stills":[50,190,345]},
-{"name":"two","file":"film/blender/shot_two.py","stills":[60]},
-{"name":"end","file":"film/blender/shot_end.py","stills":[24,64,150]}]}
+{
+ "samples": 16,
+ "scale": 50,
+ "width": 1920,
+ "height": 1080,
+ "jobs": 2,
+ "note": "board preview 3 plus timing",
+ "scenes": [
+  {
+   "name": "open",
+   "file": "film/blender/shot_open.py",
+   "stills": [
+    1,
+    50,
+    96,
+    120
+   ]
+  },
+  {
+   "name": "risks",
+   "file": "film/blender/shot_risks.py",
+   "stills": [
+    1,
+    27,
+    53
+   ]
+  },
+  {
+   "name": "two",
+   "file": "film/blender/shot_two.py",
+   "stills": [
+    1
+   ],
+   "jobs": 1
+  },
+  {
+   "name": "end",
+   "file": "film/blender/shot_end.py",
+   "stills": [
+    1,
+    32,
+    70
+   ]
+  },
+  {
+   "name": "timing",
+   "file": "film/blender/shot_open.py",
+   "frames": [
+    60,
+    65
+   ],
+   "samples": 16,
+   "width": 1440,
+   "height": 810,
+   "scale": 100,
+   "noise": 0.05,
+   "jobs": 1
+  }
+ ]
+}
