@@ -20,20 +20,22 @@ if "U3" in bpy.data.objects:
     for o in [bpy.data.objects["U3"], *bpy.data.objects["U3"].children_recursive]: o.hide_render = True
 laptop = W.build_laptop(SCREEN, (7.5, 11.5, W.BENCH_Z), -7); end = W.fill_pose(laptop)
 
-# camera path: Bezier from the macro, up and back, then along the display normal
+# camera path: from the macro up and back to the wide, then along the display normal
 LENS0, LENS1 = 80, 50
-A = U3 + Vector((-1.5, -4.6, 3.0)); WIDE = Vector((-6.5, -29.5, 17.5)); LOOKW = Vector((3.6, 11.5, 6.2)); Z = end["loc"]
-q0 = (U3 - A).to_track_quat("-Z", "Y"); qw = (LOOKW - WIDE).to_track_quat("-Z", "Y"); APP = Z + end["normal"] * 9 + Vector((0, 0, 1.5))
+A = U3 + Vector((-1.5, -4.6, 3.0)); LOOK0 = U3.copy(); WIDE = Vector((-5, -38, 17)); FAR = Vector((-3, 33, 4.7)); NEAR = WIDE.lerp(FAR, 38 / 71)       # NEAR: where the wide's centre line passes the board
+Z = end["loc"]; APP = Z + end["normal"] * 14 + Vector((-1.5, 0, 1.0))
 def bez(t, *p):
     while len(p) > 1: p = [a.lerp(b, t) for a, b in zip(p, p[1:])]
     return p[0]
+def quat(a, b): return (b - a).to_track_quat("-Z", "Y")
+def wide(f):                                              # the wide keeps creeping, so nothing freezes
+    d = seg(f, 40, 100, "lin"); return WIDE + Vector((1.2, 2.2, -.5)) * d
 def pose(f):
-    if f <= 62:
-        u = seg(f, 1, 62, "smoother"); loc = bez(u, A, A + Vector((-1.6, -5, 5.5)), WIDE + Vector((1.5, 6, 3.5)), WIDE); q = q0.slerp(qw, seg(f, 1, 58, "smoother")); lens = LENS0 + (35 - LENS0) * seg(f, 1, 60)
-        foc = (U3 - loc).length + ((Vector((4, 14, 3)) - loc).length - (U3 - loc).length) * seg(f, 24, 62); fs = 5.6 + 1.0 * u
-    else:
-        u = seg(f, 84, FILL, "smoother"); d = seg(f, 62, 90, "lin"); drift = Vector((.7, 1.1, -.35)) * d; loc = bez(u, WIDE + drift, WIDE + drift + Vector((3, 8, 4)), APP, Z); q = qw.slerp(end["quat"], seg(f, 82, FILL - 6, "smoother")); lens = 35 + (LENS1 - 35) * seg(f, 84, FILL)
-        g = (Vector((4, 14, 3)) - loc).length; foc = g + ((end["centre"] - loc).length - g) * seg(f, 80, 112); fs = 6.6 + 30 * seg(f, 100, FILL)
+    u = seg(f, 1, 58, "smoother"); loc = bez(u, A, A + Vector((-1.2, -4, 5)), WIDE + Vector((2, 9, 6)), wide(f)); look = LOOK0.lerp(NEAR, seg(f, 6, 60, "smoother")); q = quat(loc, look); lens = LENS0 + (35 - LENS0) * seg(f, 1, 56)
+    dU, dM = (U3 - loc).length, (Vector((4, 16, 4)) - loc).length; foc = dU + (dM - dU) * seg(f, 34, 70); fs = 6.3 - 2.9 * seg(f, 10, 50)
+    if f > 84:
+        w = seg(f, 84, FILL, "smoother"); qw = quat(wide(f), NEAR); loc = bez(w, wide(f), wide(f).lerp(APP, .55), APP, Z); q = qw.slerp(end["quat"], seg(f, 84, FILL - 6, "smoother")); lens = 35 + (LENS1 - 35) * seg(f, 90, FILL)
+        dM = (Vector((4, 16, 4)) - loc).length; foc = dM + ((end["centre"] - loc).length - dM) * seg(f, 84, 106); fs = 3.4 + 30 * seg(f, 104, FILL)
     if f >= FILL: loc, q, lens, foc = Z, end["quat"], LENS1, end["dist"]
     return dict(loc=loc, quat=q, lens=lens, fstop=fs, focus=foc)
 cam = camera(A, U3); bake_camera(cam, pose, 1, 144)

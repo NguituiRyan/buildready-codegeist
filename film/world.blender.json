@@ -1,1 +1,1 @@
-{"samples":24,"scale":50,"jobs":4,"scenes":[{"name":"reveal","file":"film/blender/shot_reveal.py","stills":[1,30,62,100,144]}],"note":"try 1"}
+{"samples":24,"scale":50,"jobs":5,"scenes":[{"name":"reveal","file":"film/blender/shot_reveal.py","stills":[1,24,40,70,112]},{"name":"gauge","file":"film/blender/shot_gauge.py","stills":[1,14,60,138],"jobs":4}],"note":"try 2"}
