@@ -76,18 +76,18 @@ def mask_mat(name):
     wv = [N("TexWave", bands_direction=d) for d in "XY"]                   # glass weave under the mask and in the bare laminate
     for w in wv: w.inputs["Scale"].default_value = 5.2; w.inputs["Distortion"].default_value = .6; l.new(tc.outputs["Object"], w.inputs["Vector"])
     weave = math_("MULTIPLY", wv[0].outputs["Fac"], wv[1].outputs["Fac"])
-    c = mix(cu, lin("#07241B"), lin("#0F4535")); c = mix(math_("MULTIPLY", weave, .16), c, lin("#1B6A50")); c = mix(silk, c, lin("#F2EFE4")); c = mix(op, c, mix(weave, lin("#5E5A35"), lin("#9A9160")))
+    c = mix(cu, lin("#061E17"), lin("#0C3B2C")); c = mix(math_("MULTIPLY", weave, .16), c, lin("#145541")); c = mix(silk, c, lin("#F2EFE4")); c = mix(op, c, mix(weave, lin("#5E5A35"), lin("#9A9160")))
     l.new(c, b.inputs["Base Color"])
     r = N("MapRange"); r.inputs["From Min"].default_value = .3; r.inputs["From Max"].default_value = .7; r.inputs["To Min"].default_value = .31; r.inputs["To Max"].default_value = .46; l.new(cloud.outputs[0], r.inputs[0])
     x = N("Mix", data_type="FLOAT"); l.new(math_("MAXIMUM", silk, op), x.inputs[0]); l.new(r.outputs[0], x.inputs[2]); x.inputs[3].default_value = .62; l.new(x.outputs[0], b.inputs["Roughness"])
-    b.inputs["Coat Weight"].default_value = .06; b.inputs["Coat Roughness"].default_value = .15; b.inputs["Specular IOR Level"].default_value = .27
+    b.inputs["Coat Weight"].default_value = .03; b.inputs["Coat Roughness"].default_value = .15; b.inputs["Specular IOR Level"].default_value = .15
     # light that travels inside the laminate and leaks out where there is no copper: around the empty site (red) and the LED (green)
     glow = []
-    for key, (x, y), R, amp, col in ([("fault", L.NODE["U3"][1:3], .62, 1.5, "#FF2A18")] if name == "node" else []) + [("led", L.NODE["LED1"][1:3], .42, 1.1, "#17D65C")]:
+    for key, (x, y), R, amp, col in ([("fault", L.NODE["U3"][1:3], .62, 1.9, "#FF2A18"), ("ant", L.NODE["ANT1"][1:3], .55, 1.7, "#FF2A18")] if name == "node" else []) + [("led", L.NODE["LED1"][1:3], .42, 1.1, "#17D65C")]:
         v = N("Value"); v.name = key; v.outputs[0].default_value = 0; d = N("VectorMath", operation="DISTANCE"); l.new(tc.outputs["Object"], d.inputs[0]); d.inputs[1].default_value = (x, y, TOP)
-        f = math_("POWER", math_("MAXIMUM", math_("SUBTRACT", 1.0, math_("DIVIDE", d.outputs["Value"], R)), 0.0), 3.0); f = math_("MULTIPLY", math_("MULTIPLY", f, amp), v.outputs[0]); f = math_("MULTIPLY", f, math_("SUBTRACT", 1.0, math_("MULTIPLY", cu, .86)))
+        f = math_("POWER", math_("MAXIMUM", math_("SUBTRACT", 1.0, math_("DIVIDE", d.outputs["Value"], R)), 0.0), 3.0); f = math_("MULTIPLY", math_("MULTIPLY", f, amp), v.outputs[0]); f = math_("MULTIPLY", f, math_("MAXIMUM", math_("SUBTRACT", 1.0, math_("MULTIPLY", cu, .86)), math_("MULTIPLY", silk, .6)))
         c_ = N("Mix", data_type="RGBA"); l.new(f, c_.inputs[0]); c_.clamp_factor = False; c_.inputs[6].default_value = (0, 0, 0, 1); c_.inputs[7].default_value = lin(col); glow.append(c_.outputs[2])
-    if len(glow) == 2: a = N("VectorMath", operation="ADD"); l.new(glow[0], a.inputs[0]); l.new(glow[1], a.inputs[1]); glow = [a.outputs[0]]
+    while len(glow) > 1: a = N("VectorMath", operation="ADD"); l.new(glow.pop(), a.inputs[0]); l.new(glow.pop(), a.inputs[1]); glow.append(a.outputs[0])
     l.new(glow[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = 1
     h = math_("ADD", math_("MULTIPLY", cu, 1.0), math_("MULTIPLY", silk, .45)); h = math_("SUBTRACT", h, math_("MULTIPLY", op, .9)); h = math_("ADD", h, math_("MULTIPLY", fine.outputs[0], .14)); h = math_("ADD", h, math_("MULTIPLY", weave, .10))
     u = N("Bump"); u.inputs["Distance"].default_value = .0034; u.inputs["Strength"].default_value = 1; l.new(h, u.inputs["Height"]); l.new(u.outputs[0], b.inputs["Normal"]); return m
@@ -95,10 +95,10 @@ def mask_mat(name):
 def glow_mat(name, color, tex=False):
     """emission driven by the node value 'power'"""
     m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree.nodes; l = m.node_tree.links; b = n["Principled BSDF"]
-    v = n.new("ShaderNodeValue"); v.name = "power"; v.outputs[0].default_value = 0; b.inputs["Base Color"].default_value = lin("#6A5A38") if tex else lin("#E9ECE4"); b.inputs["Roughness"].default_value = .45; b.inputs["Emission Color"].default_value = lin(color)
+    v = n.new("ShaderNodeValue"); v.name = "power"; v.outputs[0].default_value = 0; b.inputs["Base Color"].default_value = lin("#0F4032") if tex else lin("#E9ECE4"); b.inputs["Roughness"].default_value = .45; b.inputs["Emission Color"].default_value = lin(color)
     if tex:                                                     # light coming up through the laminate: hot in the middle, woven, falling off to the edge
         tc = n.new("ShaderNodeTexCoord"); g = n.new("ShaderNodeTexGradient"); g.gradient_type = "SPHERICAL"; mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (4.6, 4.6, 4.6); l.new(tc.outputs["Object"], mp.inputs[0]); l.new(mp.outputs[0], g.inputs[0])
-        w = n.new("ShaderNodeTexNoise"); w.inputs["Scale"].default_value = 60; l.new(tc.outputs["Object"], w.inputs["Vector"]); a = n.new("ShaderNodeMath"); a.operation = "MULTIPLY_ADD"; l.new(g.outputs[1], a.inputs[0]); a.inputs[1].default_value = 1.5; a.inputs[2].default_value = .18
+        w = n.new("ShaderNodeTexNoise"); w.inputs["Scale"].default_value = 60; l.new(tc.outputs["Object"], w.inputs["Vector"]); a = n.new("ShaderNodeMath"); a.operation = "MULTIPLY_ADD"; e = n.new("ShaderNodeMath"); e.operation = "POWER"; e.inputs[1].default_value = 2; l.new(g.outputs[1], e.inputs[0]); l.new(e.outputs[0], a.inputs[0]); a.inputs[1].default_value = 2.6; a.inputs[2].default_value = .36
         k = n.new("ShaderNodeMath"); k.operation = "MULTIPLY"; l.new(a.outputs[0], k.inputs[0]); l.new(w.outputs[0], k.inputs[1]); q = n.new("ShaderNodeMath"); q.operation = "MULTIPLY"; l.new(k.outputs[0], q.inputs[0]); l.new(v.outputs[0], q.inputs[1]); l.new(q.outputs[0], b.inputs["Emission Strength"])
     else: l.new(v.outputs[0], b.inputs["Emission Strength"])
     return m
@@ -316,21 +316,35 @@ def _build(root_name, parts, tex, prefix, led="#17D65C"):
 def build_board(node=True):
     """The flood sensor node. U3 (BME280) is built but parked: hidden, with its hole ready to glow. set_fault(frame, power) lights it."""
     if not node: return build_gateway()
-    root = _build("NODE", L.NODE, "node", ""); x, y, z = SITES["U3"]; b = MB(); MB.M["fault"] = glow_mat("fault glow", "#FF2A18", True)
+    root = _build("NODE", L.NODE, "node", ""); x, y, z = SITES["U3"]; b = MB(); MB.M["fault"] = glow_mat("fault glow", "#FF3426", True)
     b.box(0, 0, 0, .27, .26, .0012, "fault", .018, .0004); b.obj("U3.glow", root, (x, y, TOP + .0002), weighted=False); b = MB(); MB.M["pad3"] = mat("ENIG gold U3", "#E0AE4F", .3, 1)
     for p in L._pads("bme280"): b.box(p[1], p[2], 0, p[3], p[4], .007, "pad3", .006, .002, n=3)
     b.obj("U3.pads", root, (x, y, TOP + .0012), weighted=False)
     l = bpy.data.lights.new("U3.light", "POINT"); l.color = lin("#FF2A18")[:3]; l.energy = 0; l.shadow_soft_size = .1; o = bpy.data.objects.new("U3.light", l); bpy.context.scene.collection.objects.link(o); o.parent = root; o.location = (x, y, TOP + .13); o.visible_camera = False
     for n in ("U3", "U3.solder"): bpy.data.objects[n].hide_render = True
-    c = bpy.data.lights.new("pad card", "AREA"); c.shape = "RECTANGLE"; c.size, c.size_y = 80, 55; c.energy = 6500; c.color = (1, .9, .76); q = bpy.data.objects.new("pad card", c); bpy.context.scene.collection.objects.link(q)      # a white card behind the set: only metal sees it
+    soften_rim([bpy.data.objects[k] for k in ("PCB", "PADS", "U3.pads")]); c = bpy.data.lights.new("pad card", "AREA"); c.shape = "RECTANGLE"; c.size, c.size_y = 80, 55; c.energy = 11000; c.color = (1, .9, .76); q = bpy.data.objects.new("pad card", c); bpy.context.scene.collection.objects.link(q)      # a white card behind the set: only metal sees it
     q.location = (4, 52, 58); q.rotation_euler = (Vector((2, 0, 1)) - q.location).to_track_quat("-Z", "Y").to_euler(); q.visible_diffuse = False; q.visible_camera = False
     set_fault(1, 1); set_led(1, 0); return root
 
 def build_gateway():
-    r = _build("GATEWAY", L.GATE, "gateway", "GW."); set_led(1, 1, "GW."); return r
+    r = _build("GATEWAY", L.GATE, "gateway", "GW."); set_led(1, 1, "GW."); soften_rim([bpy.data.objects[k] for k in ("GW.PCB", "GW.PADS")]); return r
 
+def soften_rim(masks, k=.12):
+    """The rim light makes a milky sheen on the solder mask: the mask gets a weaker copy of it, everything else keeps the full one (light linking)."""
+    rim = bpy.data.objects.get("rim")
+    if not rim: return print("board: build_world() first, for the rim light")
+    ex = bpy.data.collections.get("rim off") or bpy.data.collections.new("rim off"); on = bpy.data.collections.get("rim mask") or bpy.data.collections.new("rim mask")
+    for m in masks:
+        ex.objects.link(m); on.objects.link(m)
+        for i, o in enumerate(ex.objects):
+            if o == m: ex.collection_objects[i].light_linking.link_state = "EXCLUDE"
+    rim.light_linking.receiver_collection = ex
+    if "rim mask" not in bpy.data.objects:
+        d = rim.data.copy(); d.energy *= k; o = bpy.data.objects.new("rim mask", d); bpy.context.scene.collection.objects.link(o); o.matrix_world = rim.matrix_world.copy(); o.location, o.rotation_euler = rim.location, rim.rotation_euler; o.light_linking.receiver_collection = on
+
+def set_ant(frame, p): _key("mask node", "ant", p, frame)
 def _key(mat_, node, v, frame): s = bpy.data.materials[mat_].node_tree.nodes[node].outputs[0]; s.default_value = v; s.keyframe_insert("default_value", frame=frame)
 def set_fault(frame, p):
-    _key("fault glow", "power", p * 2.3, frame); _key("mask node", "fault", p, frame); l = bpy.data.lights["U3.light"]; l.energy = p * .22; l.keyframe_insert("energy", frame=frame)
+    _key("fault glow", "power", p * 2.3, frame); _key("mask node", "fault", p, frame); l = bpy.data.lights["U3.light"]; l.energy = p * .32; l.keyframe_insert("energy", frame=frame)
 def set_led(frame, p, prefix=""):
     _key(prefix + "LED glow", "power", p * 2.4, frame); _key("mask gateway" if prefix else "mask node", "led", p, frame); l = bpy.data.lights[prefix + "LED light"]; l.energy = p * .12; l.keyframe_insert("energy", frame=frame)

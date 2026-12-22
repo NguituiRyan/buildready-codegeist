@@ -121,7 +121,6 @@ def bake(name, parts, nets, texts, seed=1):
     for k_, p in pads.items():
         if p[4] == "r": rrect(op, p[0], p[1], p[2] + .012, p[3] + .012, .014)
         else: disc(op, p[0], p[1], p[2] + (.05 if k_.startswith("FID") else .006))
-    if name == "node": rrect(op, 3.2, .3, .275, .265, .02)
     for x, y in L.MOUNT: disc(op, x, y, L.MOUNT_PAD + .008)
     # silkscreen
     LW = .013
