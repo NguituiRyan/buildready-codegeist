@@ -109,6 +109,13 @@ jobs:
         with: { pattern: hfpart-*, path: parts, merge-multiple: true }
       - name: Join
         run: bash film/tools/join_hf.sh "$CFG"
+      - name: Thumbnail (only if the project has thumbnail.html, 1280x720)
+        continue-on-error: true
+        run: |
+          H="${{ fromJSON(needs.plan.outputs.cfg).project }}/thumbnail.html"; [ -f "$H" ] || exit 0
+          google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=5000 --window-size=1280,900 --screenshot=/tmp/t.png "file://$PWD/$H"
+          ffmpeg -y -loglevel error -i /tmp/t.png -vf crop=1280:720:0:0 out/thumbnail.png
+          ffmpeg -y -loglevel error -i out/thumbnail.png -q:v 2 out/thumbnail.jpg; ls -l out/thumb*
       - uses: actions/upload-artifact@v4
         with:
           name: film

@@ -13,7 +13,7 @@
  "crf": 16,
  "audio": "film/audio/mix.flac",
  "name": "buildready",
- "note": "full 1",
+ "note": "full 1 with thumbnail",
  "prep": "python3 film/hf/final_clips.py gauge stack reveal",
  "assets": [
   {
